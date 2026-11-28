@@ -9,7 +9,7 @@ export const initial = () => ({
     { id: 'p2', name: 'Pedro Rojas', kind: 'Visita', when: '18:30 - 23:59', pin: '7743', rut: '5.323.567-3', created: 'Hoy, 18:30', valid: 'Hoy, 23:59', status: 'vigente', park: 'V-01', plate: 'KLMN45' },
     { id: 'h1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '4410', rut: '12.345.678-9', created: '12 nov, 14:20', valid: '12 nov, 18:00', status: 'usado' },
     { id: 'h2', name: 'Pedro Rojas', kind: 'Visita', when: '11:02 - 23:59', pin: '6620', rut: '5.323.567-3', created: '10 nov, 11:02', valid: '10 nov, 23:59', status: 'revocado' },
-    { id: 'h3', name: 'Delivery Pedidos', kind: 'Delivery', when: '20:10', pin: '9031', rut: '—', created: '8 nov, 20:05', valid: '8 nov, 21:00', status: 'usado' },
+    { id: 'h3', name: 'Técnico Internet', kind: 'Proveedor', when: '20:10', pin: '9031', rut: '—', created: '8 nov, 20:05', valid: '8 nov, 21:00', status: 'usado' },
     { id: 'h4', name: 'Marta Soto', kind: 'Visita', when: '4 nov · 10:00 - 22:00', pin: '1275', rut: '—', created: '1 nov, 10:00', valid: '4 nov, 22:00', status: 'expirado' },
   ],
   pkgs: [
