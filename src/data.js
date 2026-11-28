@@ -47,4 +47,4 @@ export const initial = () => ({
 })
 export const BLOCKS = [['Mañana', '09:00', '13:00'], ['Almuerzo', '13:00', '17:00'], ['Noche', '18:00', '23:00']]
 export const STEPS = ['Recibida', 'En revisión', 'Resuelta']
-export const SHORT = { 'Mantención de áreas comunes': 'Áreas comunes', 'Problema en mi departamento': 'Mi departamento', 'Convivencia o ruidos': 'Convivencia', 'Consulta o sugerencia': 'Consulta' }
+export const SHORT = { 'Mantención de áreas comunes': 'Áreas comunes', 'Problema en mi departamento': 'Mi departamento', 'Convivencia o ruidos': 'Convivencia', 'Consulta o sugerencia': 'Consulta', 'Reclamo': 'Reclamo' }
