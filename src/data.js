@@ -13,9 +13,9 @@ export const initial = () => ({
     { id: 'h4', name: 'Marta Soto', kind: 'Visita', when: '4 nov · 10:00 - 22:00', pin: '1275', rut: '—', created: '1 nov, 10:00', valid: '4 nov, 22:00', status: 'expirado' },
   ],
   pkgs: [
-    { id: 'k1', from: 'Mercado Libre', info: 'Caja mediana - 1,8 kg - 29 oct', pin: '8421', status: 'porteria', by: 'Marcelo Soto' },
-    { id: 'k2', from: 'Mercado Libre', info: 'Caja mediana - 1,8 kg - 29 oct', pin: '3951', status: 'porteria', by: 'Camila Reyes' },
-    { id: 'k0', from: 'Falabella', info: 'Bolsa - 0,6 kg - 24 oct', pin: '3373', status: 'retirado', by: 'Marcelo Soto' },
+    { id: 'k1', from: 'Mercado Libre', kind: 'Encomienda', info: 'Caja mediana · 1,8 kg', locker: 'A-12', size: 'Mediano', until: '30 nov, 18:00', pin: '8421', status: 'locker', by: 'Marcelo Soto' },
+    { id: 'k2', from: 'Correos de Chile', kind: 'Documento', info: 'Sobre · Carta certificada', locker: 'A-04', size: 'Pequeño', until: '1 dic, 18:00', pin: '3951', status: 'locker', by: 'Camila Reyes' },
+    { id: 'k0', from: 'Falabella', kind: 'Compra', info: 'Bolsa · 0,6 kg', locker: 'A-07', size: 'Pequeño', until: '24 nov, 18:00', out: '24 nov, 19:40', pin: '3373', status: 'retirado', by: 'Marcelo Soto' },
   ],
   bills: [
     { k: 'Gasto común ordinario', s: 'Noviembre 2026', l: 'Según prorrateo del depto', v: 98000, i: 'building', g: 0 },

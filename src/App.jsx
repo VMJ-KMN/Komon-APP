@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
+import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 
@@ -73,8 +73,8 @@ export default function App() {
   const showNav = NAV.includes(cur.s) || cur.s === 'avisos'
   const act = cur.s === 'avisos' ? 'home' : cur.s
   const nPass = st.passes.filter(p => p.status === 'vigente').length
-  const nPkg = st.pkgs.filter(p => p.status === 'porteria').length
-  const items = [['home', House, 'Inicio'], ['accesos', ScanQrCode, 'Accesos', nPass], ['enc', Package, 'Encomiendas', nPkg], ['fin', Wallet, 'Finanzas', 'dot'], ['serv', LayoutGrid, 'Servicios']]
+  const nPkg = st.pkgs.filter(inLocker).length
+  const items = [['home', House, 'Inicio'], ['accesos', ScanQrCode, 'Accesos', nPass], ['enc', Package, 'Lockers', nPkg], ['fin', Wallet, 'Finanzas', 'dot'], ['serv', LayoutGrid, 'Servicios']]
 
   return (
     <div className="stage"><div className={'phone' + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
@@ -128,7 +128,7 @@ function ScenePay() {
       </div>
       <div className="scc pkg" style={{ left: 16, top: 166, width: 218, padding: '12px 14px' }}>
         <span className="pkgi"><Package size={20} /></span>
-        <div className="scl" style={{ marginTop: 0 }}><b className="t-base">Llegó tu encomienda</b><span>Retira en conserjería</span></div>
+        <div className="scl" style={{ marginTop: 0 }}><b className="t-base">Llegó algo a tu locker</b><span>Retíralo cuando quieras</span></div>
       </div>
     </div>)
 }
@@ -171,11 +171,11 @@ function Onb({ st, up, tab }) {
   const slides = [
     [House, 'Tu edificio, sin llamadas', 'Komón es la gestión de tu edificio, simple y conectada: visitas, pagos, encomiendas y reservas en un solo lugar.'],
     [QrCode, 'Invita sin llamar a conserjería', 'Crea un pase con QR en segundos y revócalo cuando quieras.'],
-    [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes y entérate apenas llega una encomienda.'],
+    [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes y retira tus paquetes en tu locker, cuando quieras.'],
     [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
   ]
   const lab = ['Comenzar', 'Siguiente', 'Siguiente', 'Siguiente', 'Activar y continuar', 'Ir al Inicio']
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Encomiendas', 'Cuando llega un paquete'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Lockers', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   const I = n <= 3 ? slides[n][0] : null
   const tx = React.useRef(null)
   const sw0 = e => { tx.current = e.touches[0].clientX }
@@ -232,7 +232,7 @@ function Onb({ st, up, tab }) {
 
 /* ---------- Inicio ---------- */
 function Home({ st, go }) {
-  const pk = st.pkgs.filter(x => x.status === 'porteria')
+  const pk = st.pkgs.filter(inLocker).map(lk)
   const total = st.bills.reduce((a, b) => a + b.v, 0)
   const act = st.passes.filter(p => p.status === 'vigente')
   const rsv = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
@@ -251,7 +251,7 @@ function Home({ st, go }) {
         {(total > 0 || pk.length > 0) && <div className="col" style={{ gap: 12 }}>
           <p className="sec">Requiere tu atención</p>
           {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('fin')} />}
-          {pk.length > 0 && <Sum icon={Package} label="Encomiendas" value={`${pk.length} por retirar`} detail={[...new Set(pk.map(p => p.from))].join(' · ')} onClick={() => go('enc')} />}
+          {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
         {nt && <div className="col" style={{ gap: 12 }}><p className="sec">Aviso destacado</p><Notice n={{ ...nt, eyebrow: 'AVISOS', date: null }} action onClick={() => go('avisos')} /></div>}
         <div className="col" style={{ gap: 12 }}>
@@ -489,7 +489,9 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
     </>)
 }
 
-/* ---------- Encomiendas ---------- */
+/* ---------- Lockers (antes Encomiendas) ---------- */
+const inLocker = p => p.status === 'locker' || p.status === 'porteria'
+const lk = p => ({ locker: 'A-12', size: 'Mediano', kind: 'Encomienda', until: '30 nov, 18:00', ...p })
 const conOf = x => (x && x.by) || 'Marcelo Soto'
 const evOf = (st, ref) => (st.evals || []).find(e => e.ref === ref)
 function Stars({ v, onChange, size = 40 }) {
@@ -524,28 +526,35 @@ function EvalCon({ up, back, p, toast }) {
 
 function Encomiendas({ st, up, back, deep, toast }) {
   const [t, setT] = useState('p')
-  const lp = st.pkgs.filter(p => p.status === 'porteria'), lr = st.pkgs.filter(p => p.status === 'retirado')
+  const lp = st.pkgs.filter(inLocker).map(lk), lr = st.pkgs.filter(p => p.status === 'retirado').map(lk)
   const list = t === 'p' ? lp : lr
-  const [ask, setAsk] = useState(null)
-  const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado' } : q)) })); setAsk(null); toast('Retiro confirmado') }
+  const [open, setOpen] = useState(null)
+  const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
   return (
     <>
-      {deep ? <Header title="Encomiendas" onBack={back} /> : <TabHeader title="Encomiendas" />}
+      {deep ? <Header title="Lockers" onBack={back} /> : <TabHeader title="Lockers" />}
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
-        <Tabs items={[['p', 'En portería', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
-        {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes encomiendas en portería' : 'No hay encomiendas retiradas'}</span></div>}
+        <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Tus encomiendas, documentos y compras llegan a un locker del lobby. Los abres tú con un código, sin pasar por conserjería.</div>
+        <Tabs items={[['p', 'En locker', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
+        {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes nada en tu locker' : 'No hay retiros anteriores'}</span></div>}
         {list.map(p => (
           <div key={p.id} className="card col" style={{ gap: 12 }}>
-            <div className="col" style={{ gap: 4 }}><div className="row" style={{ gap: 12 }}><Package size={22} /><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span></div><span className="t-xs mut">{p.info}</span></div>
-            <PinBox label="PIN de retiro" pin={p.pin} />
-            {t === 'p' ? <Btn v="inv" onClick={() => setAsk(p)}>Confirmar Retiro</Btn> : <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn>}
+            <div className="row" style={{ gap: 12 }}><Tile icon={p.kind === 'Documento' ? FileText : Package} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span><span className="t-xs mut">{p.kind} · {p.info}</span></div></div>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag"><Lock size={12} /> Locker {p.locker}</span><span className="tag">{p.size}</span></div>
+            {t === 'p' ? <>
+              <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retira antes del {p.until}</div>
+              <Btn v="inv" onClick={() => setOpen(p)}>Abrir locker</Btn></> : <>
+              <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
+              <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}
           </div>))}
       </div>
-      {ask && <Sheet onClose={() => setAsk(null)}>
-        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>¿Ya retiraste la encomienda de {ask.from}?</h2>
-        <p className="t-xs mut" style={{ margin: '0 0 8px' }}>Confirma solo si ya tienes el paquete en tus manos. Pasará a Retirados.</p>
-        <Btn onClick={() => confirm(ask.id)}>Sí, la retiré</Btn><Btn v="dark" onClick={() => setAsk(null)}>Todavía no</Btn></Sheet>}</>)
+      {open && <Sheet onClose={() => setOpen(null)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Abre el locker {open.locker}</h2>
+        <p className="t-xs mut" style={{ margin: 0 }}>Escanea este código en el locker del lobby o ingresa el PIN en su pantalla.</p>
+        <div style={{ alignSelf: 'center' }}><Qr seed={open.id + open.locker} size={124} /></div>
+        <PinBox label="PIN de apertura" pin={open.pin} />
+        <Btn onClick={() => confirm(open.id)}>Ya retiré mi paquete</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn></Sheet>}</>)
 }
 
 /* ---------- Finanzas ---------- */
@@ -896,7 +905,7 @@ function Avisos({ st, up, back, go }) {
       </div></>)
 }
 function Ajustes({ st, up, back }) {
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Encomiendas', 'Cuando llega un paquete'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Lockers', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   return (
     <>
       <Header title="Notificaciones" onBack={back} />
