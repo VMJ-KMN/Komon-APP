@@ -532,7 +532,10 @@ function Encomiendas({ st, up, back, deep, toast }) {
   const list = t === 'p' ? lp : lr
   const [open, setOpen] = useState(null)
   const [tries, setTries] = useState(1)
-  const lockFail = !!(st.sim && st.sim.lock)
+  const [busy, setBusy] = useState(false)
+  const [fixed, setFixed] = useState(false)
+  const lockFail = !!(st.sim && st.sim.lock) && !fixed
+  const retry = () => { setBusy(true); setTimeout(() => { setBusy(false); if (tries + 1 >= 3) setFixed(true); else setTries(tries + 1) }, 1300) }
   const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
   return (
@@ -557,7 +560,7 @@ function Encomiendas({ st, up, back, deep, toast }) {
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retíralo en conserjería antes de las {p.until.replace('hoy, ', '')} y paga ahí</div>
               <Btn onClick={() => confirm(p.id)}>Ya lo retiré</Btn></> : t === 'p' ? <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retira antes del {p.until}</div>
-              <Btn v="inv" onClick={() => setOpen(p)}>Abrir locker</Btn></> : <>
+              <Btn v="inv" onClick={() => { setTries(1); setFixed(false); setBusy(false); setOpen(p) }}>Abrir locker</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
               <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}</>}
           </div>))}
@@ -566,9 +569,10 @@ function Encomiendas({ st, up, back, deep, toast }) {
         {lockFail ? <>
           <div className="col center" style={{ gap: 12, alignItems: 'center' }}><CircleX size={44} color="var(--err)" strokeWidth={1.6} />
             <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>No pudimos abrir el locker {open.locker}</h2>
-            <p className="t-xs mut" style={{ margin: 0 }}>{tries > 1 ? `Intento ${tries}: el locker sigue sin responder. ` : ''}Ingresa tu PIN en la pantalla del locker o pide ayuda a conserjería. Tu paquete está seguro.</p></div>
+            <p className="t-xs mut" style={{ margin: 0 }}>{tries > 1 ? `Intento ${tries}: el locker sigue sin responder, probamos de nuevo. ` : ''}Ingresa tu PIN en la pantalla del locker o pide ayuda a conserjería. Tu paquete está seguro.</p></div>
           <PinBox label="PIN de apertura" pin={open.pin} />
-          <Btn onClick={() => setTries(n => n + 1)}>Reintentar</Btn><Btn v="dark" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>Pedir ayuda a conserjería</Btn></> : <>
+          <Btn disabled={busy} onClick={retry}>{busy ? 'Reintentando…' : 'Reintentar'}</Btn><Btn v="dark" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>Pedir ayuda a conserjería</Btn></> : <>
+        {fixed && <div className="row t-xs" style={{ gap: 8, color: 'var(--success)', alignItems: 'flex-start' }}><CircleCheck size={16} style={{ flex: 'none' }} />Listo, el locker volvió a responder. Ya puedes abrirlo.</div>}
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Abre el locker {open.locker}</h2>
         <p className="t-xs mut" style={{ margin: 0 }}>Escanea este código en el locker del lobby o ingresa el PIN en su pantalla.</p>
         <div style={{ alignSelf: 'center' }}><Qr seed={open.id + open.locker} size={124} /></div>
