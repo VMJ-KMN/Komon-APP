@@ -171,7 +171,7 @@ function Onb({ st, up, tab }) {
   const slides = [
     [House, 'Tu edificio, sin llamadas', 'Komón es la gestión de tu edificio, simple y conectada: visitas, pagos, encomiendas y reservas en un solo lugar.'],
     [QrCode, 'Invita sin llamar a conserjería', 'Crea un pase con QR en segundos y revócalo cuando quieras.'],
-    [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes y retira tus paquetes en tu locker, cuando quieras.'],
+    [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes. Tus paquetes y pedidos llegan a tu locker: retíralos cuando quieras, sin pasar por conserjería.'],
     [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
   ]
   const lab = ['Comenzar', 'Siguiente', 'Siguiente', 'Siguiente', 'Activar y continuar', 'Ir al Inicio']
@@ -233,6 +233,7 @@ function Onb({ st, up, tab }) {
 /* ---------- Inicio ---------- */
 function Home({ st, go }) {
   const pk = st.pkgs.filter(inLocker).map(lk)
+  const pg = st.pkgs.find(p => p.status === 'pago')
   const total = st.bills.reduce((a, b) => a + b.v, 0)
   const act = st.passes.filter(p => p.status === 'vigente')
   const rsv = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
@@ -248,8 +249,9 @@ function Home({ st, go }) {
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase'), 1], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => go('pagar')]]
   const iv = homeVar(st.sim), orig = iv === 'orig'
   const main = (<>
-        {(total > 0 || pk.length > 0) && <div className="col" style={{ gap: 12 }}>
+        {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
           <p className="sec">Requiere tu atención</p>
+          {pg && <Sum alert icon={Package} label={`Pedido por pagar · ${pg.from}`} value={pg.amount} detail={pg.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${pg.wait} min`} onClick={() => go('enc')} />}
           {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('fin')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
@@ -544,9 +546,14 @@ function Encomiendas({ st, up, back, deep, toast }) {
             {p.status === 'pago' ? <>
               <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag" style={{ color: 'var(--primary)', borderColor: 'var(--primary)' }}><Wallet size={12} /> Pago pendiente {p.amount}</span></div>
               <div className="row t-xs" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />El repartidor te espera en la entrada. Baja a recibirlo y pagarlo.</div>
-              <Btn onClick={() => confirm(p.id)}>Ya lo recibí y pagué</Btn></> : <>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag"><Lock size={12} /> Locker {p.locker}</span><span className="tag">{p.size}</span></div>
-            {t === 'p' ? <>
+              <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Esperando hace {p.wait} min</div>
+              {p.coming ? <div className="row t-xs" style={{ gap: 8, color: 'var(--primary)' }}><Check size={14} />Avisamos al repartidor que vas en camino</div> : <Btn v="inv" onClick={() => up(s => ({ pkgs: s.pkgs.map(q => (q.id === p.id ? { ...q, coming: true } : q)) }))}>Voy bajando</Btn>}
+              <Btn onClick={() => confirm(p.id)}>Ya lo recibí y pagué</Btn>
+              <Btn v="dark" onClick={() => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === p.id ? { ...q, status: 'porteria', locker: 'Conserjería', size: 'Pago al retirar', until: 'hoy, 22:00' } : q)) })); toast('Se queda en conserjería') }}>Que lo dejen en conserjería</Btn></> : <>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag">{p.locker === 'Conserjería' ? p.locker : <><Lock size={12} /> Locker {p.locker}</>}</span><span className="tag">{p.size}</span></div>
+            {t === 'p' && p.locker === 'Conserjería' ? <>
+              <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retíralo en conserjería antes de las {p.until.replace('hoy, ', '')} y paga ahí</div>
+              <Btn onClick={() => confirm(p.id)}>Ya lo retiré</Btn></> : t === 'p' ? <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retira antes del {p.until}</div>
               <Btn v="inv" onClick={() => setOpen(p)}>Abrir locker</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
