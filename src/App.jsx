@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
+import { Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 
@@ -372,26 +372,41 @@ function Accesos({ st, go }) {
     </>)
 }
 
-function NuevoPase({ up, back, replace }) {
+const SPOTS = ['V-01', 'V-02', 'V-03', 'V-04']
+const addH = (t, h) => { const [a, b] = t.split(':').map(Number); const m = a * 60 + b + h * 60; return m >= 1440 ? '23:59' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') }
+const plateOk = v => /^[A-Za-z]{4}\d{2}$|^[A-Za-z]{2}\d{4}$/.test(v.replace(/[\s-]/g, ''))
+function NuevoPase({ st, up, back, replace }) {
   const [kind, setKind] = useState('Visita')
   const [name, setName] = useState('')
   const [rut, setRut] = useState('')
-  const [dur, setDur] = useState('1 día')
+  const [dur, setDur] = useState('4 horas')
   const [date, setDate] = useState(null)
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [car, setCar] = useState(false)
+  const [plate, setPlate] = useState('')
+  const libres = SPOTS.filter(x => !st.passes.some(q => q.status === 'vigente' && q.park === x))
   const [er, setEr] = useState({})
   const create = () => {
     const e = {}
     if (name.trim().length < 2) e.name = 'Escribe el nombre de la visita'
     if (rut.trim() && !/^\d{1,2}\.?\d{3}\.?\d{3}-?[\dkK]$/.test(rut.trim())) e.rut = 'Revisa el RUT. Ejemplo: 12.345.678-9'
-    if (dur === 'Elegir fecha' && !date) e.date = 'Elige una fecha en el calendario'
+    if (dur === 'Elegir horario') {
+      if (!date) e.date = 'Elige una fecha en el calendario'
+      if (!from || !to) e.time = 'Elige la hora de inicio y de término'
+      else if (to <= from) e.time = 'La hora de término debe ser posterior al inicio'
+    }
+    if (car && !plateOk(plate.trim())) e.plate = 'Revisa la patente. Ejemplo: ABCD12'
     setEr(e)
     if (Object.keys(e).length) { setTimeout(() => document.querySelector('[aria-invalid="true"], .errtxt')?.scrollIntoView({ block: 'center' }), 30); setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 60); return }
     const id = 'p' + Date.now(), n = name.trim()
     const pin = String(1000 + Math.floor(Math.random() * 9000))
-    const week = new Date(TODAY.getTime() + 7 * 864e5)
-    const valid = dur === '1 día' ? 'Hoy, 23:59' : dur === '1 semana' ? `${week.getDate()} ${MESES[week.getMonth()].slice(0, 3)}, 23:59` : `${date.getDate()} ${MESES[date.getMonth()].slice(0, 3)}, 23:59`
-    const long = dur === '1 día' ? 'hoy hasta las 23:59' : `hasta el ${valid.replace(', ', ' a las ')}`
-    up(s => ({ passes: [{ id, name: n, kind, when: dur === 'Elegir fecha' ? dShort(date) : dur === '1 día' ? '1 Día' : '1 Semana', pin, rut: rut || '—', created: 'Hoy, ' + hhmm(), valid, long, status: 'vigente' }, ...s.passes] }))
+    const now = hhmm()
+    let when, valid, long
+    if (dur === 'Elegir horario') { const lab = `${date.getDate()} ${MESES[date.getMonth()].slice(0, 3)}`; when = `${lab} · ${from} - ${to}`; valid = `${lab}, ${to}`; long = `el ${lab} de ${from} a ${to}` }
+    else { const end = addH(now, parseInt(dur)); when = `${now} - ${end}`; valid = `Hoy, ${end}`; long = `hoy hasta las ${end}` }
+    const park = car ? libres[0] : null, pl = car ? plate.replace(/[\s-]/g, '').toUpperCase() : null
+    up(s => ({ passes: [{ id, name: n, kind, when, pin, rut: rut || '—', created: 'Hoy, ' + hhmm(), valid, long, status: 'vigente', park, plate: pl }, ...s.passes] }))
     replace('paseCreado', { id })
   }
   return (
@@ -401,8 +416,19 @@ function NuevoPase({ up, back, replace }) {
         <div><span className="lbl" style={{ marginBottom: 12 }}>Tipo de pase</span><div className="chips">{['Visita', 'Delivery', 'Proveedor'].map(k => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{k}</button>)}</div></div>
         <div><label className="lbl" htmlFor="nm" style={{ marginBottom: 8 }}>Nombre de la visita</label><input id="nm" className={'field' + (er.name ? ' bad' : '')} aria-invalid={!!er.name} aria-describedby="nm-h" placeholder="Ej: Pedro Rojas" value={name} onChange={e => { setName(e.target.value); setEr(x => ({ ...x, name: null })) }} /><Hint id="nm-h" err={er.name}>Como aparecerá en el pase</Hint></div>
         <div><label className="lbl" htmlFor="rut" style={{ marginBottom: 8 }}>RUT (opcional)</label><input id="rut" className={'field' + (er.rut ? ' bad' : '')} aria-invalid={!!er.rut} aria-describedby="rut-h" placeholder="Ej: 12.345.678-9" inputMode="text" value={rut} onChange={e => { setRut(e.target.value); setEr(x => ({ ...x, rut: null })) }} /><Hint id="rut-h" err={er.rut}>Solo si conserjería lo necesita</Hint></div>
-        <div><span className="lbl" style={{ marginBottom: 12 }}>Duración</span><div className="chips">{['1 día', '1 semana', 'Elegir fecha'].map(k => <button key={k} className={'chip' + (dur === k ? ' on' : '')} onClick={() => setDur(k)}>{k}</button>)}</div></div>
-        {dur === 'Elegir fecha' && <><Calendar value={date} onChange={d => { setDate(d); setEr(x => ({ ...x, date: null })) }} />{er.date && <p className="errtxt" role="alert"><CircleAlert size={14} />{er.date}</p>}</>}
+        <div><span className="lbl" style={{ marginBottom: 12 }}>Duración</span><div className="chips">{['2 horas', '4 horas', '8 horas', 'Elegir horario'].map(k => <button key={k} className={'chip' + (dur === k ? ' on' : '')} onClick={() => setDur(k)}>{k}</button>)}</div>
+          <p className="t-xs mut" style={{ margin: '8px 0 0' }}>{dur === 'Elegir horario' ? 'Elige el día y el rango de horas en que puede entrar.' : 'Empieza a contar desde que creas el pase.'}</p></div>
+        {dur === 'Elegir horario' && <>
+          <Calendar value={date} onChange={d => { setDate(d); setEr(x => ({ ...x, date: null })) }} />{er.date && <p className="errtxt" role="alert"><CircleAlert size={14} />{er.date}</p>}
+          <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
+            <div style={{ flex: 1 }}><label className="lbl" htmlFor="t1" style={{ marginBottom: 8 }}>Desde</label><input id="t1" type="time" className={'field' + (er.time ? ' bad' : '')} aria-invalid={!!er.time} value={from} onChange={e => { setFrom(e.target.value); setEr(x => ({ ...x, time: null })) }} /></div>
+            <div style={{ flex: 1 }}><label className="lbl" htmlFor="t2" style={{ marginBottom: 8 }}>Hasta</label><input id="t2" type="time" className={'field' + (er.time ? ' bad' : '')} aria-invalid={!!er.time} value={to} onChange={e => { setTo(e.target.value); setEr(x => ({ ...x, time: null })) }} /></div>
+          </div>{er.time && <p className="errtxt" role="alert"><CircleAlert size={14} />{er.time}</p>}</>}
+        <div className="card s col" style={{ gap: 12 }}>
+          <div className="row" style={{ gap: 12 }}><Tile icon={Car} /><div className="col" style={{ flex: 1 }}><span className="t-base">Viene en auto</span><span className="t-xs mut">{libres.length ? `Reservamos un estacionamiento de visitas por el mismo horario. Quedan ${libres.length} de ${SPOTS.length}.` : 'Hoy no quedan estacionamientos de visitas.'}</span></div>
+            <Switch label="Viene en auto" on={car} onChange={() => libres.length && setCar(!car)} /></div>
+          {car && <div><label className="lbl" htmlFor="pt" style={{ marginBottom: 8 }}>Patente</label><input id="pt" className={'field' + (er.plate ? ' bad' : '')} aria-invalid={!!er.plate} placeholder="Ej: ABCD12" autoCapitalize="characters" value={plate} onChange={e => { setPlate(e.target.value.toUpperCase()); setEr(x => ({ ...x, plate: null })) }} />{er.plate && <p className="errtxt" role="alert"><CircleAlert size={14} />{er.plate}</p>}</div>}
+        </div>
       </div>
       <Foot><Btn onClick={create}>Crear pase</Btn></Foot></>)
 }
@@ -415,6 +441,7 @@ function PaseCreado({ st, p, tab, toast }) {
       <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 56px)', gap: 16 }}>
         <h1 className="rt" style={{ marginTop: 0 }}>Pase creado</h1>
         <p className="t-sm mut" style={{ margin: 0 }}>{x.name} · {x.kind} · Válido {x.long || 'hoy hasta las 23:59'}</p>
+        {x.park && <p className="t-sm" style={{ margin: 0 }}>Estacionamiento {x.park} · Patente {x.plate}</p>}
         <Qr seed={x.id + x.name} size={160} />
         <div style={{ width: '100%' }}><PinBox label="PIN de visita" pin={x.pin} /></div>
       </div>
@@ -452,7 +479,7 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
           <div style={{ alignSelf: 'center' }}><Qr seed={x.id + x.name} size={140} dim={!act} /></div>
           <PinBox label="PIN de visita" pin={x.pin} />
         </div>
-        <div className="card"><KV k="RUT" v={x.rut} /><KV k="Tipo" v={x.kind} /><KV k="Creado" v={x.created} /><KV k="Vence" v={x.valid || '—'} /></div>
+        <div className="card"><KV k="RUT" v={x.rut} /><KV k="Tipo" v={x.kind} /><KV k="Creado" v={x.created} /><KV k="Vence" v={x.valid || '—'} />{x.park && <KV k="Estacionamiento" v={`${x.park} · ${x.plate}`} />}</div>
       </div>
       <Foot><Btn v="dark" onClick={() => toast('Pase compartido')}>Compartir</Btn>{act && <Btn v="danger" onClick={() => setAsk(true)}>Revocar pase</Btn>}</Foot>
       {ask && <Sheet onClose={() => setAsk(false)}>
