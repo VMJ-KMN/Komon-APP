@@ -388,5 +388,4 @@ html[data-theme=claro] .phone.home.gris:not(.sb-scrolled) .sbar i{background:#f3
 .toast .ti{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--success);color:#fff}
 .toast.err{border-color:var(--err)}
 .toast.err .ti{background:var(--danger)}
-.offb{flex:none;position:relative;z-index:30;margin:4px 12px 0;display:flex;align-items:center;gap:8px;background:var(--elevated);border:1px solid var(--err);color:var(--content);border-radius:14px;padding:8px 12px;font-size:.75rem;font-weight:510}
 html[data-theme=claro] .toast{box-shadow:0 8px 24px rgba(0,0,0,.14)}
