@@ -382,3 +382,11 @@ html[data-theme=claro] .phone.home.gris:not(.sb-scrolled) .sbar i{background:#f3
 
 .phone{container-type:inline-size}
 .nav button.on{padding:8px clamp(4px,2cqw,14px)}
+
+
+.toast{background:var(--elevated);color:var(--content);border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.35);gap:12px;padding:10px 16px 10px 10px;border-radius:18px;font-size:.875rem;font-weight:510;line-height:1.3}
+.toast .ti{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--success);color:#fff}
+.toast.err{border-color:var(--err)}
+.toast.err .ti{background:var(--danger)}
+.offb{flex:none;position:relative;z-index:30;margin:4px 12px 0;display:flex;align-items:center;gap:8px;background:var(--elevated);border:1px solid var(--err);color:var(--content);border-radius:14px;padding:8px 12px;font-size:.75rem;font-weight:510}
+html[data-theme=claro] .toast{box-shadow:0 8px 24px rgba(0,0,0,.14)}

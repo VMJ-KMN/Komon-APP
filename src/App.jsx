@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
+import { WifiOff, FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 
@@ -63,7 +63,7 @@ export default function App() {
   const under = (base, s, p = {}) => { dir.current = 'fwd'; setStack([{ s: base[0], p: base[1] || {} }, { s, p }]) }
   const replace = (s, p = {}) => { dir.current = 'fwd'; setStack(a => [...a.slice(0, -1), { s, p }]) }
   const reset = () => { setSt(s => ({ ...initial(), sim: s.sim, a11y: s.a11y })); setStack([{ s: 'onb' }]) }
-  const A = { st, up, go, back, tab, replace, toast: setToast, reset, under, p: cur.p || {}, deep: stack.length > 1 }
+  const A = { st, up, go, back, tab, replace, toast: (m, err) => setToast(err ? { m, err: true } : m), reset, under, p: cur.p || {}, deep: stack.length > 1 }
 
   const Screens = { onb: Onb, home: Home, accesos: Accesos, nuevoPase: NuevoPase, paseCreado: PaseCreado, pase: PaseDetalle, paseRev: PaseRevocado,
     enc: Encomiendas, fin: Finanzas, detalleCobro: DetalleCobro, historial: HistorialPagos, pagar: Pagar, confPago: ConfPago, proc: Procesando, pagoOk: PagoOk, comp: Comprobante,
@@ -79,6 +79,7 @@ export default function App() {
   return (
     <div className="stage"><div className={'phone' + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
       <div className="sbar" aria-hidden="true"><span>9:41</span><span className="ind"><span style={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>{[4, 6, 8, 10].map(h => <i key={h} style={{ width: 3, height: h, borderRadius: 1, background: 'var(--content)' }} />)}</span><Wifi size={17} /><span style={{ position: 'relative', width: 27, height: 13 }}><i style={{ position: 'absolute', left: 0, top: 0, width: 24, height: 12, border: '1px solid var(--content-muted)', borderRadius: 4 }} /><i style={{ position: 'absolute', left: 2, top: 2, width: 20, height: 8, borderRadius: 2.5, background: 'var(--content)' }} /><i style={{ position: 'absolute', left: 25, top: 4, width: 2, height: 4, borderRadius: 1, background: 'var(--content-muted)' }} /></span></span></div>
+      {st.sim && st.sim.net && cur.s !== 'onb' && <div className="offb" role="alert"><WifiOff size={16} aria-hidden="true" />Sin conexión · Algunas acciones no estarán disponibles</div>}
       <div className={'scr ' + dir.current} key={cur.s + ':' + stack.length}><S {...A} /></div>
       <div className="hind" aria-hidden="true"><i /></div>
       {showNav && <>
@@ -90,7 +91,7 @@ export default function App() {
               {b === 'dot' ? st.bills.length > 0 && <i className="dot" aria-hidden="true" /> : b > 0 && <span className="bd" aria-hidden="true">{b}</span>}
             </button>))}
         </nav></>}
-      {toast && <div className={'toast' + (toastOut ? ' out' : '')} role="status"><CircleCheck size={18} aria-hidden="true" />{toast}</div>}
+      {toast && (typeof toast === 'object' ? <div className={'toast err' + (toastOut ? ' out' : '')} role="alert"><span className="ti"><TriangleAlert size={16} aria-hidden="true" /></span><span>{toast.m}</span></div> : <div className={'toast' + (toastOut ? ' out' : '')} role="status"><span className="ti"><Check size={16} strokeWidth={2.5} aria-hidden="true" /></span><span>{toast}</span></div>)}
       <div className="sr" role="status" aria-live="polite">{live}</div>
     </div></div>
   )
@@ -377,7 +378,7 @@ function Accesos({ st, go }) {
 const SPOTS = ['V-01', 'V-02', 'V-03', 'V-04']
 const addH = (t, h) => { const [a, b] = t.split(':').map(Number); const m = a * 60 + b + h * 60; return m >= 1440 ? '23:59' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') }
 const plateOk = v => /^[A-Za-z]{4}\d{2}$|^[A-Za-z]{2}\d{4}$/.test(v.replace(/[\s-]/g, ''))
-function NuevoPase({ st, up, back, replace }) {
+function NuevoPase({ st, up, back, replace, toast }) {
   const [kind, setKind] = useState('Visita')
   const [name, setName] = useState('')
   const [rut, setRut] = useState('')
@@ -408,6 +409,7 @@ function NuevoPase({ st, up, back, replace }) {
     if (dur === 'Elegir horario') { const lab = `${date.getDate()} ${MESES[date.getMonth()].slice(0, 3)}`; when = `${lab} · ${from} - ${to}`; valid = `${lab}, ${to}`; long = `el ${lab} de ${from} a ${to}` }
     else { const end = addH(now, parseInt(dur)); when = `${now} - ${end}`; valid = `Hoy, ${end}`; long = `hoy hasta las ${end}` }
     const park = car ? libres[0] : null, pl = car ? plate.replace(/[\s-]/g, '').toUpperCase() : null
+    if (offline(st)) { toast(ERR_NET, true); return }
     up(s => ({ passes: [{ id, name: n, kind, when, pin, rut: rut || '—', created: 'Hoy, ' + hhmm(), valid, long, status: 'vigente', park, plate: pl }, ...s.passes] }))
     replace('paseCreado', { id })
   }
@@ -492,6 +494,8 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
 }
 
 /* ---------- Lockers (antes Encomiendas) ---------- */
+const offline = st => !!(st.sim && st.sim.net)
+const ERR_NET = 'Sin conexión. Revisa tu internet e inténtalo de nuevo.'
 const inLocker = p => p.status === 'locker' || p.status === 'porteria'
 const lk = p => ({ locker: 'A-12', size: 'Mediano', kind: 'Encomienda', until: '30 nov, 18:00', ...p })
 const conOf = x => (x && x.by) || 'Marcelo Soto'
@@ -506,12 +510,12 @@ function Stars({ v, onChange, size = 40 }) {
       <span className="t-sm mut" style={{ minHeight: 20 }} aria-live="polite">{v ? L[v] : 'Toca una estrella'}</span>
     </div>)
 }
-function EvalCon({ up, back, p, toast }) {
+function EvalCon({ st, up, back, p, toast }) {
   const [rate, setRate] = useState(0)
   const [mot, setMot] = useState(p.motivo || 'Otro')
   const [txt, setTxt] = useState('')
   const who = p.conserje || 'Marcelo Soto'
-  const send = () => { up(s => ({ evals: [{ id: 'e' + Date.now(), conserje: who, puntaje: rate, comentario: txt.trim(), motivo: mot, fecha: 'Hoy, ' + hhmm(), ref: p.ref || null }, ...(s.evals || [])] })); toast('Gracias por tu evaluación'); back() }
+  const send = () => { if (offline(st)) { toast(ERR_NET, true); return }; up(s => ({ evals: [{ id: 'e' + Date.now(), conserje: who, puntaje: rate, comentario: txt.trim(), motivo: mot, fecha: 'Hoy, ' + hhmm(), ref: p.ref || null }, ...(s.evals || [])] })); toast('Gracias por tu evaluación'); back() }
   return (
     <>
       <Header title="Evaluar al conserje" onBack={back} />
@@ -531,7 +535,9 @@ function Encomiendas({ st, up, back, deep, toast }) {
   const lp = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').map(p => (p.status === 'pago' ? p : lk(p))), lr = st.pkgs.filter(p => p.status === 'retirado').map(lk)
   const list = t === 'p' ? lp : lr
   const [open, setOpen] = useState(null)
-  const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
+  const [tries, setTries] = useState(1)
+  const lockFail = !!(st.sim && st.sim.lock)
+  const confirm = id => { if (offline(st)) { toast(ERR_NET, true); return }; up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
   return (
     <>
@@ -561,11 +567,17 @@ function Encomiendas({ st, up, back, deep, toast }) {
           </div>))}
       </div>
       {open && <Sheet onClose={() => setOpen(null)}>
+        {lockFail ? <>
+          <div className="col center" style={{ gap: 12, alignItems: 'center' }}><CircleX size={44} color="var(--err)" strokeWidth={1.6} />
+            <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>No pudimos abrir el locker {open.locker}</h2>
+            <p className="t-xs mut" style={{ margin: 0 }}>{tries > 1 ? `Intento ${tries}: el locker sigue sin responder. ` : ''}Ingresa tu PIN en la pantalla del locker o pide ayuda a conserjería. Tu paquete está seguro.</p></div>
+          <PinBox label="PIN de apertura" pin={open.pin} />
+          <Btn onClick={() => setTries(n => n + 1)}>Reintentar</Btn><Btn v="dark" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>Pedir ayuda a conserjería</Btn></> : <>
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Abre el locker {open.locker}</h2>
         <p className="t-xs mut" style={{ margin: 0 }}>Escanea este código en el locker del lobby o ingresa el PIN en su pantalla.</p>
         <div style={{ alignSelf: 'center' }}><Qr seed={open.id + open.locker} size={124} /></div>
         <PinBox label="PIN de apertura" pin={open.pin} />
-        <Btn onClick={() => confirm(open.id)}>Ya retiré mi paquete</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn></Sheet>}</>)
+        <Btn onClick={() => confirm(open.id)}>Ya retiré mi paquete</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn></>}</Sheet>}</>)
 }
 
 /* ---------- Finanzas ---------- */
@@ -777,9 +789,10 @@ function Reservar({ st, back, go }) {
       <Foot><Btn disabled={!block} onClick={() => go('confReserva', { date: date.toISOString(), block })}>Continuar</Btn></Foot></>)
 }
 
-function ConfReserva({ p, up, back, replace }) {
+function ConfReserva({ st, p, up, back, replace, toast }) {
   const d = dt(p.date), b = BLOCKS.find(x => x[0] === p.block)
   const confirm = () => {
+    if (offline(st)) { toast(ERR_NET, true); return }
     const id = 'r' + Date.now(), ref = 'RSV-' + String(Math.floor(Math.random() * 9000) + 1000)
     up(s => ({ reservas: [...s.reservas, { id, space: 'Quincho', date: p.date, block: p.block, from: b[1], to: b[2], ref }] }))
     replace('reservaOk', { id })
@@ -824,7 +837,7 @@ function SolCat({ back, go }) {
         {CATS.map(([I, c]) => <button key={c} className="sum" style={{ padding: '16px', minHeight: 72 }} onClick={() => go('solForm', { cat: c })}><Tile icon={I} size={40} ico={20} /><span className="t-sm" style={{ flex: 1, fontSize: '1rem', lineHeight: '1.5rem' }}>{c}</span><ChevronRight size={16} color="var(--content-muted)" /></button>)}
       </div></>)
 }
-function SolForm({ p, up, back, replace }) {
+function SolForm({ st, p, up, back, replace, toast }) {
   const [sub, setSub] = useState('')
   const [desc, setDesc] = useState('')
   const [fotos, setFotos] = useState([])
@@ -841,6 +854,7 @@ function SolForm({ p, up, back, replace }) {
     if (rec && !mot) e.mot = 'Elige el motivo del reclamo'
     setEr(e)
     if (Object.keys(e).length) { setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 60); return }
+    if (offline(st)) { toast(ERR_NET, true); return }
     const id = 's' + Date.now()
     const ref = String(236 + (Date.now() % 1000) % 50).padStart(4, '0')
     up(s => ({ reqs: [{ id, cat: p.cat, title: sub.trim(), desc: desc.trim() || 'Sin descripción.', status: 0, prio, fotos, created: 'Hoy', ref, ...(rec ? { motivo: mot, anon } : {}), log: ['Hoy, ' + hhmm()] }, ...s.reqs] }))
@@ -980,6 +994,8 @@ function Perfil({ st, up, back, go, reset, toast }) {
         {mod && <div className="card col" style={{ gap: 4, padding: '12px 16px' }}>
           <span className="t-xs sub row" style={{ gap: 6 }}><FlaskConical size={14} />Modo moderador</span>
           <div className="row" style={{ minHeight: 52, gap: 12 }}><span className="t-sm" style={{ flex: 1 }}>El próximo pago falla</span><Switch label="El próximo pago falla" on={!!(st.sim && st.sim.fail)} onChange={sim('fail')} /></div>
+          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Sin conexión a internet</span><Switch label="Sin conexión a internet" on={!!(st.sim && st.sim.net)} onChange={sim('net')} /></div>
+          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>El locker no abre</span><Switch label="El locker no abre" on={!!(st.sim && st.sim.lock)} onChange={sim('lock')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Gasto común vencido</span><Switch label="Gasto común vencido" on={!!(st.sim && st.sim.vencido)} onChange={sim('vencido')} /></div>
           <div className="col" style={{ gap: 8, padding: '12px 0', borderTop: '1px solid var(--border)' }}><span className="t-sm">Diseño del Inicio</span>
             <div className="row" role="radiogroup" aria-label="Diseño del Inicio" style={{ gap: 8 }}>{[['nuevo', 'Naranja'], ['gris', 'Grises'], ['orig', 'Original']].map(([k, l]) => { const cur = homeVar(st.sim); return <button key={k} role="radio" aria-checked={cur === k} className={'chip' + (cur === k ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => up(s2 => ({ sim: { ...(s2.sim || {}), inicio: k, inicioOrig: false } }))}>{l}</button> })}</div></div>
@@ -1084,7 +1100,7 @@ function Ayuda({ back, go }) {
       </div></>)
 }
 
-function Correo({ st, p, back, replace }) {
+function Correo({ st, p, back, replace, toast }) {
   const r = p.id && st.reqs.find(x => x.id === p.id)
   const [subj, setSubj] = useState(r ? `Solicitud N° ${r.ref}: ${r.title}` : '')
   const [msg, setMsg] = useState('')
@@ -1095,6 +1111,7 @@ function Correo({ st, p, back, replace }) {
     if (msg.trim().length < 10) e.msg = 'Cuéntale a la administración qué necesitas (mínimo 10 letras)'
     setEr(e)
     if (Object.keys(e).length) { setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 60); return }
+    if (offline(st)) { toast(ERR_NET, true); return }
     replace('correoOk', { id: p.id })
   }
   return (
