@@ -73,7 +73,7 @@ export default function App() {
   const showNav = NAV.includes(cur.s) || cur.s === 'avisos'
   const act = cur.s === 'avisos' ? 'home' : cur.s
   const nPass = st.passes.filter(p => p.status === 'vigente').length
-  const nPkg = st.pkgs.filter(inLocker).length
+  const nPkg = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').length
   const items = [['home', House, 'Inicio'], ['accesos', ScanQrCode, 'Accesos', nPass], ['enc', Package, 'Lockers', nPkg], ['fin', Wallet, 'Finanzas', 'dot'], ['serv', LayoutGrid, 'Servicios']]
 
   return (
@@ -526,7 +526,7 @@ function EvalCon({ up, back, p, toast }) {
 
 function Encomiendas({ st, up, back, deep, toast }) {
   const [t, setT] = useState('p')
-  const lp = st.pkgs.filter(inLocker).map(lk), lr = st.pkgs.filter(p => p.status === 'retirado').map(lk)
+  const lp = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').map(p => (p.status === 'pago' ? p : lk(p))), lr = st.pkgs.filter(p => p.status === 'retirado').map(lk)
   const list = t === 'p' ? lp : lr
   const [open, setOpen] = useState(null)
   const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
@@ -541,12 +541,16 @@ function Encomiendas({ st, up, back, deep, toast }) {
         {list.map(p => (
           <div key={p.id} className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ gap: 12 }}><Tile icon={p.kind === 'Documento' ? FileText : Package} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span><span className="t-xs mut">{p.kind} · {p.info}</span></div></div>
+            {p.status === 'pago' ? <>
+              <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag" style={{ color: 'var(--primary)', borderColor: 'var(--primary)' }}><Wallet size={12} /> Pago pendiente {p.amount}</span></div>
+              <div className="row t-xs" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />El repartidor te espera en la entrada. Baja a recibirlo y pagarlo.</div>
+              <Btn onClick={() => confirm(p.id)}>Ya lo recibí y pagué</Btn></> : <>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag"><Lock size={12} /> Locker {p.locker}</span><span className="tag">{p.size}</span></div>
             {t === 'p' ? <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retira antes del {p.until}</div>
               <Btn v="inv" onClick={() => setOpen(p)}>Abrir locker</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
-              <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}
+              <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}</>}
           </div>))}
       </div>
       {open && <Sheet onClose={() => setOpen(null)}>
