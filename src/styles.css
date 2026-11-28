@@ -375,7 +375,10 @@ html[data-theme=claro] .phone.home.gris:not(.sb-scrolled) .sbar i{background:#f3
 .phone.home.sb-scrolled .sbar::before{opacity:1}
 
 /* Adaptación a cualquier ancho de celular: barra inferior y accesos rápidos sin pisarse */
-.nav button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;white-space:nowrap;font-size:clamp(9px,2.8vw,12px)}
+.nav button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;white-space:nowrap;font-size:clamp(9px,3cqw,12px)}
 .nav button.on{flex:1.25 1 0;padding:8px clamp(4px,2vw,14px)}
-.qa{font-size:min(.75rem,3.4vw);text-align:center}
+.qa{font-size:min(.75rem,3.4cqw);text-align:center}
 @media (max-width:359px){.nav{left:8px;right:8px;padding:8px 6px}}
+
+.phone{container-type:inline-size}
+.nav button.on{padding:8px clamp(4px,2cqw,14px)}
