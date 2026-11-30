@@ -74,8 +74,8 @@ html[data-theme=claro] .btn.dangert{color:#b91c1c}
 .tabs button{flex:1 1 0;padding:0 10px;white-space:nowrap;height:44px;border:0;border-radius:9999px;background:var(--muted);color:var(--content);font-size:0.8125rem;font-weight:510;display:flex;align-items:center;justify-content:center;gap:6px}
 .tabs button.on{background:var(--content);color:var(--surface);font-weight:600}
 .cnt{background:var(--content);color:var(--surface);border-radius:9999px;font-size:12px;line-height:16px;width:22px;height:22px;padding:0;font-weight:510;display:inline-flex;align-items:center;justify-content:center;flex:none}
-/* Alertas equilibradas: naranjo solo para lo urgente; los contadores van en neutro */
-.tabs button.on .cnt{background:color-mix(in srgb,var(--surface) 25%,var(--content));color:var(--surface)}
+/* Contadores de las pestañas segmentadas en naranjo de marca */
+.tabs .cnt,.tabs button.on .cnt{background:color-mix(in srgb,var(--primary) 88%,#000);color:#fff;font-weight:600}
 .nav .bd.n{background:var(--elevated);color:var(--content);font-weight:510}
 .kv{display:flex;justify-content:space-between;gap:16px;font-size:0.875rem;line-height:1.25rem;padding:6px 0}
 .kv b{font-weight:510;text-align:right}
