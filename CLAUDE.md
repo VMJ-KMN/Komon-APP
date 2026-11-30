@@ -1,6 +1,6 @@
 # Komón APP · contexto para Claude
 
-Prototipo funcional web móvil de **Komón APP**, la app del **Residente** de un edificio (Proyecto de Título INACAP, Diseño de Interacción Digital). Antes se llamó **Serenity**: el nombre interno del paquete y la clave de localStorage todavía dicen `serenity`. Se usa para **testeo de usabilidad** con residentes; todos los datos son de ejemplo (no hay backend).
+Prototipo funcional web móvil de **Komón APP**, la app del **Residente** de un edificio (Proyecto de Título INACAP, Diseño de Interacción Digital). Se usa para **testeo de usabilidad** con residentes; todos los datos son de ejemplo (no hay backend).
 
 Publicado en https://komon-app.vercel.app/ — Vercel despliega solo cada push a `main`.
 
@@ -19,7 +19,7 @@ Publicado en https://komon-app.vercel.app/ — Vercel despliega solo cada push a
 - `brand/` — logos e ícono de Komón.
 
 ## Conceptos clave
-- **Estado**: un solo objeto `st` que se guarda en localStorage (`LS = 'serenity-demo-v3'`). Si cambias la forma de los datos iniciales, sube la versión de la clave para que los teléfonos de prueba no queden con datos viejos.
+- **Estado**: un solo objeto `st` que se guarda en localStorage (`LS = 'komon-demo-v1'`). Si cambias la forma de los datos iniciales, sube la versión de la clave para que los teléfonos de prueba no queden con datos viejos.
 - **Navegación**: 4 pestañas — Inicio, Servicios (accesos, lockers, reservas), Avisos y Gestión (finanzas y solicitudes).
 - **Modo moderador** (en Perfil): interruptores para el testeo — el próximo pago falla, el locker no abre, gasto común vencido, selector de diseño del Inicio (Naranja / Grises / Original), y vistas de administración (avisos leídos, evaluación del conserje). "Cerrar sesión" / "Restablecer demo" reinicia todo para el siguiente participante.
 - **Marco de escritorio**: en pantallas ≥ 520 px la app se muestra dentro de un teléfono de 390×844. En celular ocupa toda la pantalla. Probar anchos de 320 a 480 px y los tamaños de texto Pequeño a Muy grande.

@@ -1,4 +1,4 @@
-# Serenity · Prototipo funcional
+# Komón · Prototipo funcional
 
 Prototipo web móvil (datos de ejemplo) para el testeo de usabilidad. Proyecto de Título INACAP.
 
