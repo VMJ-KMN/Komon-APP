@@ -392,5 +392,5 @@ html[data-theme=claro] .phone.home.gris:not(.sb-scrolled) .sbar i{background:#f3
 .toast.err .ti{background:var(--danger)}
 html[data-theme=claro] .toast{box-shadow:0 8px 24px rgba(0,0,0,.14)}
 
-.hero .hlogo{height:38px;width:auto;align-self:flex-start;margin-bottom:10px;display:block}
+.hero .hlogo{height:56px;width:auto;align-self:flex-start;margin-bottom:10px;display:block}
 .hero.g .hlogo{filter:none}
