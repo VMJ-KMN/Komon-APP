@@ -313,7 +313,7 @@ function useSeen(read, onRead) {
   return ref
 }
 function ReadBar({ read, pri }) {
-  const c = pri ? 'rgba(255,255,255,.9)' : 'var(--content-muted)'
+  const c = pri ? '#fff' : 'var(--content-muted)'
   return read
     ? <div className="row t-xs" style={{ gap: 6, marginTop: 4, color: c }}><Check size={16} aria-hidden="true" />Leído</div>
     : <div className="row t-xs" style={{ gap: 6, marginTop: 4, color: pri ? '#fff' : 'var(--content)', fontWeight: 510 }}><i style={{ width: 8, height: 8, borderRadius: 4, background: pri ? '#fff' : 'var(--primary)', flex: 'none' }} aria-hidden="true" />Nuevo</div>
@@ -322,10 +322,10 @@ function Notice({ n, onClick, action, read, onRead, soft }) {
   const pri = n.kind === 'urg' && !soft, seen = useSeen(read, onRead)
   const Ic = n.kind === 'urg' ? CircleAlert : n.kind === 'com' ? Megaphone : Wrench
   return (
-    <div ref={seen} role="button" onClick={() => { if (onRead && !read) onRead(); if (onClick) onClick() }} className="col" style={{ gap: 8, padding: 20, borderRadius: 'var(--r-2xl)', background: pri ? 'var(--primary)' : 'var(--muted)', color: pri ? '#fff' : undefined, cursor: 'pointer' }}>
+    <div ref={seen} role="button" onClick={() => { if (onRead && !read) onRead(); if (onClick) onClick() }} className="col" style={{ gap: 8, padding: 20, borderRadius: 'var(--r-2xl)', background: pri ? 'color-mix(in srgb, var(--primary) 88%, #000)' : 'var(--muted)', color: pri ? '#fff' : undefined, cursor: 'pointer' }}>
       <div className="row" style={{ gap: 8, minHeight: 20 }}>
         <Ic size={20} /><span className="t-sm" style={{ flex: 1, fontWeight: 510 }}>{n.eyebrow}</span>
-        {n.date && <span className="t-xs" style={{ color: pri ? 'rgba(255,255,255,.85)' : 'var(--content-muted)' }}>{n.date}</span>}
+        {n.date && <span className="t-xs" style={{ color: pri ? '#fff' : 'var(--content-muted)' }}>{n.date}</span>}
         {action && <span className="tile" style={{ width: 40, height: 40, background: pri ? '#f3f3f3' : 'var(--content)', color: pri ? '#1b1d1b' : 'var(--surface)' }}><ArrowUpRight size={20} /></span>}
       </div>
       <div className="t-lg">{n.t}</div>
