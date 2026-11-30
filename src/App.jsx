@@ -261,9 +261,9 @@ function Home({ st, go, tab }) {
           {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
-        {!(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}><div className="sum"><HouseMark size={48}><Check size={20} strokeWidth={2.2} /></HouseMark><span className="b"><span className="t-lg">Todo al día</span><span className="t-xs mut">Hoy no necesitas llamar a nadie.</span></span></div></div>}
+        {!(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}><div className="sum"><Tile icon={Check} /><span className="b"><span className="t-lg">Todo al día</span><span className="t-xs mut">Hoy no necesitas llamar a nadie.</span></span></div></div>}
         </> : <div className="col" style={{ gap: 12 }}>
-          {st.notices.length === 0 && <div className="sum"><HouseMark size={48}><Bell size={20} /></HouseMark><span className="b"><span className="t-lg">Sin avisos</span><span className="t-xs mut">Cuando administración publique algo, lo verás aquí.</span></span></div>}
+          {st.notices.length === 0 && <div className="sum"><Tile icon={Bell} /><span className="b"><span className="t-lg">Sin avisos</span><span className="t-xs mut">Cuando administración publique algo, lo verás aquí.</span></span></div>}
           {st.notices.slice(0, 2).map(n => <Notice key={n.id} soft n={n.kind === 'man' ? n : { ...n, date: null }} onClick={() => tab('avisos')} />)}
           {st.notices.length > 2 && <button className="lnk" style={{ height: 28 }} onClick={() => tab('avisos')}>Ver todos los avisos</button>}
         </div>}
@@ -355,7 +355,7 @@ function Accesos({ st, go, back }) {
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <Tabs items={[['v', 'Vigentes', vig.length], ['h', 'Historial']]} value={t} onChange={setT} />
         {t === 'v' && vig.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 24 }}>
-          <HouseMark><QrCode size={32} strokeWidth={1.6} /></HouseMark>
+          <span className="tile" style={{ width: 96, height: 96 }}><QrCode size={40} strokeWidth={1.6} /></span>
           <span className="t-lg" style={{ marginTop: 8 }}>No tienes pases vigentes</span>
           <span className="t-sm mut" style={{ maxWidth: 260 }}>Crea un pase para que tus visitas entren sin llamar a conserjería.</span>
           <div style={{ height: 8 }} /><Btn onClick={() => go('nuevoPase')}>Crear pase</Btn></div>}
@@ -549,7 +549,7 @@ function Encomiendas({ st, up, back, deep, toast }) {
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Tus encomiendas, documentos y compras llegan a un locker del lobby. Los abres tú con un código, sin pasar por conserjería.</div>
         <Tabs items={[['p', 'En locker', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
-        {list.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 16 }}><HouseMark><Package size={32} strokeWidth={1.6} /></HouseMark><span className="t-base">{t === 'p' ? 'No tienes nada en tu locker' : 'No hay retiros anteriores'}</span></div>}
+        {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes nada en tu locker' : 'No hay retiros anteriores'}</span></div>}
         {list.map(p => (
           <div key={p.id} className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ gap: 12 }}><Tile icon={p.kind === 'Documento' ? FileText : Package} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span><span className="t-xs mut">{p.kind} · {p.info}</span></div></div>
@@ -968,7 +968,7 @@ function Avisos({ st, up, go }) {
       <TabHeader title="Avisos" right={<button className="tile ib" aria-label="Ajustes de notificaciones" onClick={() => go('ajustes')}><Settings size={20} /></button>} />
       <div className="scroll nav-pad" style={{ paddingTop: 4, gap: 16 }}>
         <Tabs items={[['t', 'Todos', unr.length > 0 ? unr.length : undefined], ['m', 'Mantención', unrM.length > 0 ? unrM.length : undefined]]} value={t} onChange={setT} />
-        {st.notices.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 24 }}><HouseMark><Bell size={32} strokeWidth={1.6} /></HouseMark><span className="t-lg" style={{ marginTop: 8 }}>No tienes avisos</span><span className="t-sm mut" style={{ textAlign: 'center' }}>Cuando administración publique algo, lo verás aquí. Los anteriores quedan guardados en esta sección.</span></div>}
+        {st.notices.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 24 }}><span className="tile" style={{ width: 96, height: 96 }}><Bell size={40} strokeWidth={1.6} /></span><span className="t-lg" style={{ marginTop: 8 }}>No tienes avisos</span><span className="t-sm mut" style={{ textAlign: 'center' }}>Cuando administración publique algo, lo verás aquí. Los anteriores quedan guardados en esta sección.</span></div>}
         {t === 't' ? <>
           {avs.map(n => <Notice key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}
           <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>
@@ -1097,15 +1097,6 @@ function FilledIcon({ k }) {
     serv: <><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" /><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" /><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" /><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" /></>,
   }
   return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">{P[k]}</svg>
-}
-
-function HouseMark({ children, size = 96 }) {
-  return (
-    <span className="hmark" style={{ width: size, height: size }} aria-hidden="true">
-      <svg viewBox="0 0 96 96" width={size} height={size}><path d="M48 8 12 30v52a4 4 0 0 0 4 4h64a4 4 0 0 0 4-4V30Z" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" /></svg>
-      <span className="hin">{children}</span>
-      <i className="hdash" />
-    </span>)
 }
 
 function Hint({ id, err, children }) {
