@@ -7,7 +7,8 @@ const LS = 'serenity-demo-v3'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
-const NAV = ['home', 'accesos', 'enc', 'fin', 'serv']
+const NAV = ['home', 'serv', 'avisos', 'gest', 'accesos', 'enc', 'res']
+const PARENT = { accesos: 'serv', enc: 'serv', res: 'serv' }
 const CATICON = { 'Mantención de áreas comunes': Wrench, 'Problema en mi departamento': House, 'Convivencia o ruidos': MessageCircle, 'Consulta o sugerencia': CircleHelp, 'Reclamo': Megaphone }
 const ICONS = { building: Building2, shield: Shield, drop: Droplet, flame: Flame }
 
@@ -60,21 +61,22 @@ export default function App() {
   const go = (s, p = {}) => { dir.current = 'fwd'; setStack(a => [...a, { s, p }]) }
   const back = () => { dir.current = 'bck'; setStack(a => (a.length > 1 ? a.slice(0, -1) : [{ s: 'home' }])) }
   const tab = (s, p = {}) => { dir.current = 'dfade'; setStack([{ s, p }]) }
-  const under = (base, s, p = {}) => { dir.current = 'fwd'; setStack([{ s: base[0], p: base[1] || {} }, { s, p }]) }
+  const under = (base, s, p = {}) => { dir.current = 'fwd'; const bs = Array.isArray(base[0]) ? base : [base]; setStack([...bs.map(b => ({ s: b[0], p: b[1] || {} })), { s, p }]) }
   const replace = (s, p = {}) => { dir.current = 'fwd'; setStack(a => [...a.slice(0, -1), { s, p }]) }
   const reset = () => { setSt(s => ({ ...initial(), sim: s.sim, a11y: s.a11y })); setStack([{ s: 'onb' }]) }
   const A = { st, up, go, back, tab, replace, toast: (m, err) => setToast(err ? { m, err: true } : m), reset, under, p: cur.p || {}, deep: stack.length > 1 }
 
   const Screens = { onb: Onb, home: Home, accesos: Accesos, nuevoPase: NuevoPase, paseCreado: PaseCreado, pase: PaseDetalle, paseRev: PaseRevocado,
-    enc: Encomiendas, fin: Finanzas, detalleCobro: DetalleCobro, historial: HistorialPagos, pagar: Pagar, confPago: ConfPago, proc: Procesando, pagoOk: PagoOk, comp: Comprobante,
-    serv: Servicios, reservar: Reservar, confReserva: ConfReserva, reservaOk: ReservaOk,
+    enc: Encomiendas, gest: Gestion, detalleCobro: DetalleCobro, historial: HistorialPagos, pagar: Pagar, confPago: ConfPago, proc: Procesando, pagoOk: PagoOk, comp: Comprobante,
+    serv: Servicios, res: Reservas, reservar: Reservar, confReserva: ConfReserva, reservaOk: ReservaOk,
     solCat: SolCat, solForm: SolForm, solOk: SolOk, sol: SolDetalle, avisos: Avisos, ajustes: Ajustes, perfil: Perfil, a11y: Accesib, datos: Datos, ayuda: Ayuda, pagoFail: PagoFallido, correo: Correo, correoOk: CorreoOk, evalCon: EvalCon }
   const S = Screens[cur.s]
-  const showNav = NAV.includes(cur.s) || cur.s === 'avisos'
-  const act = cur.s === 'avisos' ? 'home' : cur.s
+  const showNav = NAV.includes(cur.s)
+  const act = PARENT[cur.s] || cur.s
   const nPass = st.passes.filter(p => p.status === 'vigente').length
   const nPkg = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').length
-  const items = [['home', House, 'Inicio'], ['accesos', ScanQrCode, 'Accesos', nPass], ['enc', Package, 'Lockers', nPkg], ['fin', Wallet, 'Finanzas', 'dot'], ['serv', LayoutGrid, 'Servicios']]
+  const unrA = st.notices.filter(n => !(st.read || []).includes(n.id)).length
+  const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', 'dot']]
 
   return (
     <div className="stage"><div className={'phone' + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
@@ -231,7 +233,7 @@ function Onb({ st, up, tab }) {
 }
 
 /* ---------- Inicio ---------- */
-function Home({ st, go }) {
+function Home({ st, go, tab }) {
   const pk = st.pkgs.filter(inLocker).map(lk)
   const pg = st.pkgs.find(p => p.status === 'pago')
   const total = st.bills.reduce((a, b) => a + b.v, 0)
@@ -249,25 +251,20 @@ function Home({ st, go }) {
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase'), 1], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => go('pagar')]]
   const iv = homeVar(st.sim), orig = iv === 'orig'
   const main = (<>
-        {nt && <div className="col" style={{ gap: 12 }}><p className="sec">Aviso destacado</p><Notice soft n={{ ...nt, eyebrow: 'AVISOS', date: null }} action onClick={() => go('avisos')} /></div>}
+        {nt && <div className="col" style={{ gap: 12 }}><p className="sec">Aviso destacado</p><Notice soft n={{ ...nt, eyebrow: 'AVISOS', date: null }} action onClick={() => tab('avisos')} /></div>}
         {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
           <p className="sec">Requiere tu atención</p>
           {pg && <Sum alert icon={Package} label={`Pedido por pagar · ${pg.from}`} value={pg.amount} detail={pg.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${pg.wait} min`} onClick={() => go('enc')} />}
-          {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('fin')} />}
+          {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
-        <div className="col" style={{ gap: 12 }}>
-          <p className="sec">Tu actividad</p>
-          <Sum icon={QrCode} label="Visitas vigentes" value={`${act.length} ${act.length === 1 ? 'pase activo' : 'pases activos'}`} detail={act[0] ? `${act[0].name} · ${act[0].when}` : 'Sin pases activos'} onClick={() => go('accesos')} />
-          <Sum icon={Utensils} label="Próxima reserva" value={rsv ? `${rsv.space} · ${dShort(dt(rsv.date)).toLowerCase()}` : 'Sin reservas'} detail={rsv ? `${rsv.from} – ${rsv.to}` : 'Reserva un espacio'} onClick={() => go('serv')} />
-          <Sum icon={ClipboardList} label="Mis solicitudes" value={`${open.length} en revisión`} detail={open[0] ? open[0].title : 'Todo al día'} onClick={() => go('serv', { tab: 'sol' })} />
-        </div>
+        {!(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}><p className="sec">Requiere tu atención</p><div className="sum"><Tile icon={Check} /><span className="b"><span className="t-lg">Todo al día</span><span className="t-xs mut">Hoy no necesitas llamar a nadie.</span></span></div></div>}
   </>)
   if (orig) return (
     <>
       <div className="hdr" style={{ paddingBottom: 0, alignItems: 'flex-start' }}>
         <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><h1 style={{ margin: 0, fontWeight: 400, fontSize: '1.875rem', lineHeight: '2.25rem' }}>Hola,<br />Residente</h1><span className="t-sm mut">Torre A · Depto 1204</span></div>
-        <button className="tile ib" aria-label="Avisos" onClick={() => go('avisos')} style={{ position: 'relative', marginTop: -2 }}><Bell size={20} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: 4, background: '#e5484d' }} />}</button>
+        <button className="tile ib" aria-label="Avisos" onClick={() => tab('avisos')} style={{ position: 'relative', marginTop: -2 }}><Bell size={20} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: 4, background: '#e5484d' }} />}</button>
         <button className="av" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
       </div>
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
@@ -283,7 +280,7 @@ function Home({ st, go }) {
           {iv === 'gris' && <div className="twk" aria-hidden="true"><i /><i /><i /><i /></div>}
           <div className="hrow">
             <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo" /><h1>Hola,<br />Residente</h1><span className="t-sm">Torre A · Depto 1204</span></div>
-            <button className="tile hbtn" aria-label="Avisos" onClick={() => go('avisos')} style={{ width: 40, height: 40, border: 0, position: 'relative', marginTop: -2 }}><Bell size={20} strokeWidth={1.5} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 9, height: 9, borderRadius: 5, background: '#e5484d', boxShadow: '0 0 0 1px #fff' }} />}</button>
+            <button className="tile hbtn" aria-label="Avisos" onClick={() => tab('avisos')} style={{ width: 40, height: 40, border: 0, position: 'relative', marginTop: -2 }}><Bell size={20} strokeWidth={1.5} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 9, height: 9, borderRadius: 5, background: '#e5484d', boxShadow: '0 0 0 1px #fff' }} />}</button>
             <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
           </div>
           <div className="glass row" style={{ gap: 4, alignItems: 'stretch' }}>
@@ -341,12 +338,12 @@ function ManCard({ n, read, onRead }) {
 
 /* ---------- Accesos ---------- */
 const STC = { usado: '#818181', revocado: '#dc2626', expirado: '#818181' }
-function Accesos({ st, go }) {
+function Accesos({ st, go, back }) {
   const [t, setT] = useState('v')
   const vig = st.passes.filter(p => p.status === 'vigente'), hist = st.passes.filter(p => p.status !== 'vigente')
   return (
     <>
-      <TabHeader title="Accesos" />
+      <Header title="Accesos" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <Tabs items={[['v', 'Vigentes', vig.length], ['h', 'Historial']]} value={t} onChange={setT} />
         {t === 'v' && vig.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 24 }}>
@@ -447,7 +444,7 @@ function PaseCreado({ st, p, tab, toast }) {
         <Qr seed={x.id + x.name} size={160} />
         <div style={{ width: '100%' }}><PinBox label="PIN de visita" pin={x.pin} /></div>
       </div>
-      <Foot nb><Btn v="inv" onClick={() => toast('Pase enviado a ' + x.name)}>Compartir pase</Btn><Btn v="dark" onClick={() => tab('accesos')}>Listo</Btn></Foot></>)
+      <Foot nb><Btn v="inv" onClick={() => toast('Pase enviado a ' + x.name)}>Compartir pase</Btn><Btn v="dark" onClick={() => under(['serv'], 'accesos')}>Listo</Btn></Foot></>)
 }
 
 function PaseRevocado({ st, p, tab, under }) {
@@ -461,7 +458,7 @@ function PaseRevocado({ st, p, tab, under }) {
         <Qr seed={x.id + x.name} size={160} dim bad />
         <div className="card s" style={{ width: '100%', padding: '12px 24px' }}><KV k="Pase" v={`${x.name} · ${x.kind}`} /><KV k="Revocado" v={'Hoy, ' + (x.revokedAt || hhmm())} /></div>
       </div>
-      <Foot nb><Btn v="dark" onClick={() => under(['accesos'], 'nuevoPase')}>Crear otro pase</Btn><Btn v="inv" onClick={() => tab('accesos')}>Volver a Accesos</Btn></Foot></>)
+      <Foot nb><Btn v="dark" onClick={() => under([['serv'], ['accesos']], 'nuevoPase')}>Crear otro pase</Btn><Btn v="inv" onClick={() => under(['serv'], 'accesos')}>Volver a Accesos</Btn></Foot></>)
 }
 
 function PaseDetalle({ st, up, p, back, replace, toast }) {
@@ -540,7 +537,7 @@ function Encomiendas({ st, up, back, deep, toast }) {
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
   return (
     <>
-      {deep ? <Header title="Lockers" onBack={back} /> : <TabHeader title="Lockers" />}
+      <Header title="Lockers" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Tus encomiendas, documentos y compras llegan a un locker del lobby. Los abres tú con un código, sin pasar por conserjería.</div>
         <Tabs items={[['p', 'En locker', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
@@ -590,7 +587,6 @@ function Finanzas({ st, go }) {
   const total = st.bills.reduce((a, b) => a + b.v, 0)
   return (
     <>
-      <TabHeader title="Finanzas" />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         {total > 0 ? <>
           <div className="card col" style={{ gap: 12 }}>
@@ -702,7 +698,7 @@ function PagoOk({ st, p, tab, toast }) {
         <p className="t-xs mut" style={{ margin: 0 }}>Gastos comunes de noviembre 2026</p>
         <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k="N° de comprobante" v={c.ref} /><KV k="Fecha" v={c.date} /><KV k="Método" v={c.method} /></div>
       </div>
-      <Foot nb><Btn v="inv" onClick={() => toast('Comprobante descargado')}>Descargar comprobante</Btn><Btn v="dark" onClick={() => tab('fin')}>Volver a Finanzas</Btn></Foot></>)
+      <Foot nb><Btn v="inv" onClick={() => toast('Comprobante descargado')}>Descargar comprobante</Btn><Btn v="dark" onClick={() => tab('gest')}>Volver a Finanzas</Btn></Foot></>)
 }
 
 function Comprobante({ st, p, back, toast }) {
@@ -721,18 +717,36 @@ function Comprobante({ st, p, back, toast }) {
 }
 
 /* ---------- Servicios ---------- */
-function Servicios({ st, go, p }) {
-  const [t, setT] = useState(p.tab || 'res')
+function Servicios({ st, go }) {
+  const vig = st.passes.filter(p => p.status === 'vigente')
+  const pk = st.pkgs.filter(inLocker).map(lk)
+  const pg = st.pkgs.find(p => p.status === 'pago')
+  const rsv = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
+  return (
+    <>
+      <TabHeader title="Servicios" />
+      <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
+        <div className="col" style={{ gap: 12 }}>
+          <p className="sec">Accesos y retiros</p>
+          <Sum icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
+          <Sum icon={Package} label="Lockers" value={pk.length + (pg ? 1 : 0) > 0 ? `${pk.length + (pg ? 1 : 0)} por retirar` : 'Sin encomiendas'} detail={pg ? `Pedido por pagar · ${pg.from}` : pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
+        </div>
+        <div className="col" style={{ gap: 12 }}>
+          <p className="sec">Espacios comunes</p>
+          <Sum icon={Utensils} label="Reservas" value={rsv ? `${rsv.space} · ${dShort(dt(rsv.date)).toLowerCase()}` : 'Sin reservas'} detail={rsv ? `${rsv.from} – ${rsv.to}` : 'Reserva el quincho o la sala'} onClick={() => go('res')} />
+        </div>
+      </div></>)
+}
+
+function Reservas({ st, go, back }) {
   const next = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
   const spaces = [[Utensils, 'Quincho', 'Hasta 20 personas · 09:00 a 23:00'], [Users, 'Sala multiuso', 'Hasta 30 personas · 09:00 a 22:00']]
   const SC = ['#f59e0b', 'var(--primary)', '#16a34a']
   return (
     <>
-      <TabHeader title="Servicios" />
+      <Header title="Reservas" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
-        <Tabs items={[['res', 'Reservas'], ['sol', 'Solicitudes']]} value={t} onChange={setT} />
-        {t === 'res' ? <>
-          {next && <div className="col" style={{ gap: 12 }}><p className="sec">Mi próxima reserva</p>
+        {next && <div className="col" style={{ gap: 12 }}><p className="sec">Mi próxima reserva</p>
             <div className="sum alert"><Tile icon={Cal} pri /><span className="b"><span className="t-xs mut">{next.space}</span><span className="t-lg">{dShort(dt(next.date))}</span><span className="t-xs mut">{next.from} – {next.to} · Gratis</span></span><ChevronRight size={16} color="var(--content-muted)" /></div></div>}
           <div className="col" style={{ gap: 12 }}><p className="sec">Reservar un espacio</p>
             {spaces.map(([I, n, s]) => (
@@ -740,7 +754,15 @@ function Servicios({ st, go, p }) {
                 <div style={{ height: 112, background: 'var(--elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I size={44} strokeWidth={1.4} /></div>
                 <div className="col" style={{ padding: 16, gap: 8 }}><div className="row" style={{ justifyContent: 'space-between' }}><span className="t-base" style={{ fontSize: '1rem', fontWeight: 400 }}>{n}</span><Dot c="#16a34a" t="Disponible" /></div><span className="t-xs mut">{s}</span></div>
               </button>))}
-          </div></> :
+          </div>
+      </div></>)
+}
+
+function SolList({ st, go }) {
+  const SC = ['#f59e0b', 'var(--primary)', '#16a34a']
+  return (
+    <>
+      <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
           <div className="col" style={{ gap: 12 }}>
             <p className="sec">Mis solicitudes</p>
             {st.reqs.map(r => { const I = CATICON[r.cat] || Wrench; return (
@@ -748,9 +770,19 @@ function Servicios({ st, go, p }) {
                 <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}{r.prio != null ? ` · Importancia ${PRIO[r.prio][0].toLowerCase()}` : ''}</span></div><Dot c={SC[r.status]} t={['Recibida', 'En revisión', 'Resuelta'][r.status]} /></div>
                 <span className="t-xs mut">{r.desc}</span>
               </button>) })}
-          </div>}
+          </div>
       </div>
-      {t === 'sol' && <button className="fab" onClick={() => go('solCat')}><Plus size={20} /> Nueva solicitud</button>}
+      <button className="fab" onClick={() => go('solCat')}><Plus size={20} /> Nueva solicitud</button>
+    </>)
+}
+
+function Gestion({ st, go, p }) {
+  const [t, setT] = useState(p.tab || 'fin')
+  return (
+    <>
+      <TabHeader title="Gestión" />
+      <div style={{ padding: '4px 24px 0' }}><Tabs items={[['fin', 'Finanzas'], ['sol', 'Solicitudes']]} value={t} onChange={setT} /></div>
+      {t === 'fin' ? <Finanzas st={st} go={go} /> : <SolList st={st} go={go} />}
     </>)
 }
 
@@ -818,7 +850,7 @@ function ReservaOk({ st, p, tab }) {
         <p className="t-sm mut" style={{ margin: 0 }}>Quincho · {dShort(d)} · {r.from} – {r.to}</p>
         <div className="card s" style={{ width: '100%', padding: '12px 24px' }}><KV k="N° de reserva" v={r.ref} /><KV k="Costo" v="Gratis" /><KV k="Cancelación" v={`Hasta el ${DIAS[c.getDay()].slice(0, 3)} ${c.getDate()} ${MESES[c.getMonth()].slice(0, 3)}, ${r.from}`} /></div>
       </div>
-      <Foot nb><Btn v="inv" onClick={() => tab('serv')}>Ver mis reservas</Btn><Btn v="dark" onClick={() => tab('home')}>Volver al inicio</Btn></Foot></>)
+      <Foot nb><Btn v="inv" onClick={() => under(['serv'], 'res')}>Ver mis reservas</Btn><Btn v="dark" onClick={() => tab('home')}>Volver al inicio</Btn></Foot></>)
 }
 
 /* ---------- Solicitudes ---------- */
@@ -891,7 +923,7 @@ function SolOk({ st, p, tab, under }) {
         <p className="t-xs mut" style={{ margin: 0 }}>Te avisaremos cuando cambie su estado.</p>
         <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k={r.motivo ? 'Folio del reclamo' : 'N° de solicitud'} v={r.ref} /><KV k="Categoría" v={SHORT[r.cat]} />{r.motivo ? <><KV k="Motivo" v={r.motivo} /><KV k="Envío" v={r.anon ? 'Anónimo' : 'Con tu nombre'} /></> : <KV k="Importancia" v={PRIO[r.prio ?? 1][0]} />}<KV k="Estado" v="Recibida" /><KV k="Respuesta estimada" v="En 48 horas" /></div>
       </div>
-      <Foot nb><Btn v="inv" onClick={() => under(['serv', { tab: 'sol' }], 'sol', { id: r.id, fresh: true })}>{r.motivo ? 'Ver mi reclamo' : 'Ver mi solicitud'}</Btn><Btn v="dark" onClick={() => tab('serv', { tab: 'sol' })}>Volver a Servicios</Btn></Foot></>)
+      <Foot nb><Btn v="inv" onClick={() => under(['gest', { tab: 'sol' }], 'sol', { id: r.id, fresh: true })}>{r.motivo ? 'Ver mi reclamo' : 'Ver mi solicitud'}</Btn><Btn v="dark" onClick={() => tab('gest', { tab: 'sol' })}>Volver a Gestión</Btn></Foot></>)
 }
 function SolDetalle({ st, up, p, back, tab, go }) {
   const r = st.reqs.find(x => x.id === p.id)
@@ -900,7 +932,7 @@ function SolDetalle({ st, up, p, back, tab, go }) {
   const stepName = ['Recibida', 'En revisión', 'Resuelta']
   return (
     <>
-      <Header title={`Solicitud ${r.ref}`} onBack={p.fresh ? () => tab('serv', { tab: 'sol' }) : back} />
+      <Header title={`Solicitud ${r.ref}`} onBack={p.fresh ? () => tab('gest', { tab: 'sol' }) : back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
         <div className="card s col" style={{ gap: 12 }}>
           <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}{r.prio != null ? ` · Importancia ${PRIO[r.prio][0].toLowerCase()}` : ''}</span></div><Dot c={SC[r.status]} t={stepName[r.status]} /></div>
@@ -917,7 +949,7 @@ function SolDetalle({ st, up, p, back, tab, go }) {
 }
 
 /* ---------- Avisos / Perfil ---------- */
-function Avisos({ st, up, back, go }) {
+function Avisos({ st, up, go }) {
   const [t, setT] = useState('t')
   const rd = st.read || [], mark = id => up(s2 => ({ read: [...new Set([...(s2.read || []), id])] }))
   const unr = st.notices.filter(n => !rd.includes(n.id)), unrM = unr.filter(n => n.kind === 'man')
@@ -925,9 +957,10 @@ function Avisos({ st, up, back, go }) {
   const urg = avs.find(n => n.kind === 'urg')
   return (
     <>
-      <Header title="Avisos" onBack={back} right={<button className="tile ib" aria-label="Ajustes de notificaciones" onClick={() => go('ajustes')}><Settings size={20} /></button>} />
+      <TabHeader title="Avisos" right={<button className="tile ib" aria-label="Ajustes de notificaciones" onClick={() => go('ajustes')}><Settings size={20} /></button>} />
       <div className="scroll nav-pad" style={{ paddingTop: 4, gap: 16 }}>
         <Tabs items={[['t', 'Todos', unr.length > 0 ? unr.length : undefined], ['m', 'Mantención', unrM.length > 0 ? unrM.length : undefined]]} value={t} onChange={setT} />
+        {st.notices.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 24 }}><span className="tile" style={{ width: 96, height: 96 }}><Bell size={40} strokeWidth={1.6} /></span><span className="t-lg" style={{ marginTop: 8 }}>No tienes avisos</span><span className="t-sm mut" style={{ textAlign: 'center' }}>Cuando administración publique algo, lo verás aquí. Los anteriores quedan guardados en esta sección.</span></div>}
         {t === 't' ? <>
           {avs.map(n => <Notice key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}
           <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>
@@ -1051,6 +1084,8 @@ function FilledIcon({ k }) {
     accesos: <><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /><rect x="7" y="7" width="4" height="4" rx="1" fill="currentColor" /><rect x="13" y="7" width="4" height="4" rx="1" fill="currentColor" /><rect x="7" y="13" width="4" height="4" rx="1" fill="currentColor" /><rect x="13" y="13" width="4" height="4" rx="1" fill="currentColor" /></>,
     enc: <><path d="M12 2.4 3.9 6.7a1.5 1.5 0 0 0-.8 1.3v8.1a1.5 1.5 0 0 0 .8 1.3l8.1 4.4a1.5 1.5 0 0 0 1.4 0l7.8-4.3a1.5 1.5 0 0 0 .8-1.3V8a1.5 1.5 0 0 0-.8-1.3L13.4 2.4a1.5 1.5 0 0 0-1.4 0Z" fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" /><path d="M3.4 7.2 12 12l8.6-4.8M12 12v9.6" fill="none" stroke={bg} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></>,
     fin: <><path d="M5.5 3.5H17a1.5 1.5 0 0 1 0 3H5.5a1 1 0 0 1 0-3Z" fill="currentColor" /><rect x="2.5" y="6" width="19" height="15" rx="3" fill="currentColor" /><circle cx="16.8" cy="13.5" r="1.6" fill={bg} /></>,
+    avisos: <><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5v3.6c0 .7-.3 1.4-.8 1.9L3.3 16a1 1 0 0 0 .7 1.7h16a1 1 0 0 0 .7-1.7l-1.4-1.5a2.7 2.7 0 0 1-.8-1.9V9A6.5 6.5 0 0 0 12 2.5Z" fill="currentColor" /><path d="M9.6 19.2a2.5 2.5 0 0 0 4.8 0Z" fill="currentColor" /></>,
+    gest: <><path d="M5.5 3.5H17a1.5 1.5 0 0 1 0 3H5.5a1 1 0 0 1 0-3Z" fill="currentColor" /><rect x="2.5" y="6" width="19" height="15" rx="3" fill="currentColor" /><circle cx="16.8" cy="13.5" r="1.6" fill={bg} /></>,
     serv: <><rect x="3" y="3" width="8" height="8" rx="2" fill="currentColor" /><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" /><rect x="3" y="13" width="8" height="8" rx="2" fill="currentColor" /><rect x="13" y="13" width="8" height="8" rx="2" fill="currentColor" /></>,
   }
   return <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">{P[k]}</svg>
@@ -1069,7 +1104,7 @@ function PagoFallido({ st, p, go, replace, tab, back }) {
         <p className="t-sm mut" style={{ margin: 0, maxWidth: 300 }}>Tu banco rechazó la operación. No se hizo ningún cargo a tu {p.method.startsWith('Tarjeta') ? 'tarjeta' : 'cuenta'}.</p>
         <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k="Método" v={p.method} /><KV k="Motivo" v="Rechazado por el emisor" /></div>
       </div>
-      <Foot nb><Btn onClick={() => replace('confPago', { method: p.method })}>Reintentar pago</Btn><Btn v="dark" onClick={back}>Usar otro método</Btn><button className="lnk" style={{ height: 28 }} onClick={() => tab('fin')}>Volver a Finanzas</button></Foot></>)
+      <Foot nb><Btn onClick={() => replace('confPago', { method: p.method })}>Reintentar pago</Btn><Btn v="dark" onClick={back}>Usar otro método</Btn><button className="lnk" style={{ height: 28 }} onClick={() => tab('gest')}>Volver a Finanzas</button></Foot></>)
 }
 
 function Datos({ back }) {
@@ -1130,5 +1165,5 @@ function CorreoOk({ st, p, tab, under }) {
         <Success /><h1 className="rt">Correo enviado</h1>
         <p className="t-sm mut" style={{ margin: 0, maxWidth: 300 }}>La administración te responderá a residente@komon.cl en un plazo de 48 horas hábiles.</p>
       </div>
-      <Foot nb>{r && <Btn v="inv" onClick={() => under(['serv', { tab: 'sol' }], 'sol', { id: r.id, fresh: true })}>Volver a mi solicitud</Btn>}<Btn v={r ? 'dark' : 'inv'} onClick={() => tab('home')}>Volver al inicio</Btn></Foot></>)
+      <Foot nb>{r && <Btn v="inv" onClick={() => under(['gest', { tab: 'sol' }], 'sol', { id: r.id, fresh: true })}>Volver a mi solicitud</Btn>}<Btn v={r ? 'dark' : 'inv'} onClick={() => tab('home')}>Volver al inicio</Btn></Foot></>)
 }
