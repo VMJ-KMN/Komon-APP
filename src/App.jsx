@@ -77,9 +77,11 @@ export default function App() {
   const nPkg = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').length
   const unrA = st.notices.filter(n => !(st.read || []).includes(n.id)).length
   const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', st.bills.length]]
+  const eq = !!(st.sim && st.sim.eq)
+  const urg = { serv: st.pkgs.some(p => p.status === 'pago'), avisos: st.notices.some(n => n.kind === 'urg' && !(st.read || []).includes(n.id)), gest: !!(st.sim && st.sim.vencido) && st.bills.length > 0 }
 
   return (
-    <div className="stage"><div className={'phone' + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
+    <div className="stage"><div className={'phone' + (eq ? ' eq' : '') + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
       <div className="sbar" aria-hidden="true"><span>9:41</span><span className="ind"><span style={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>{[4, 6, 8, 10].map(h => <i key={h} style={{ width: 3, height: h, borderRadius: 1, background: 'var(--content)' }} />)}</span><Wifi size={17} /><span style={{ position: 'relative', width: 27, height: 13 }}><i style={{ position: 'absolute', left: 0, top: 0, width: 24, height: 12, border: '1px solid var(--content-muted)', borderRadius: 4 }} /><i style={{ position: 'absolute', left: 2, top: 2, width: 20, height: 8, borderRadius: 2.5, background: 'var(--content)' }} /><i style={{ position: 'absolute', left: 25, top: 4, width: 2, height: 4, borderRadius: 1, background: 'var(--content-muted)' }} /></span></span></div>
       <div className={'scr ' + dir.current} key={cur.s + ':' + stack.length}><S {...A} /></div>
       <div className="hind" aria-hidden="true"><i /></div>
@@ -89,7 +91,7 @@ export default function App() {
           {items.map(([k, I, l, b]) => (
             <button key={k} className={act === k ? 'on' : ''} onClick={() => tab(k)} aria-current={act === k ? 'page' : undefined} aria-label={l + (b > 0 ? `, ${b} ${b === 1 ? 'pendiente' : 'pendientes'}` : '')}>
               {act === k ? <FilledIcon k={k} /> : <I size={20} strokeWidth={2} />}{l}
-              {b > 0 && <span className="bd" aria-hidden="true">{b}</span>}
+              {b > 0 && <span className={'bd' + (eq && !urg[k] ? ' n' : '')} aria-hidden="true">{b}</span>}
             </button>))}
         </nav></>}
       {toast && (typeof toast === 'object' ? <div className={'toast err' + (toastOut ? ' out' : '')} role="alert"><span className="ti"><TriangleAlert size={16} aria-hidden="true" /></span><span>{toast.m}</span></div> : <div className={'toast' + (toastOut ? ' out' : '')} role="status"><span className="ti"><Check size={16} strokeWidth={2.5} aria-hidden="true" /></span><span>{toast}</span></div>)}
@@ -249,7 +251,7 @@ function Home({ st, go, tab }) {
     return () => { sc.removeEventListener('scroll', f); ph.classList.remove('sb-scrolled') }
   }, [])
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase'), 1], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => go('pagar')]]
-  const iv = homeVar(st.sim), orig = iv === 'orig'
+  const iv = homeVar(st.sim), orig = iv === 'orig', eq = !!(st.sim && st.sim.eq), venc = !!(st.sim && st.sim.vencido)
   const nAtt = (pg ? 1 : 0) + (total > 0 ? 1 : 0) + (pk.length > 0 ? 1 : 0), unrN = st.notices.filter(n => !(st.read || []).includes(n.id)).length
   const [ht, setHt] = useState(null)
   const hv = ht || (nAtt > 0 ? 'at' : 'av')
@@ -258,7 +260,7 @@ function Home({ st, go, tab }) {
         {hv === 'at' ? <>
         {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
                     {pg && <Sum alert icon={Package} label={`Pedido por pagar · ${pg.from}`} value={pg.amount} detail={pg.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${pg.wait} min`} onClick={() => go('enc')} />}
-          {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
+          {total > 0 && <Sum alert={!eq || venc} icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
         {!(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}><div className="sum"><Tile icon={Check} /><span className="b"><span className="t-lg">Todo al día</span><span className="t-xs mut">Hoy no necesitas llamar a nadie.</span></span></div></div>}
@@ -272,12 +274,12 @@ function Home({ st, go, tab }) {
     <>
       <div className="hdr" style={{ paddingBottom: 0, alignItems: 'flex-start' }}>
         <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><h1 style={{ margin: 0, fontWeight: 400, fontSize: '1.875rem', lineHeight: '2.25rem' }}>Hola, Residente</h1><span className="t-sm mut">Torre A · Depto 1204</span></div>
-        <button className="tile ib" aria-label="Avisos" onClick={() => tab('avisos')} style={{ position: 'relative', marginTop: -2 }}><Bell size={20} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: 4, background: '#e5484d' }} />}</button>
+        {!eq && <button className="tile ib" aria-label="Avisos" onClick={() => tab('avisos')} style={{ position: 'relative', marginTop: -2 }}><Bell size={20} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 8, height: 8, borderRadius: 4, background: '#e5484d' }} />}</button>}
         <button className="av" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
       </div>
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="row" style={{ gap: 8, alignItems: 'stretch' }}>
-          {qa.map(([I, l, f, p]) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={p} />{l}</button>)}
+          {qa.map(([I, l, f, p]) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={eq ? 0 : p} />{l}</button>)}
         </div>
         {main}
       </div></>)
@@ -288,11 +290,11 @@ function Home({ st, go, tab }) {
           {iv === 'gris' && <div className="twk" aria-hidden="true"><i /><i /><i /><i /></div>}
           <div className="hrow">
             <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo" /><h1>Hola, Residente</h1><span className="t-sm">Torre A · Depto 1204</span></div>
-            <button className="tile hbtn" aria-label="Avisos" onClick={() => tab('avisos')} style={{ width: 40, height: 40, border: 0, position: 'relative', marginTop: -2 }}><Bell size={20} strokeWidth={1.5} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 9, height: 9, borderRadius: 5, background: '#e5484d', boxShadow: '0 0 0 1px #fff' }} />}</button>
+            {!eq && <button className="tile hbtn" aria-label="Avisos" onClick={() => tab('avisos')} style={{ width: 40, height: 40, border: 0, position: 'relative', marginTop: -2 }}><Bell size={20} strokeWidth={1.5} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 9, height: 9, borderRadius: 5, background: '#e5484d', boxShadow: '0 0 0 1px #fff' }} />}</button>}
             <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
           </div>
           <div className="glass row" style={{ gap: 4, alignItems: 'stretch' }}>
-            {qa.map(([I, l, f, p]) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={p} />{l}</button>)}
+            {qa.map(([I, l, f, p]) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={eq ? 0 : p} />{l}</button>)}
           </div>
         </div>
         <div className="hsheet">
@@ -1032,6 +1034,7 @@ function Perfil({ st, up, back, go, reset, toast }) {
           <div className="row" style={{ minHeight: 52, gap: 12 }}><span className="t-sm" style={{ flex: 1 }}>El próximo pago falla</span><Switch label="El próximo pago falla" on={!!(st.sim && st.sim.fail)} onChange={sim('fail')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>El locker no abre</span><Switch label="El locker no abre" on={!!(st.sim && st.sim.lock)} onChange={sim('lock')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Gasto común vencido</span><Switch label="Gasto común vencido" on={!!(st.sim && st.sim.vencido)} onChange={sim('vencido')} /></div>
+          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><div className="col" style={{ flex: 1 }}><span className="t-sm">Alertas equilibradas (prueba)</span><span className="t-xs mut">Naranjo solo para lo urgente. Solo en este dispositivo.</span></div><Switch label="Alertas equilibradas" on={!!(st.sim && st.sim.eq)} onChange={sim('eq')} /></div>
           <div className="col" style={{ gap: 8, padding: '12px 0', borderTop: '1px solid var(--border)' }}><span className="t-sm">Diseño del Inicio</span>
             <div className="row" role="radiogroup" aria-label="Diseño del Inicio" style={{ gap: 8 }}>{[['nuevo', 'Naranja'], ['gris', 'Grises'], ['orig', 'Original']].map(([k, l]) => { const cur = homeVar(st.sim); return <button key={k} role="radio" aria-checked={cur === k} className={'chip' + (cur === k ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => up(s2 => ({ sim: { ...(s2.sim || {}), inicio: k, inicioOrig: false } }))}>{l}</button> })}</div></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><div className="col" style={{ flex: 1 }}><span className="t-sm">Avisos leídos (vista de administración)</span><span className="t-xs mut">{(st.read || []).length} de {st.notices.length} avisos</span></div><span className="t-base">{Math.round(((st.read || []).length / st.notices.length) * 100)} %</span></div>
