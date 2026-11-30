@@ -250,15 +250,23 @@ function Home({ st, go, tab }) {
   }, [])
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase'), 1], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => go('pagar')]]
   const iv = homeVar(st.sim), orig = iv === 'orig'
+  const nAtt = (pg ? 1 : 0) + (total > 0 ? 1 : 0) + (pk.length > 0 ? 1 : 0), unrN = st.notices.filter(n => !(st.read || []).includes(n.id)).length
+  const [ht, setHt] = useState(null)
+  const hv = ht || (nAtt > 0 ? 'at' : 'av')
   const main = (<>
-        {nt && <div className="col" style={{ gap: 12 }}><p className="sec">Aviso destacado</p><Notice soft n={{ ...nt, eyebrow: 'AVISOS', date: null }} action onClick={() => tab('avisos')} /></div>}
+        <Tabs items={[['at', 'Requiere atención', nAtt > 0 ? nAtt : undefined], ['av', 'Avisos', unrN > 0 ? unrN : undefined]]} value={hv} onChange={setHt} />
+        {hv === 'at' ? <>
         {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
-          <p className="sec">Requiere tu atención</p>
-          {pg && <Sum alert icon={Package} label={`Pedido por pagar · ${pg.from}`} value={pg.amount} detail={pg.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${pg.wait} min`} onClick={() => go('enc')} />}
+                    {pg && <Sum alert icon={Package} label={`Pedido por pagar · ${pg.from}`} value={pg.amount} detail={pg.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${pg.wait} min`} onClick={() => go('enc')} />}
           {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
-        {!(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}><p className="sec">Requiere tu atención</p><div className="sum"><Tile icon={Check} /><span className="b"><span className="t-lg">Todo al día</span><span className="t-xs mut">Hoy no necesitas llamar a nadie.</span></span></div></div>}
+        {!(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}><div className="sum"><Tile icon={Check} /><span className="b"><span className="t-lg">Todo al día</span><span className="t-xs mut">Hoy no necesitas llamar a nadie.</span></span></div></div>}
+        </> : <div className="col" style={{ gap: 12 }}>
+          {st.notices.length === 0 && <div className="sum"><Tile icon={Bell} /><span className="b"><span className="t-lg">Sin avisos</span><span className="t-xs mut">Cuando administración publique algo, lo verás aquí.</span></span></div>}
+          {st.notices.slice(0, 2).map(n => <Notice key={n.id} soft n={n.kind === 'man' ? n : { ...n, date: null }} onClick={() => tab('avisos')} />)}
+          {st.notices.length > 2 && <button className="lnk" style={{ height: 28 }} onClick={() => tab('avisos')}>Ver todos los avisos</button>}
+        </div>}
   </>)
   if (orig) return (
     <>
