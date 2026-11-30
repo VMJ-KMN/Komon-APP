@@ -76,7 +76,7 @@ export default function App() {
   const nPass = st.passes.filter(p => p.status === 'vigente').length
   const nPkg = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').length
   const unrA = st.notices.filter(n => !(st.read || []).includes(n.id)).length
-  const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', 'dot']]
+  const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', st.bills.length]]
 
   return (
     <div className="stage"><div className={'phone' + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
@@ -87,9 +87,9 @@ export default function App() {
         <div className="fade" />
         <nav className="nav" aria-label="Principal">
           {items.map(([k, I, l, b]) => (
-            <button key={k} className={act === k ? 'on' : ''} onClick={() => tab(k)} aria-current={act === k ? 'page' : undefined} aria-label={l + (b === 'dot' ? (st.bills.length > 0 ? ', pago pendiente' : '') : b > 0 ? `, ${b} ${b === 1 ? 'pendiente' : 'pendientes'}` : '')}>
+            <button key={k} className={act === k ? 'on' : ''} onClick={() => tab(k)} aria-current={act === k ? 'page' : undefined} aria-label={l + (b > 0 ? `, ${b} ${b === 1 ? 'pendiente' : 'pendientes'}` : '')}>
               {act === k ? <FilledIcon k={k} /> : <I size={20} strokeWidth={2} />}{l}
-              {b === 'dot' ? st.bills.length > 0 && <i className="dot" aria-hidden="true" /> : b > 0 && <span className="bd" aria-hidden="true">{b}</span>}
+              {b > 0 && <span className="bd" aria-hidden="true">{b}</span>}
             </button>))}
         </nav></>}
       {toast && (typeof toast === 'object' ? <div className={'toast err' + (toastOut ? ' out' : '')} role="alert"><span className="ti"><TriangleAlert size={16} aria-hidden="true" /></span><span>{toast.m}</span></div> : <div className={'toast' + (toastOut ? ' out' : '')} role="status"><span className="ti"><Check size={16} strokeWidth={2.5} aria-hidden="true" /></span><span>{toast}</span></div>)}
