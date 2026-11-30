@@ -249,13 +249,13 @@ function Home({ st, go }) {
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase'), 1], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => go('pagar')]]
   const iv = homeVar(st.sim), orig = iv === 'orig'
   const main = (<>
+        {nt && <div className="col" style={{ gap: 12 }}><p className="sec">Aviso destacado</p><Notice soft n={{ ...nt, eyebrow: 'AVISOS', date: null }} action onClick={() => go('avisos')} /></div>}
         {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
           <p className="sec">Requiere tu atención</p>
           {pg && <Sum alert icon={Package} label={`Pedido por pagar · ${pg.from}`} value={pg.amount} detail={pg.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${pg.wait} min`} onClick={() => go('enc')} />}
           {total > 0 && <Sum alert icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('fin')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
-        {nt && <div className="col" style={{ gap: 12 }}><p className="sec">Aviso destacado</p><Notice n={{ ...nt, eyebrow: 'AVISOS', date: null }} action onClick={() => go('avisos')} /></div>}
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Tu actividad</p>
           <Sum icon={QrCode} label="Visitas vigentes" value={`${act.length} ${act.length === 1 ? 'pase activo' : 'pases activos'}`} detail={act[0] ? `${act[0].name} · ${act[0].when}` : 'Sin pases activos'} onClick={() => go('accesos')} />
@@ -282,7 +282,7 @@ function Home({ st, go }) {
         <div className={'hero' + (iv === 'gris' ? ' g' : '')}>
           {iv === 'gris' && <div className="twk" aria-hidden="true"><i /><i /><i /><i /></div>}
           <div className="hrow">
-            <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><h1>Hola,<br />Residente</h1><span className="t-sm">Torre A · Depto 1204</span></div>
+            <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo" /><h1>Hola,<br />Residente</h1><span className="t-sm">Torre A · Depto 1204</span></div>
             <button className="tile hbtn" aria-label="Avisos" onClick={() => go('avisos')} style={{ width: 40, height: 40, border: 0, position: 'relative', marginTop: -2 }}><Bell size={20} strokeWidth={1.5} />{hasUnr && <i style={{ position: 'absolute', top: 8, right: 9, width: 9, height: 9, borderRadius: 5, background: '#e5484d', boxShadow: '0 0 0 1px #fff' }} />}</button>
             <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
           </div>
@@ -313,9 +313,9 @@ function ReadBar({ read, pri }) {
     ? <div className="row t-xs" style={{ gap: 6, marginTop: 4, color: c }}><Check size={16} aria-hidden="true" />Leído</div>
     : <div className="row t-xs" style={{ gap: 6, marginTop: 4, color: pri ? '#fff' : 'var(--content)', fontWeight: 510 }}><i style={{ width: 8, height: 8, borderRadius: 4, background: pri ? '#fff' : 'var(--primary)', flex: 'none' }} aria-hidden="true" />Nuevo</div>
 }
-function Notice({ n, onClick, action, read, onRead }) {
-  const pri = n.kind === 'urg', seen = useSeen(read, onRead)
-  const Ic = pri ? CircleAlert : n.kind === 'com' ? Megaphone : Wrench
+function Notice({ n, onClick, action, read, onRead, soft }) {
+  const pri = n.kind === 'urg' && !soft, seen = useSeen(read, onRead)
+  const Ic = n.kind === 'urg' ? CircleAlert : n.kind === 'com' ? Megaphone : Wrench
   return (
     <div ref={seen} role="button" onClick={() => { if (onRead && !read) onRead(); if (onClick) onClick() }} className="col" style={{ gap: 8, padding: 20, borderRadius: 'var(--r-2xl)', background: pri ? 'var(--primary)' : 'var(--muted)', color: pri ? '#fff' : undefined, cursor: 'pointer' }}>
       <div className="row" style={{ gap: 8, minHeight: 20 }}>
@@ -361,7 +361,7 @@ function Accesos({ st, go }) {
               <div className="col" style={{ gap: 4, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.name}</span><span className="tag" style={{ alignSelf: 'flex-start' }}>{p.kind} • <Clock size={12} /> {p.when}</span></div>
             </div>
             <PinBox label="PIN de visita" pin={p.pin} />
-            <div className="row" style={{ gap: 12 }}><Btn v="inv" onClick={() => go('pase', { id: p.id })}>Ver</Btn><Btn v="danger" onClick={() => go('pase', { id: p.id, ask: true })}>Revocar</Btn></div>
+            <div className="row" style={{ gap: 12 }}><Btn v="inv" onClick={() => go('pase', { id: p.id })}>Ver</Btn><Btn v="dangert" onClick={() => go('pase', { id: p.id, ask: true })}>Revocar</Btn></div>
           </div>))}
         {t === 'h' && hist.map(p => (
           <button key={p.id} onClick={() => go('pase', { id: p.id })} className="row rowc" style={{ alignItems: 'flex-start' }}>
@@ -483,7 +483,7 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
         </div>
         <div className="card"><KV k="RUT" v={x.rut} /><KV k="Tipo" v={x.kind} /><KV k="Creado" v={x.created} /><KV k="Vence" v={x.valid || '—'} />{x.park && <KV k="Estacionamiento" v={`${x.park} · ${x.plate}`} />}</div>
       </div>
-      <Foot><Btn v="dark" onClick={() => toast('Pase compartido')}>Compartir</Btn>{act && <Btn v="danger" onClick={() => setAsk(true)}>Revocar pase</Btn>}</Foot>
+      <Foot><Btn v="dark" onClick={() => toast('Pase compartido')}>Compartir</Btn>{act && <Btn v="dangert" onClick={() => setAsk(true)}>Revocar pase</Btn>}</Foot>
       {ask && <Sheet onClose={() => setAsk(false)}>
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>¿Revocar el pase de {x.name}?</h2>
         <p className="t-xs mut" style={{ margin: '0 0 8px' }}>El QR y el PIN dejarán de funcionar de inmediato. Esta acción no se puede deshacer.</p>
