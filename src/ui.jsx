@@ -32,9 +32,9 @@ export const Tabs = ({ items, value, onChange }) => (
     <button key={k} role="tab" aria-selected={value === k} className={value === k ? 'on' : ''} onClick={() => onChange(k)}>{l}{n != null && <span className="cnt">{typeof n === 'number' ? String(n).padStart(2, '0') : n}</span>}</button>))}</div>
 )
 export const Tile = ({ icon: I, size = 44, pri, ico = 22 }) => <span className={'tile' + (pri ? ' pri' : '')} style={{ width: size, height: size }}><I size={ico} strokeWidth={2} /></span>
-export const Sum = ({ icon, label, value, detail, onClick, alert }) => (
+export const Sum = ({ icon, label, value, detail, onClick, alert, pri }) => (
   <button className={'sum' + (alert ? ' alert' : '')} onClick={onClick}>
-    <Tile icon={icon} pri={alert} />
+    <Tile icon={icon} pri={alert || pri} />
     <span className="b"><span className="t-xs mut">{label}</span><span className="t-base">{value}</span><span className="t-xs mut">{detail}</span></span>
     <ChevronRight size={16} color="var(--content-muted)" />
   </button>

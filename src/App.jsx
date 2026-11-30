@@ -736,12 +736,12 @@ function Servicios({ st, go }) {
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Accesos y retiros</p>
-          <Sum icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
-          <Sum icon={Package} label="Lockers" value={pk.length + (pg ? 1 : 0) > 0 ? `${pk.length + (pg ? 1 : 0)} por retirar` : 'Sin encomiendas'} detail={pg ? `Pedido por pagar · ${pg.from}` : pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
+          <Sum pri icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
+          <Sum pri icon={Package} label="Lockers" value={pk.length + (pg ? 1 : 0) > 0 ? `${pk.length + (pg ? 1 : 0)} por retirar` : 'Sin encomiendas'} detail={pg ? `Pedido por pagar · ${pg.from}` : pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
         </div>
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Espacios comunes</p>
-          <Sum icon={Utensils} label="Reservas" value={rsv ? `${rsv.space} · ${dShort(dt(rsv.date)).toLowerCase()}` : 'Sin reservas'} detail={rsv ? `${rsv.from} – ${rsv.to}` : 'Reserva el quincho o la sala'} onClick={() => go('res')} />
+          <Sum pri icon={Utensils} label="Reservas" value={rsv ? `${rsv.space} · ${dShort(dt(rsv.date)).toLowerCase()}` : 'Sin reservas'} detail={rsv ? `${rsv.from} – ${rsv.to}` : 'Reserva el quincho o la sala'} onClick={() => go('res')} />
         </div>
       </div></>)
 }
