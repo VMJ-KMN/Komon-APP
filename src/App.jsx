@@ -371,8 +371,10 @@ function Accesos({ st, go, back }) {
         {t === 'h' && hist.map(p => (
           <button key={p.id} onClick={() => go('pase', { id: p.id })} className="row rowc" style={{ alignItems: 'flex-start' }}>
             <span className="av" style={{ width: 40, height: 40 }}>{initials(p.name)}</span>
-            <div className="col" style={{ flex: 1, gap: 6, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.name}</span><span className="tag" style={{ alignSelf: 'flex-start' }}>{p.kind} • <Clock size={12} /> {p.when}</span></div>
-            <Dot c={STC[p.status]} t={p.status} />
+            <div className="col" style={{ flex: 1, gap: 6, minWidth: 0 }}>
+              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.name}</span><Dot c={STC[p.status]} t={p.status} /></div>
+              <span className="tag" style={{ alignSelf: 'flex-start' }}>{p.kind} • <Clock size={12} /> {p.when}</span>
+            </div>
           </button>))}
       </div>
       {t === 'v' && vig.length > 0 && <button className="fab" onClick={() => go('nuevoPase')}><Plus size={20} /> Nuevo pase</button>}
