@@ -777,7 +777,7 @@ function SolList({ st, go }) {
             <p className="sec">Mis solicitudes</p>
             {st.reqs.map(r => { const I = CATICON[r.cat] || Wrench; return (
               <button key={r.id} onClick={() => go('sol', { id: r.id })} className="card s col" style={{ gap: 12, border: 0, textAlign: 'left', width: '100%' }}>
-                <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}{r.prio != null ? ` · Importancia ${PRIO[r.prio][0].toLowerCase()}` : ''}</span></div><Dot c={SC[r.status]} t={['Recibida', 'En revisión', 'Resuelta'][r.status]} /></div>
+                <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}</span></div><Dot c={SC[r.status]} t={['Recibida', 'En revisión', 'Resuelta'][r.status]} /></div>
                 <span className="t-xs mut">{r.desc}</span>
               </button>) })}
           </div>
@@ -867,7 +867,6 @@ function ReservaOk({ st, p, tab }) {
 const homeVar = sim => (sim && sim.inicio) || (sim && sim.inicioOrig ? 'orig' : 'gris')
 const shrink = f => new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => { const k = Math.min(1, 720 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.72)) }; im.src = r.result }; r.readAsDataURL(f) })
 const MOTIVOS = ['Conserjería', 'Ruidos o convivencia', 'Áreas comunes', 'Cobros o administración']
-const PRIO = [['Baja', '#16a34a'], ['Media', '#f59e0b'], ['Alta', '#e5484d']]
 const CATS = [[Wrench, 'Mantención de áreas comunes'], [House, 'Problema en mi departamento'], [MessageCircle, 'Convivencia o ruidos'], [CircleHelp, 'Consulta o sugerencia'], [Megaphone, 'Reclamo']]
 function SolCat({ back, go }) {
   return (
@@ -883,7 +882,6 @@ function SolForm({ st, p, up, back, replace, toast }) {
   const [desc, setDesc] = useState('')
   const [fotos, setFotos] = useState([])
   const fin = React.useRef(null)
-  const [prio, setPrio] = useState(1)
   const rec = p.cat === 'Reclamo'
   const [mot, setMot] = useState('')
   const [anon, setAnon] = useState(false)
@@ -897,7 +895,7 @@ function SolForm({ st, p, up, back, replace, toast }) {
     if (Object.keys(e).length) { setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 60); return }
     const id = 's' + Date.now()
     const ref = String(236 + (Date.now() % 1000) % 50).padStart(4, '0')
-    up(s => ({ reqs: [{ id, cat: p.cat, title: sub.trim(), desc: desc.trim() || 'Sin descripción.', status: 0, prio, fotos, created: 'Hoy', ref, ...(rec ? { motivo: mot, anon } : {}), log: ['Hoy, ' + hhmm()] }, ...s.reqs] }))
+    up(s => ({ reqs: [{ id, cat: p.cat, title: sub.trim(), desc: desc.trim() || 'Sin descripción.', status: 0, fotos, created: 'Hoy', ref, ...(rec ? { motivo: mot, anon } : {}), log: ['Hoy, ' + hhmm()] }, ...s.reqs] }))
     replace('solOk', { id })
   }
   return (
@@ -910,9 +908,6 @@ function SolForm({ st, p, up, back, replace, toast }) {
           <Hint id="mo-h" err={er.mot}>Así llega a quien corresponde</Hint></div>}
         <div><label className="lbl" htmlFor="as" style={{ marginBottom: 8 }}>Asunto</label><input id="as" className={'field' + (er.sub ? ' bad' : '')} aria-invalid={!!er.sub} aria-describedby="as-h" placeholder="Ej: Luz quemada en pasillo piso 12" value={sub} onChange={e => { setSub(e.target.value); setEr(x => ({ ...x, sub: null })) }} /><Hint id="as-h" err={er.sub}>Resume el problema en una frase</Hint></div>
         <div><label className="lbl" htmlFor="ds" style={{ marginBottom: 8 }}>Descripción</label><textarea id="ds" className={'field' + (er.desc ? ' bad' : '')} aria-invalid={!!er.desc} aria-describedby="ds-h" rows={4} placeholder="¿Qué pasó y dónde?" value={desc} onChange={e => { setDesc(e.target.value); setEr(x => ({ ...x, desc: null })) }} style={{ resize: 'none' }} /><Hint id="ds-h" err={er.desc}>Cuéntanos qué pasó y dónde.</Hint></div>
-        {!rec && <div><span className="lbl" id="pr-l" style={{ marginBottom: 8, display: 'block' }}>Importancia</span>
-          <div className="row" role="radiogroup" aria-labelledby="pr-l" style={{ gap: 8 }}>{PRIO.map(([l, c], i) => <button key={l} role="radio" aria-checked={prio === i} className={'chip' + (prio === i ? ' on' : '')} style={{ flex: 1, justifyContent: 'center', gap: 8 }} onClick={() => setPrio(i)}><i style={{ width: 8, height: 8, borderRadius: 4, background: c, flex: 'none' }} />{l}</button>)}</div>
-          <Hint id="pr-h">{['Puede esperar unos días.', 'Conviene resolverlo pronto.', 'Afecta tu seguridad o uso diario.'][prio]}</Hint></div>}
         {rec && <div className="card row" style={{ gap: 12 }}><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>Enviar de forma anónima</span><span className="t-xs mut">Los vecinos y el conserje no verán tu nombre. Administración sí, para poder responderte.</span></div><Switch on={anon} onChange={() => setAnon(a => !a)} label="Enviar de forma anónima" /></div>}
         <div><span className="lbl" style={{ marginBottom: 8, display: 'block' }}>Fotos <span className="mut">(opcional · hasta 3)</span></span>
           <input ref={fin} type="file" accept="image/*" multiple hidden onChange={async e => { const fs = [...e.target.files].slice(0, 3 - fotos.length); e.target.value = ''; const out = []; for (const f of fs) { try { out.push(await shrink(f)) } catch (x) {} } setFotos(a => [...a, ...out].slice(0, 3)) }} />
@@ -931,7 +926,7 @@ function SolOk({ st, p, tab, under }) {
       <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 48px)', gap: 12 }}>
         <Success /><h1 className="rt">{r.motivo ? 'Reclamo enviado' : 'Solicitud enviada'}</h1>
         <p className="t-xs mut" style={{ margin: 0 }}>Te avisaremos cuando cambie su estado.</p>
-        <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k={r.motivo ? 'Folio del reclamo' : 'N° de solicitud'} v={r.ref} /><KV k="Categoría" v={SHORT[r.cat]} />{r.motivo ? <><KV k="Motivo" v={r.motivo} /><KV k="Envío" v={r.anon ? 'Anónimo' : 'Con tu nombre'} /></> : <KV k="Importancia" v={PRIO[r.prio ?? 1][0]} />}<KV k="Estado" v="Recibida" /><KV k="Respuesta estimada" v="En 48 horas" /></div>
+        <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k={r.motivo ? 'Folio del reclamo' : 'N° de solicitud'} v={r.ref} /><KV k="Categoría" v={SHORT[r.cat]} />{r.motivo ? <><KV k="Motivo" v={r.motivo} /><KV k="Envío" v={r.anon ? 'Anónimo' : 'Con tu nombre'} /></> : null}<KV k="Estado" v="Recibida" /><KV k="Respuesta estimada" v="En 48 horas" /></div>
       </div>
       <Foot nb><Btn v="inv" onClick={() => under(['gest', { tab: 'sol' }], 'sol', { id: r.id, fresh: true })}>{r.motivo ? 'Ver mi reclamo' : 'Ver mi solicitud'}</Btn><Btn v="dark" onClick={() => tab('gest', { tab: 'sol' })}>Volver a Gestión</Btn></Foot></>)
 }
@@ -945,7 +940,7 @@ function SolDetalle({ st, up, p, back, tab, go }) {
       <Header title={`Solicitud ${r.ref}`} onBack={p.fresh ? () => tab('gest', { tab: 'sol' }) : back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
         <div className="card s col" style={{ gap: 12 }}>
-          <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}{r.prio != null ? ` · Importancia ${PRIO[r.prio][0].toLowerCase()}` : ''}</span></div><Dot c={SC[r.status]} t={stepName[r.status]} /></div>
+          <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}</span></div><Dot c={SC[r.status]} t={stepName[r.status]} /></div>
           {r.motivo && <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag">{r.motivo}</span><span className="tag">{r.anon ? 'Anónimo' : 'Con tu nombre'}</span></div>}
           <span className="t-xs mut">{r.desc}</span>
           {r.fotos && r.fotos.length > 0 && <div className="row" style={{ gap: 8 }}>{r.fotos.map((u, i) => <img key={i} src={u} alt={'Foto ' + (i + 1)} style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: 'var(--r-2xl)' }} />)}</div>}</div>
