@@ -421,7 +421,7 @@ function NuevoPase({ st, up, back, replace, toast }) {
     <>
       <Header title="Nuevo pase" onBack={back} />
       <div className="scroll" style={{ gap: 20, paddingTop: 4 }}>
-        <div><span className="lbl" style={{ marginBottom: 12 }}>Tipo de pase</span><div className="chips">{['Visita', 'Proveedor'].map(k => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{k}</button>)}</div><p style={{ marginTop: 10, fontSize: ".8125rem", color: "var(--muted)" }}>¿Delivery? Pide que lo dejen en tu locker, sin pase.</p></div>
+        <div><span className="lbl" style={{ marginBottom: 12 }}>Tipo de pase</span><div className="chips">{['Visita', 'Proveedor'].map(k => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{k}</button>)}</div><p style={{ marginTop: 10, fontSize: ".8125rem", color: "var(--content-muted)" }}>¿Delivery? Pide que lo dejen en tu locker, sin pase.</p></div>
         <div><label className="lbl" htmlFor="nm" style={{ marginBottom: 8 }}>Nombre de la visita</label><input id="nm" className={'field' + (er.name ? ' bad' : '')} aria-invalid={!!er.name} aria-describedby="nm-h" placeholder="Ej: Pedro Rojas" value={name} onChange={e => { setName(e.target.value); setEr(x => ({ ...x, name: null })) }} /><Hint id="nm-h" err={er.name}>Como aparecerá en el pase</Hint></div>
         <div><label className="lbl" htmlFor="rut" style={{ marginBottom: 8 }}>RUT (opcional)</label><input id="rut" className={'field' + (er.rut ? ' bad' : '')} aria-invalid={!!er.rut} aria-describedby="rut-h" placeholder="Ej: 12.345.678-9" inputMode="text" value={rut} onChange={e => { setRut(e.target.value); setEr(x => ({ ...x, rut: null })) }} /><Hint id="rut-h" err={er.rut}>Solo si conserjería lo necesita</Hint></div>
         <div><span className="lbl" style={{ marginBottom: 12 }}>Duración</span><div className="chips">{['2 horas', '4 horas', '8 horas', 'Elegir horario'].map(k => <button key={k} className={'chip' + (dur === k ? ' on' : '')} onClick={() => setDur(k)}>{k}</button>)}</div>
@@ -441,7 +441,7 @@ function NuevoPase({ st, up, back, replace, toast }) {
       <Foot><Btn onClick={create}>Crear pase</Btn></Foot></>)
 }
 
-function PaseCreado({ st, p, tab, toast }) {
+function PaseCreado({ st, p, tab, under, toast }) {
   const x = st.passes.find(q => q.id === p.id)
   if (!x) return null
   return (
@@ -688,7 +688,7 @@ function Procesando({ st, up, p, replace }) {
       if (st.sim && st.sim.fail) { up(s => ({ sim: { ...s.sim, fail: false } })); replace('pagoFail', { method: p.method }); return }
       const id = 'c' + Date.now(), total = st.bills.reduce((a, b) => a + b.v, 0), d = TODAY
       const mm = MESES[d.getMonth()].slice(0, 3)
-      up(s => ({ bills: [], paid: [{ id, concept: 'Noviembre 2026', v: total, date: `${d.getDate()} ${mm} ${d.getFullYear()}, ${hhmm()}`, short: `${d.getDate()} ${mm}`, method: p.method, m: p.method.split(' ')[0], ref: 'SRN-001482' }, ...s.paid] }))
+      up(s => ({ bills: [], paid: [{ id, concept: 'Noviembre 2026', v: total, date: `${d.getDate()} ${mm} ${d.getFullYear()}, ${hhmm()}`, short: `${d.getDate()} ${mm}`, method: p.method, m: p.method.split(' ')[0], ref: 'KMN-001482' }, ...s.paid] }))
       replace('pagoOk', { id })
     }, 1800)
     return () => clearTimeout(t)
@@ -848,7 +848,7 @@ function ConfReserva({ st, p, up, back, replace, toast }) {
       <Foot><Btn v="dark" onClick={back}>Cambiar horario</Btn><Btn onClick={confirm}>Confirmar reserva</Btn></Foot></>)
 }
 
-function ReservaOk({ st, p, tab }) {
+function ReservaOk({ st, p, tab, under }) {
   const r = st.reservas.find(x => x.id === p.id)
   if (!r) return null
   const d = dt(r.date), c = new Date(d.getTime() - 864e5)

@@ -25,12 +25,12 @@ export const initial = () => ({
     { k: 'Gas', s: '6 m³ consumidos', l: 'Lectura 540 → 546 m³', v: 13200, i: 'flame', g: 1 },
   ],
   paid: [
-    { id: 'c1', concept: 'Octubre 2026', v: 138900, date: '8 nov 2026, 10:42', short: '8 nov', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'SRN-001377' },
-    { id: 'c2', concept: 'Septiembre 2026', v: 131200, date: '7 oct 2026, 09:15', short: '7 oct', method: 'Transferencia', m: 'Transferencia', ref: 'SRN-001209' },
-    { id: 'c3', concept: 'Agosto 2026', v: 129750, date: '9 sep 2026, 18:30', short: '9 sep', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'SRN-001051' },
-    { id: 'c4', concept: 'Julio 2026', v: 135400, date: '12 ago 2026, 12:05', short: '12 ago', method: 'Tarjeta ····4821', m: 'Con mora', ref: 'SRN-000932', mora: true },
-    { id: 'c5', concept: 'Junio 2026', v: 127300, date: '6 jul 2026, 09:50', short: '6 jul', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'SRN-000811' },
-    { id: 'c6', concept: 'Mayo 2026', v: 126800, date: '8 jun 2026, 10:10', short: '8 jun', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'SRN-000703' },
+    { id: 'c1', concept: 'Octubre 2026', v: 138900, date: '8 nov 2026, 10:42', short: '8 nov', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'KMN-001377' },
+    { id: 'c2', concept: 'Septiembre 2026', v: 131200, date: '7 oct 2026, 09:15', short: '7 oct', method: 'Transferencia', m: 'Transferencia', ref: 'KMN-001209' },
+    { id: 'c3', concept: 'Agosto 2026', v: 129750, date: '9 sep 2026, 18:30', short: '9 sep', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'KMN-001051' },
+    { id: 'c4', concept: 'Julio 2026', v: 135400, date: '12 ago 2026, 12:05', short: '12 ago', method: 'Tarjeta ····4821', m: 'Con mora', ref: 'KMN-000932', mora: true },
+    { id: 'c5', concept: 'Junio 2026', v: 127300, date: '6 jul 2026, 09:50', short: '6 jul', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'KMN-000811' },
+    { id: 'c6', concept: 'Mayo 2026', v: 126800, date: '8 jun 2026, 10:10', short: '8 jun', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'KMN-000703' },
   ],
   reservas: [{ id: 'r0', space: 'Quincho', date: new Date(2026, 10, 21).toISOString(), block: 'Almuerzo', from: '13:00', to: '17:00', ref: 'RSV-0412' }],
   reqs: [
