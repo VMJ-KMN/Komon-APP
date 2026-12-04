@@ -381,7 +381,7 @@ function Accesos({ st, go, back }) {
 }
 
 const SPOTS = ['V-01', 'V-02', 'V-03', 'V-04']
-const addH = (t, h) => { const [a, b] = t.split(':').map(Number); const m = a * 60 + b + h * 60; return m >= 1440 ? '23:59' : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') }
+const addH = (t, h) => { const [a, b] = t.split(':').map(Number); const m = a * 60 + b + h * 60, r = m % 1440; return { end: String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'), next: m >= 1440 } }
 const plateOk = v => /^[A-Za-z]{4}\d{2}$|^[A-Za-z]{2}\d{4}$/.test(v.replace(/[\s-]/g, ''))
 function NuevoPase({ st, up, back, replace, toast }) {
   const [kind, setKind] = useState('Visita')
@@ -412,7 +412,7 @@ function NuevoPase({ st, up, back, replace, toast }) {
     const now = hhmm()
     let when, valid, long
     if (dur === 'Elegir horario') { const lab = `${date.getDate()} ${MESES[date.getMonth()].slice(0, 3)}`; when = `${lab} · ${from} - ${to}`; valid = `${lab}, ${to}`; long = `el ${lab} de ${from} a ${to}` }
-    else { const end = addH(now, parseInt(dur)); when = `${now} - ${end}`; valid = `Hoy, ${end}`; long = `hoy hasta las ${end}` }
+    else { const { end, next } = addH(now, parseInt(dur)); when = `${now} - ${next ? 'mañana ' : ''}${end}`; valid = `${next ? 'Mañana' : 'Hoy'}, ${end}`; long = `${next ? 'hasta mañana' : 'hoy hasta'} a las ${end}` }
     const park = car ? libres[0] : null, pl = car ? plate.replace(/[\s-]/g, '').toUpperCase() : null
     up(s => ({ passes: [{ id, name: n, kind, when, pin, rut: rut || '—', created: 'Hoy, ' + hhmm(), valid, long, status: 'vigente', park, plate: pl }, ...s.passes] }))
     replace('paseCreado', { id })
@@ -425,7 +425,7 @@ function NuevoPase({ st, up, back, replace, toast }) {
         <div><label className="lbl" htmlFor="nm" style={{ marginBottom: 8 }}>Nombre de la visita</label><input id="nm" className={'field' + (er.name ? ' bad' : '')} aria-invalid={!!er.name} aria-describedby="nm-h" placeholder="Ej: Pedro Rojas" value={name} onChange={e => { setName(e.target.value); setEr(x => ({ ...x, name: null })) }} /><Hint id="nm-h" err={er.name}>Como aparecerá en el pase</Hint></div>
         <div><label className="lbl" htmlFor="rut" style={{ marginBottom: 8 }}>RUT (opcional)</label><input id="rut" className={'field' + (er.rut ? ' bad' : '')} aria-invalid={!!er.rut} aria-describedby="rut-h" placeholder="Ej: 12.345.678-9" inputMode="text" value={rut} onChange={e => { setRut(e.target.value); setEr(x => ({ ...x, rut: null })) }} /><Hint id="rut-h" err={er.rut}>Solo si conserjería lo necesita</Hint></div>
         <div><span className="lbl" style={{ marginBottom: 12 }}>Duración</span><div className="chips">{['2 horas', '4 horas', '8 horas', 'Elegir horario'].map(k => <button key={k} className={'chip' + (dur === k ? ' on' : '')} onClick={() => setDur(k)}>{k}</button>)}</div>
-          <p className="t-xs mut" style={{ margin: '8px 0 0' }}>{dur === 'Elegir horario' ? 'Elige el día y el rango de horas en que puede entrar.' : 'Empieza a contar desde que creas el pase.'}</p></div>
+          <p className="t-xs mut" style={{ margin: '8px 0 0' }}>{dur === 'Elegir horario' ? 'Elige el día y el rango de horas en que puede entrar.' : (({ end, next }) => `Vale desde que creas el pase hasta las ${end}${next ? ' de mañana' : ''}.`)(addH(hhmm(), parseInt(dur)))}</p></div>
         {dur === 'Elegir horario' && <>
           <Calendar value={date} onChange={d => { setDate(d); setEr(x => ({ ...x, date: null })) }} />{er.date && <p className="errtxt" role="alert"><CircleAlert size={14} />{er.date}</p>}
           <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}>
@@ -534,7 +534,7 @@ function EvalCon({ st, up, back, p, toast }) {
 
 function Encomiendas({ st, up, back, deep, toast }) {
   const [t, setT] = useState('p')
-  const lp = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').map(p => (p.status === 'pago' ? p : lk(p))), lr = st.pkgs.filter(p => p.status === 'retirado').map(lk)
+  const pago = st.pkgs.filter(p => p.status === 'pago'), lp = st.pkgs.filter(inLocker).map(lk), lr = st.pkgs.filter(p => p.status === 'retirado').map(lk)
   const list = t === 'p' ? lp : lr
   const [open, setOpen] = useState(null)
   const [tries, setTries] = useState(1)
@@ -544,14 +544,7 @@ function Encomiendas({ st, up, back, deep, toast }) {
   const retry = () => { setBusy(true); setTimeout(() => { setBusy(false); if (tries + 1 >= 3) setFixed(true); else setTries(tries + 1) }, 1300) }
   const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
-  return (
-    <>
-      <Header title="Lockers" onBack={back} />
-      <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
-        <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Tus encomiendas, documentos y compras llegan a un locker del lobby. Los abres tú con un código, sin pasar por conserjería.</div>
-        <Tabs items={[['p', 'En locker', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
-        {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes nada en tu locker' : 'No hay retiros anteriores'}</span></div>}
-        {list.map(p => (
+  const card = p => (
           <div key={p.id} className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ gap: 12 }}><Tile icon={p.kind === 'Documento' ? FileText : Package} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span><span className="t-xs mut">{p.kind} · {p.info}</span></div></div>
             {p.status === 'pago' ? <>
@@ -569,7 +562,16 @@ function Encomiendas({ st, up, back, deep, toast }) {
               <Btn v="inv" onClick={() => { setTries(1); setFixed(false); setBusy(false); setOpen(p) }}>Abrir locker</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
               <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}</>}
-          </div>))}
+          </div>)
+  return (
+    <>
+      <Header title="Lockers" onBack={back} />
+      <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
+        <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Tus encomiendas, documentos y compras llegan a un locker del lobby. Los abres tú con un código, sin pasar por conserjería.</div>
+        {pago.length > 0 && <div className="col" style={{ gap: 12 }}><p className="sec">En la entrada</p>{pago.map(card)}</div>}
+        <Tabs items={[['p', 'En locker', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
+        {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes nada en tu locker' : 'No hay retiros anteriores'}</span></div>}
+        {list.map(card)}
       </div>
       {open && <Sheet onClose={() => setOpen(null)}>
         {lockFail ? <>
@@ -738,7 +740,7 @@ function Servicios({ st, go }) {
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Accesos y retiros</p>
           <Sum pri icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
-          <Sum pri icon={Package} label="Lockers" value={pk.length + (pg ? 1 : 0) > 0 ? `${pk.length + (pg ? 1 : 0)} por retirar` : 'Sin encomiendas'} detail={pg ? `Pedido por pagar · ${pg.from}` : pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
+          <Sum pri icon={Package} label="Lockers" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido en la entrada' : 'Sin encomiendas'} detail={pg ? `Pedido por pagar · ${pg.from}` : pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
         </div>
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Espacios comunes</p>
@@ -747,24 +749,44 @@ function Servicios({ st, go }) {
       </div></>)
 }
 
-function Reservas({ st, go, back }) {
-  const next = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
-  const spaces = [[Utensils, 'Quincho', 'Hasta 20 personas · 09:00 a 23:00'], [Users, 'Sala multiuso', 'Hasta 30 personas · 09:00 a 22:00']]
-  const SC = ['#f59e0b', 'var(--primary)', '#16a34a']
+const SPACES = { Quincho: [Utensils, 'Hasta 20 personas · 09:00 a 23:00'], 'Sala multiuso': [Users, 'Hasta 30 personas · 09:00 a 22:00'] }
+const blocksFor = space => BLOCKS.map(([n, a, b]) => [n, a, space === 'Sala multiuso' && n === 'Noche' ? '22:00' : b])
+/* Se puede cancelar hasta 24 horas antes del inicio */
+const cancelInfo = (date, from) => {
+  const d = dt(date), [h, m] = from.split(':').map(Number), [nh, nm] = hhmm().split(':').map(Number)
+  const lim = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, h, m)
+  const ok = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate(), nh, nm) <= lim
+  return { ok, hasta: `${DIAS[lim.getDay()].slice(0, 3)} ${lim.getDate()} ${MESES[lim.getMonth()].slice(0, 3)}, ${from}` }
+}
+
+function Reservas({ st, up, go, back, toast }) {
+  const mine = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))
+  const [sel, setSel] = useState(null)
+  const [sure, setSure] = useState(false)
+  const r = mine.find(x => x.id === sel), c = r && cancelInfo(r.date, r.from)
+  const close = () => { setSel(null); setSure(false) }
+  const cancel = () => { up(s => ({ reservas: s.reservas.filter(x => x.id !== r.id) })); close(); toast('Reserva cancelada') }
   return (
     <>
       <Header title="Reservas" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
-        {next && <div className="col" style={{ gap: 12 }}><p className="sec">Mi próxima reserva</p>
-            <div className="sum alert"><Tile icon={Cal} pri /><span className="b"><span className="t-xs mut">{next.space}</span><span className="t-lg">{dShort(dt(next.date))}</span><span className="t-xs mut">{next.from} – {next.to} · Gratis</span></span><ChevronRight size={16} color="var(--content-muted)" /></div></div>}
+        {mine.length > 0 && <div className="col" style={{ gap: 12 }}><p className="sec">Mis reservas</p>
+            {mine.map((x, i) => <button key={x.id} className={'sum' + (i === 0 ? ' alert' : '')} onClick={() => setSel(x.id)}><Tile icon={Cal} pri={i === 0} /><span className="b"><span className="t-xs mut">{x.space}</span><span className="t-lg">{dShort(dt(x.date))}</span><span className="t-xs mut">{x.from} – {x.to} · Gratis</span></span><ChevronRight size={16} color="var(--content-muted)" /></button>)}</div>}
           <div className="col" style={{ gap: 12 }}><p className="sec">Reservar un espacio</p>
-            {spaces.map(([I, n, s]) => (
-              <button key={n} onClick={() => go('reservar')} style={{ background: 'var(--muted)', border: 0, borderRadius: 'var(--r-3xl)', overflow: 'hidden', textAlign: 'left', padding: 0, width: '100%' }}>
+            {Object.entries(SPACES).map(([n, [I, s]]) => (
+              <button key={n} onClick={() => go('reservar', { space: n })} style={{ background: 'var(--muted)', border: 0, borderRadius: 'var(--r-3xl)', overflow: 'hidden', textAlign: 'left', padding: 0, width: '100%' }}>
                 <div style={{ height: 112, background: 'var(--elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><I size={44} strokeWidth={1.4} /></div>
                 <div className="col" style={{ padding: 16, gap: 8 }}><div className="row" style={{ justifyContent: 'space-between' }}><span className="t-base" style={{ fontSize: '1rem', fontWeight: 400 }}>{n}</span><Dot c="#16a34a" t="Disponible" /></div><span className="t-xs mut">{s}</span></div>
               </button>))}
           </div>
-      </div></>)
+      </div>
+      {r && <Sheet onClose={close}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{sure ? '¿Cancelar esta reserva?' : `${r.space} · ${dShort(dt(r.date))}`}</h2>
+        <p className="t-xs mut" style={{ margin: '0 0 8px' }}>{sure ? `${r.space}, ${dShort(dt(r.date))}, ${r.from} – ${r.to}. El horario quedará libre para otros vecinos.` : `${r.from} – ${r.to} · N° ${r.ref} · Gratis. ${c.ok ? `Puedes cancelar hasta el ${c.hasta}.` : 'Ya no se puede cancelar porque faltan menos de 24 horas. Si no vas a usarlo, avisa a conserjería.'}`}</p>
+        {sure ? <><Btn v="danger" onClick={cancel}>Sí, cancelar reserva</Btn><Btn v="dark" onClick={close}>No, mantener</Btn></>
+          : <>{c.ok && <Btn v="dangert" onClick={() => setSure(true)}>Cancelar reserva</Btn>}<Btn v="dark" onClick={close}>Cerrar</Btn></>}
+      </Sheet>}
+    </>)
 }
 
 function SolList({ st, go }) {
@@ -795,14 +817,16 @@ function Gestion({ st, go, p }) {
     </>)
 }
 
-function occ(date, name, st) {
-  if (st.reservas.some(r => key(dt(r.date)) === key(date) && r.block === name)) return 'Reservado'
+function occ(date, name, st, space) {
+  if (st.reservas.some(r => r.space === space && key(dt(r.date)) === key(date) && r.block === name)) return 'Reservado'
   const d = date.getDate()
+  if (space === 'Sala multiuso') return name === 'Noche' && d % 5 === 0 ? 'Ocupado' : null
   if (name === 'Noche' && (d % 3 === 0 || d === 21)) return 'Ocupado'
   if (name === 'Mañana' && d === 25) return 'Ocupado'
   return null
 }
-function Reservar({ st, back, go }) {
+function Reservar({ st, p, back, go }) {
+  const space = p.space || 'Quincho'
   const days = Array.from({ length: 28 }, (_, i) => new Date(TODAY.getTime() + i * 864e5))
   const [date, setDate] = useState(new Date(2026, 10, 22))
   const [block, setBlock] = useState(null)
@@ -811,30 +835,32 @@ function Reservar({ st, back, go }) {
   const move = d => { const el = strip.current; if (el) el.scrollBy({ left: d * el.clientWidth + d * 8, behavior: 'smooth' }) }
   return (
     <>
-      <Header title="Reservar quincho" onBack={back} />
+      <Header title={`Reservar ${space.toLowerCase()}`} onBack={back} />
       <div className="scroll" style={{ paddingTop: 0, gap: 16 }}>
-        <div className="row t-xs mut" style={{ gap: 8 }}><Users size={16} />Hasta 20 personas · 09:00 a 23:00 · Gratis</div>
+        <div className="row t-xs mut" style={{ gap: 8 }}><Users size={16} />{SPACES[space][1]} · Gratis</div>
         <div className="row t-xs mut" style={{ gap: 8 }}><CircleHelp size={16} />Toca un día y luego un bloque libre. Podrás revisar antes de confirmar.</div>
         <div className="row" style={{ justifyContent: 'space-between' }}><span style={{ fontSize: '1rem', fontWeight: 510 }}>{cap(MESES[date.getMonth()])} {date.getFullYear()}</span>
           <span className="row" style={{ gap: 8 }}><button className="wk" aria-label="Semana anterior" disabled={pg === 0} onClick={() => move(-1)}><ChevronRight size={18} style={{ transform: 'rotate(180deg)' }} /></button><button className="wk" aria-label="Semana siguiente" disabled={pg >= 3} onClick={() => move(1)}><ChevronRight size={18} /></button></span></div>
         <div className="days" ref={strip} onScroll={e => setPg(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth + 8)))} role="listbox" aria-label="Elige un día">{days.map(d => <button key={key(d)} role="option" aria-selected={key(d) === key(date)} disabled={d < TODAY} className={'day' + (key(d) === key(date) ? ' on' : '')} onClick={() => { setDate(d); setBlock(null) }}><span>{cap(DIAS[d.getDay()].slice(0, 3))}</span><b>{d.getDate()}</b></button>)}</div>
         <span className="t-sm mut">Elige un bloque</span>
         <div className="col" style={{ gap: 12, marginTop: -4 }}>
-          {BLOCKS.map(([n, a, b]) => { const o = occ(date, n, st); return (
+          {blocksFor(space).map(([n, a, b]) => { const o = occ(date, n, st, space); return (
             <button key={n} disabled={!!o} className={'opt' + (block === n ? ' on' : '')} onClick={() => setBlock(n)}>
               <span className="col" style={{ flex: 1, gap: 2 }}><span className="t-base" style={{ fontWeight: 400 }}>{n}</span><span className="t-xs mut">{a} – {b}</span></span>
               {o ? <span className="t-sm mut">{o}</span> : <span className={'radio' + (block === n ? ' on' : '')} />}
             </button>) })}
         </div>
       </div>
-      <Foot><Btn disabled={!block} onClick={() => go('confReserva', { date: date.toISOString(), block })}>Continuar</Btn></Foot></>)
+      <Foot><Btn disabled={!block} onClick={() => go('confReserva', { date: date.toISOString(), block, space })}>Continuar</Btn></Foot></>)
 }
 
 function ConfReserva({ st, p, up, back, replace, toast }) {
-  const d = dt(p.date), b = BLOCKS.find(x => x[0] === p.block)
+  const space = p.space || 'Quincho'
+  const d = dt(p.date), b = blocksFor(space).find(x => x[0] === p.block)
+  const c = cancelInfo(p.date, b[1])
   const confirm = () => {
     const id = 'r' + Date.now(), ref = 'RSV-' + String(Math.floor(Math.random() * 9000) + 1000)
-    up(s => ({ reservas: [...s.reservas, { id, space: 'Quincho', date: p.date, block: p.block, from: b[1], to: b[2], ref }] }))
+    up(s => ({ reservas: [...s.reservas, { id, space, date: p.date, block: p.block, from: b[1], to: b[2], ref }] }))
     replace('reservaOk', { id })
   }
   return (
@@ -842,8 +868,8 @@ function ConfReserva({ st, p, up, back, replace, toast }) {
       <Header title="Confirmar reserva" onBack={back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
         <div className="card col" style={{ gap: 4 }}><span className="t-lg" style={{ marginBottom: 8 }}>Resumen</span>
-          <KV k="Espacio" v="Quincho" /><KV k="Fecha" v={`${dShort(d)} ${d.getFullYear()}`} /><KV k="Horario" v={`${b[1]} – ${b[2]}`} /><KV k="Departamento" v="Torre A · 1204" /><KV k="Costo" v="Gratis" /></div>
-        <div className="row t-xs mut" style={{ gap: 8 }}><Info size={16} />Puedes cancelar hasta 24 horas antes, sin costo.</div>
+          <KV k="Espacio" v={space} /><KV k="Fecha" v={`${dShort(d)} ${d.getFullYear()}`} /><KV k="Horario" v={`${b[1]} – ${b[2]}`} /><KV k="Departamento" v="Torre A · 1204" /><KV k="Costo" v="Gratis" /></div>
+        <div className="row t-xs mut" style={{ gap: 8 }}><Info size={16} style={{ flex: 'none' }} />{c.ok ? 'Puedes cancelar hasta 24 horas antes, sin costo.' : 'Faltan menos de 24 horas: esta reserva no se podrá cancelar.'}</div>
       </div>
       <Foot><Btn v="dark" onClick={back}>Cambiar horario</Btn><Btn onClick={confirm}>Confirmar reserva</Btn></Foot></>)
 }
@@ -851,13 +877,13 @@ function ConfReserva({ st, p, up, back, replace, toast }) {
 function ReservaOk({ st, p, tab, under }) {
   const r = st.reservas.find(x => x.id === p.id)
   if (!r) return null
-  const d = dt(r.date), c = new Date(d.getTime() - 864e5)
+  const d = dt(r.date), c = cancelInfo(r.date, r.from)
   return (
     <>
       <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 56px)', gap: 16 }}>
         <Success /><h1 className="rt">Reserva confirmada</h1>
-        <p className="t-sm mut" style={{ margin: 0 }}>Quincho · {dShort(d)} · {r.from} – {r.to}</p>
-        <div className="card s" style={{ width: '100%', padding: '12px 24px' }}><KV k="N° de reserva" v={r.ref} /><KV k="Costo" v="Gratis" /><KV k="Cancelación" v={`Hasta el ${DIAS[c.getDay()].slice(0, 3)} ${c.getDate()} ${MESES[c.getMonth()].slice(0, 3)}, ${r.from}`} /></div>
+        <p className="t-sm mut" style={{ margin: 0 }}>{r.space} · {dShort(d)} · {r.from} – {r.to}</p>
+        <div className="card s" style={{ width: '100%', padding: '12px 24px' }}><KV k="N° de reserva" v={r.ref} /><KV k="Costo" v="Gratis" /><KV k="Cancelación" v={c.ok ? `Hasta el ${c.hasta}` : 'No disponible'} /></div>
       </div>
       <Foot nb><Btn v="inv" onClick={() => under(['serv'], 'res')}>Ver mis reservas</Btn><Btn v="dark" onClick={() => tab('home')}>Volver al inicio</Btn></Foot></>)
 }
@@ -947,7 +973,7 @@ function SolDetalle({ st, up, p, back, tab, go }) {
           <div className="tl">{stepName.map((s, i) => <div key={s} className={'it ' + (i < r.status || (i === 2 && r.status === 2) ? 'done' : i === r.status ? 'cur' : '')}><b />
             <div className="t-sm" style={{ fontWeight: 510, color: i > r.status ? 'var(--content-muted)' : undefined }}>{s}</div>
             <div className="t-xs mut">{(r.log || [])[i] || 'Pendiente'}</div></div>)}</div></div>
-        {r.status < 2 && <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => up(s => ({ reqs: s.reqs.map(q => (q.id === r.id ? { ...q, status: q.status + 1, log: [...(q.log || []), 'Hoy, ' + hhmm()] } : q)) }))}>Demo: avanzar estado (moderador)</button>}
+        {r.status < 2 && st.sim && st.sim.avanzar && <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => up(s => ({ reqs: s.reqs.map(q => (q.id === r.id ? { ...q, status: q.status + 1, log: [...(q.log || []), 'Hoy, ' + hhmm()] } : q)) }))}>Demo: avanzar estado (moderador)</button>}
       </div>
       <Foot><Btn v="dark" onClick={() => go('correo', { id: r.id })}><Mail size={18} />Contactar con administrador</Btn></Foot></>)
 }
@@ -1031,6 +1057,7 @@ function Perfil({ st, up, back, go, reset, toast }) {
           <div className="row" style={{ minHeight: 52, gap: 12 }}><span className="t-sm" style={{ flex: 1 }}>El próximo pago falla</span><Switch label="El próximo pago falla" on={!!(st.sim && st.sim.fail)} onChange={sim('fail')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>El locker no abre</span><Switch label="El locker no abre" on={!!(st.sim && st.sim.lock)} onChange={sim('lock')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Gasto común vencido</span><Switch label="Gasto común vencido" on={!!(st.sim && st.sim.vencido)} onChange={sim('vencido')} /></div>
+          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Botón para avanzar solicitudes</span><Switch label="Botón para avanzar solicitudes" on={!!(st.sim && st.sim.avanzar)} onChange={sim('avanzar')} /></div>
           <div className="col" style={{ gap: 8, padding: '12px 0', borderTop: '1px solid var(--border)' }}><span className="t-sm">Diseño del Inicio</span>
             <div className="row" role="radiogroup" aria-label="Diseño del Inicio" style={{ gap: 8 }}>{[['nuevo', 'Naranja'], ['gris', 'Grises'], ['orig', 'Original']].map(([k, l]) => { const cur = homeVar(st.sim); return <button key={k} role="radio" aria-checked={cur === k} className={'chip' + (cur === k ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => up(s2 => ({ sim: { ...(s2.sim || {}), inicio: k, inicioOrig: false } }))}>{l}</button> })}</div></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><div className="col" style={{ flex: 1 }}><span className="t-sm">Avisos leídos (vista de administración)</span><span className="t-xs mut">{(st.read || []).length} de {st.notices.length} avisos</span></div><span className="t-base">{Math.round(((st.read || []).length / st.notices.length) * 100)} %</span></div>
@@ -1124,7 +1151,7 @@ function Datos({ back }) {
 
 function Ayuda({ back, go }) {
   const C = ({ icon, t, s, onClick }) => <div className="card row" style={{ gap: 12, cursor: onClick ? 'pointer' : undefined }} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}><Tile icon={icon} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{t}</span><span className="t-xs mut">{s}</span></div></div>
-  const F = [['¿Cómo creo un pase de visita?', 'En Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Finanzas, toca "Pagar". Puedes usar tarjeta o transferencia.'], ['¿Cuándo llega mi encomienda?', 'Te avisamos en Encomiendas cuando llegue a portería, con tu PIN de retiro.']]
+  const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi encomienda?', 'Te avisamos cuando llegue a tu locker. En Servicios, entra a Lockers para ver el PIN y abrirlo.']]
   return (
     <>
       <Header title="Ayuda" onBack={back} />

@@ -5,7 +5,7 @@ export const initial = () => ({
   evals: [],
   sw: { pases: true, paq: true, fin: false, face: false },
   passes: [
-    { id: 'p1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '7743', rut: '12.345.678-9', created: 'Hoy, 12:10', valid: 'Hoy, 18:00', status: 'vigente' },
+    { id: 'p1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '5286', rut: '12.345.678-9', created: 'Hoy, 12:10', valid: 'Hoy, 18:00', status: 'vigente' },
     { id: 'p2', name: 'Pedro Rojas', kind: 'Visita', when: '18:30 - 23:59', pin: '7743', rut: '5.323.567-3', created: 'Hoy, 18:30', valid: 'Hoy, 23:59', status: 'vigente', park: 'V-01', plate: 'KLMN45' },
     { id: 'h1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '4410', rut: '12.345.678-9', created: '12 nov, 14:20', valid: '12 nov, 18:00', status: 'usado' },
     { id: 'h2', name: 'Pedro Rojas', kind: 'Visita', when: '11:02 - 23:59', pin: '6620', rut: '5.323.567-3', created: '10 nov, 11:02', valid: '10 nov, 23:59', status: 'revocado' },
@@ -39,10 +39,10 @@ export const initial = () => ({
     { id: 's3', cat: 'Convivencia o ruidos', title: 'Ruido en horario nocturno', desc: 'Música alta pasadas las 00:00 en el piso superior.', status: 2, created: '3 nov', ref: '0218', log: ['3 nov, 00:40', '3 nov, 09:00 · Administración', '4 nov, 12:15'] },
   ],
   notices: [
-    { id: 'n1', kind: 'urg', eyebrow: 'URGENTE', date: '29 De Octubre', t: 'Comunicado Oficial', s: 'Corte de agua programado mañana de 10:00 a 14:00 hrs por mantención de la red matriz.' },
-    { id: 'n2', kind: 'com', eyebrow: 'Comunicado', date: '22 De Octubre', t: 'Asamblea de copropietarios', s: 'Se cita a asamblea el jueves 5 de noviembre a las 19:30 hrs en el salón común para revisar el presupuesto 2027, conforme a la Ley 21.442.' },
-    { id: 'n3', kind: 'man', t: 'Reparación de luminarias en hall', badge: 'Programada', date: 'miércoles, 4 de noviembre', time: '', s: '' },
-    { id: 'n4', kind: 'man', t: 'Reparación de luminarias en hall', badge: 'Finalizada', date: 'jueves, 22 de octubre', time: '10:00 - 13:00', s: 'Recambio de luminarias LED en hall de acceso.' },
+    { id: 'n1', kind: 'urg', eyebrow: 'URGENTE', date: '21 De Noviembre', t: 'Comunicado Oficial', s: 'Corte de agua programado mañana de 10:00 a 14:00 hrs por mantención de la red matriz.' },
+    { id: 'n2', kind: 'com', eyebrow: 'Comunicado', date: '18 De Noviembre', t: 'Asamblea de copropietarios', s: 'Se cita a asamblea el jueves 26 de noviembre a las 19:30 hrs en el salón común para revisar el presupuesto 2027, conforme a la Ley 21.442.' },
+    { id: 'n3', kind: 'man', t: 'Reparación de luminarias en hall', badge: 'Programada', date: 'miércoles, 25 de noviembre', time: '', s: '' },
+    { id: 'n4', kind: 'man', t: 'Reparación de luminarias en hall', badge: 'Finalizada', date: 'jueves, 12 de noviembre', time: '10:00 - 13:00', s: 'Recambio de luminarias LED en hall de acceso.' },
   ],
 })
 export const BLOCKS = [['Mañana', '09:00', '13:00'], ['Almuerzo', '13:00', '17:00'], ['Noche', '18:00', '23:00']]
