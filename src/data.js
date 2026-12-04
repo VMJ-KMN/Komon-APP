@@ -5,12 +5,12 @@ export const initial = () => ({
   evals: [],
   sw: { pases: true, paq: true, fin: false, face: false },
   passes: [
-    { id: 'p1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '5286', rut: '12.345.678-9', created: 'Hoy, 12:10', valid: 'Hoy, 18:00', status: 'vigente' },
-    { id: 'p2', name: 'Pedro Rojas', kind: 'Visita', when: '18:30 - 23:59', pin: '7743', rut: '5.323.567-3', created: 'Hoy, 18:30', valid: 'Hoy, 23:59', status: 'vigente', park: 'V-01', plate: 'KLMN45' },
-    { id: 'h1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '4410', rut: '12.345.678-9', created: '12 nov, 14:20', valid: '12 nov, 18:00', status: 'usado' },
-    { id: 'h2', name: 'Pedro Rojas', kind: 'Visita', when: '11:02 - 23:59', pin: '6620', rut: '5.323.567-3', created: '10 nov, 11:02', valid: '10 nov, 23:59', status: 'revocado' },
-    { id: 'h3', name: 'Técnico Internet', kind: 'Proveedor', when: '20:10', pin: '9031', rut: '—', created: '8 nov, 20:05', valid: '8 nov, 21:00', status: 'usado' },
-    { id: 'h4', name: 'Marta Soto', kind: 'Visita', when: '4 nov · 10:00 - 22:00', pin: '1275', rut: '—', created: '1 nov, 10:00', valid: '4 nov, 22:00', status: 'expirado' },
+    { id: 'p1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '5286', rut: '12.345.678-9', created: 'Hoy, 12:10', valid: 'Hoy, 18:00', status: 'vigente', sentAt: 'Hoy, 12:12', inAt: 'Hoy, 15:12', inBy: 'Marcelo Soto' },
+    { id: 'p2', name: 'Pedro Rojas', kind: 'Visita', when: '18:30 - 23:59', pin: '7743', rut: '5.323.567-3', created: 'Hoy, 18:30', valid: 'Hoy, 23:59', status: 'vigente', park: 'V-01', plate: 'KLMN45', sentAt: 'Hoy, 18:32' },
+    { id: 'h1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '4410', rut: '12.345.678-9', created: '12 nov, 14:20', valid: '12 nov, 18:00', status: 'usado', sentAt: '12 nov, 14:22', inAt: '12 nov, 15:05', outAt: '12 nov, 16:40', inBy: 'Camila Reyes' },
+    { id: 'h2', name: 'Pedro Rojas', kind: 'Visita', when: '11:02 - 23:59', pin: '6620', rut: '5.323.567-3', created: '10 nov, 11:02', valid: '10 nov, 23:59', status: 'revocado', sentAt: '10 nov, 11:03', revokedOn: '10 nov, 11:40' },
+    { id: 'h3', name: 'Técnico Internet', kind: 'Proveedor', when: '20:10', pin: '9031', rut: '—', created: '8 nov, 20:05', valid: '8 nov, 21:00', status: 'usado', sentAt: '8 nov, 20:06', inAt: '8 nov, 20:10', outAt: '8 nov, 20:55', inBy: 'Camila Reyes' },
+    { id: 'h4', name: 'Marta Soto', kind: 'Visita', when: '4 nov · 10:00 - 22:00', pin: '1275', rut: '—', created: '1 nov, 10:00', valid: '4 nov, 22:00', status: 'expirado', sentAt: '1 nov, 10:05' },
   ],
   pkgs: [
     { id: 'k3', from: 'Pedidos Ya', kind: 'Delivery', info: 'Comida · Pago contra entrega', status: 'pago', amount: '$12.990', wait: 3, by: 'Repartidor en la entrada' },

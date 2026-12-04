@@ -3,7 +3,7 @@ import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, Qr
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 
-const LS = 'komon-demo-v1'
+const LS = 'komon-demo-v2'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -364,6 +364,7 @@ function Accesos({ st, go, back }) {
               <span className="av" style={{ width: 48, height: 48 }}>{initials(p.name)}</span>
               <div className="col" style={{ gap: 4, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.name}</span><span className="tag" style={{ alignSelf: 'flex-start' }}>{p.kind} • <Clock size={12} /> {p.when}</span></div>
             </div>
+            <div className="row t-xs" style={{ gap: 8, alignItems: 'flex-start' }}><span style={{ width: 8, height: 8, borderRadius: 4, background: passNow(p).c, flex: 'none', marginTop: 5 }} />{passNow(p).t}</div>
             <PinBox label="PIN de visita" pin={p.pin} />
             <div className="row" style={{ gap: 12 }}><Btn v="inv" onClick={() => go('pase', { id: p.id })}>Ver</Btn><Btn v="dangert" onClick={() => go('pase', { id: p.id, ask: true })}>Revocar</Btn></div>
           </div>))}
@@ -378,6 +379,33 @@ function Accesos({ st, go, back }) {
       </div>
       {t === 'v' && vig.length > 0 && <button className="fab" onClick={() => go('nuevoPase')}><Plus size={20} /> Nuevo pase</button>}
     </>)
+}
+
+/* PRUEBA "todo deja huella": qué pasó con un pase y quién lo registró */
+const CONSERJE = 'Marcelo Soto'
+const passNow = x => {
+  if (x.outAt) return { c: 'var(--content-muted)', t: `Ya salió · ${x.outAt}` }
+  if (x.inAt) return { c: 'var(--success)', t: `En el edificio · ${x.inBy} registró su entrada, ${x.inAt}` }
+  if (x.sentAt) return { c: 'var(--primary)', t: 'Pase compartido · todavía no llega' }
+  return { c: 'var(--content-muted)', t: 'Todavía no compartes el pase' }
+}
+function PassTrace({ x }) {
+  const steps = [['Creaste el pase', x.created]]
+  const act = x.status === 'vigente'
+  if (x.sentAt) steps.push(['Compartiste el pase', x.sentAt])
+  else if (act) steps.push(['Compartir el pase', 'Pendiente', true])
+  if (x.inAt) steps.push(['Entró al edificio', `${x.inAt} · lo registró ${x.inBy}, conserje`])
+  else if (act) steps.push(['Entrada al edificio', 'Te avisamos cuando conserjería la registre', true])
+  if (x.outAt) steps.push(['Salió del edificio', `${x.outAt} · lo registró ${x.inBy}, conserje`])
+  else if (act) steps.push(['Salida', 'Pendiente', true])
+  if (x.status === 'revocado') steps.push(['Revocaste el pase', x.revokedOn || (x.revokedAt ? 'Hoy, ' + x.revokedAt : 'Sin hora registrada')])
+  if (x.status === 'expirado') steps.push(['El pase venció', 'Nadie entró con este pase'])
+  const done = steps.filter(s => !s[2]).length
+  return (
+    <div className="card"><span className="t-base" style={{ display: 'block', marginBottom: 16, fontWeight: 400 }}>Qué ha pasado</span>
+      <div className="tl">{steps.map(([t, s, pend], i) => <div key={t} className={'it ' + (pend ? '' : i === done - 1 && act ? 'cur' : 'done')}><b />
+        <div className="t-sm" style={{ fontWeight: 510, color: pend ? 'var(--content-muted)' : undefined }}>{t}</div>
+        <div className="t-xs mut">{s}</div></div>)}</div></div>)
 }
 
 const SPOTS = ['V-01', 'V-02', 'V-03', 'V-04']
@@ -441,7 +469,7 @@ function NuevoPase({ st, up, back, replace, toast }) {
       <Foot><Btn onClick={create}>Crear pase</Btn></Foot></>)
 }
 
-function PaseCreado({ st, p, tab, under, toast }) {
+function PaseCreado({ st, up, p, tab, under, toast }) {
   const x = st.passes.find(q => q.id === p.id)
   if (!x) return null
   return (
@@ -452,8 +480,9 @@ function PaseCreado({ st, p, tab, under, toast }) {
         {x.park && <p className="t-sm" style={{ margin: 0 }}>Estacionamiento {x.park} · Patente {x.plate}</p>}
         <Qr seed={x.id + x.name} size={160} />
         <div style={{ width: '100%' }}><PinBox label="PIN de visita" pin={x.pin} /></div>
+        <p className="t-xs mut" style={{ margin: 0, maxWidth: 280 }}>Te avisaremos cuando conserjería registre su entrada. Podrás seguirlo en Accesos.</p>
       </div>
-      <Foot nb><Btn v="inv" onClick={() => toast('Pase enviado a ' + x.name)}>Compartir pase</Btn><Btn v="dark" onClick={() => under(['serv'], 'accesos')}>Listo</Btn></Foot></>)
+      <Foot nb><Btn v="inv" onClick={() => { up(s => ({ passes: s.passes.map(q => (q.id === x.id ? { ...q, sentAt: q.sentAt || 'Hoy, ' + hhmm() } : q)) })); toast('Pase enviado a ' + x.name) }}>Compartir pase</Btn><Btn v="dark" onClick={() => under(['serv'], 'accesos')}>Listo</Btn></Foot></>)
 }
 
 function PaseRevocado({ st, p, tab, under }) {
@@ -477,6 +506,8 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
   const act = x.status === 'vigente'
   const revoke = () => { up(s => ({ passes: s.passes.map(q => (q.id === x.id ? { ...q, status: 'revocado', revokedAt: hhmm() } : q)) })); replace('paseRev', { id: x.id }) }
   const stColor = act ? 'var(--primary)' : STC[x.status]
+  const mark = (data, msg) => { up(s => ({ passes: s.passes.map(q => (q.id === x.id ? { ...q, ...data } : q)) })); toast(msg) }
+  const share = () => mark({ sentAt: x.sentAt || 'Hoy, ' + hhmm() }, 'Pase compartido')
   return (
     <>
       <Header title="Pase de visita" onBack={back} />
@@ -488,8 +519,10 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
           <PinBox label="PIN de visita" pin={x.pin} />
         </div>
         <div className="card"><KV k="RUT" v={x.rut} /><KV k="Tipo" v={x.kind} /><KV k="Creado" v={x.created} /><KV k="Vence" v={x.valid || '—'} />{x.park && <KV k="Estacionamiento" v={`${x.park} · ${x.plate}`} />}</div>
+        <PassTrace x={x} />
+        {act && !x.outAt && st.sim && st.sim.avanzar && <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => (x.inAt ? mark({ outAt: 'Hoy, ' + hhmm(), status: 'usado' }, `${CONSERJE} registró la salida de ${x.name}`) : mark({ sentAt: x.sentAt || 'Hoy, ' + hhmm(), inAt: 'Hoy, ' + hhmm(), inBy: CONSERJE }, `${CONSERJE} registró la entrada de ${x.name}`))}>Demo: registrar {x.inAt ? 'salida' : 'entrada'} (moderador)</button>}
       </div>
-      <Foot><Btn v="dark" onClick={() => toast('Pase compartido')}>Compartir</Btn>{act && <Btn v="dangert" onClick={() => setAsk(true)}>Revocar pase</Btn>}</Foot>
+      <Foot><Btn v="dark" onClick={share}>Compartir</Btn>{act && <Btn v="dangert" onClick={() => setAsk(true)}>Revocar pase</Btn>}</Foot>
       {ask && <Sheet onClose={() => setAsk(false)}>
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>¿Revocar el pase de {x.name}?</h2>
         <p className="t-xs mut" style={{ margin: '0 0 8px' }}>El QR y el PIN dejarán de funcionar de inmediato. Esta acción no se puede deshacer.</p>
@@ -1057,7 +1090,7 @@ function Perfil({ st, up, back, go, reset, toast }) {
           <div className="row" style={{ minHeight: 52, gap: 12 }}><span className="t-sm" style={{ flex: 1 }}>El próximo pago falla</span><Switch label="El próximo pago falla" on={!!(st.sim && st.sim.fail)} onChange={sim('fail')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>El locker no abre</span><Switch label="El locker no abre" on={!!(st.sim && st.sim.lock)} onChange={sim('lock')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Gasto común vencido</span><Switch label="Gasto común vencido" on={!!(st.sim && st.sim.vencido)} onChange={sim('vencido')} /></div>
-          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Botón para avanzar solicitudes</span><Switch label="Botón para avanzar solicitudes" on={!!(st.sim && st.sim.avanzar)} onChange={sim('avanzar')} /></div>
+          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Botones de demo (solicitudes y visitas)</span><Switch label="Botones de demo (solicitudes y visitas)" on={!!(st.sim && st.sim.avanzar)} onChange={sim('avanzar')} /></div>
           <div className="col" style={{ gap: 8, padding: '12px 0', borderTop: '1px solid var(--border)' }}><span className="t-sm">Diseño del Inicio</span>
             <div className="row" role="radiogroup" aria-label="Diseño del Inicio" style={{ gap: 8 }}>{[['nuevo', 'Naranja'], ['gris', 'Grises'], ['orig', 'Original']].map(([k, l]) => { const cur = homeVar(st.sim); return <button key={k} role="radio" aria-checked={cur === k} className={'chip' + (cur === k ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => up(s2 => ({ sim: { ...(s2.sim || {}), inicio: k, inicioOrig: false } }))}>{l}</button> })}</div></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><div className="col" style={{ flex: 1 }}><span className="t-sm">Avisos leídos (vista de administración)</span><span className="t-xs mut">{(st.read || []).length} de {st.notices.length} avisos</span></div><span className="t-base">{Math.round(((st.read || []).length / st.notices.length) * 100)} %</span></div>
