@@ -180,6 +180,15 @@ html[data-theme=claro] .logo-d{display:none}html[data-theme=claro] .logo-l{displ
 @keyframes okpop{0%{transform:scale(.6);opacity:0}65%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
 .ok svg{animation:okdraw .4s .25s var(--ease) both}
 @keyframes okdraw{from{opacity:0;transform:scale(.6)}}
+/* Pago listo: los puntos de la marca se encienden y cierran en el check */
+.luces{position:relative;flex:none;width:100%;height:168px;display:grid;place-items:center}
+.luces>span{position:absolute;inset:0;pointer-events:none}
+.luces i{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--primary);opacity:var(--o);animation:encender .7s var(--ease-io) var(--d) both}
+.luces .ok{position:relative;animation-delay:.8s}
+.luces .ok svg{animation-delay:1.05s}
+@keyframes encender{0%{opacity:0;transform:scale(.2)}55%{opacity:1;transform:scale(1.35)}100%{opacity:var(--o);transform:scale(1)}}
+html[data-motion=reducir] .luces i,html[data-motion=reducir] .luces .ok,html[data-motion=reducir] .luces .ok svg{animation-delay:0s!important}
+@media (prefers-reduced-motion:reduce){.luces i,.luces .ok,.luces .ok svg{animation-delay:0s!important}}
 .sheet-bg{animation:fade .2s}
 .sheet,.hsheet{animation:sheetUp .42s var(--ease)}
 @keyframes sheetUp{from{transform:translateY(100%)}}

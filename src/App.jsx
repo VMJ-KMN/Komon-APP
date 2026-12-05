@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
-import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
+import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, SuccessPuntos, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
@@ -742,8 +742,8 @@ function PagoOk({ st, p, tab, toast }) {
   if (!c) return null
   return (
     <>
-      <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 48px)', gap: 12 }}>
-        <Success /><h1 className="rt">Pago realizado</h1>
+      <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 16px)', gap: 12 }}>
+        <SuccessPuntos /><h1 className="rt">Pago realizado</h1>
         <div style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</div>
         <p className="t-xs mut" style={{ margin: 0 }}>Gastos comunes de noviembre 2026</p>
         <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k="N° de comprobante" v={c.ref} /><KV k="Fecha" v={c.date} /><KV k="Método" v={c.method} /></div>

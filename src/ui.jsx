@@ -43,6 +43,16 @@ export const KV = ({ k, v }) => <div className="kv"><span>{k}</span><b>{v}</b></
 export const PinBox = ({ label, pin }) => <div className="dash"><span className="upper">{label}</span><span className="pin">{pinText(pin)}</span></div>
 export const Success = ({ size = 96 }) => <div className="ok" style={{ width: size, height: size }}><Check size={size * .5} strokeWidth={1.6} color="#fff" /></div>
 
+// Check rodeado de los puntos de la marca: se encienden uno a uno, de afuera hacia adentro, y cierran en el check
+const LUCES = []
+for (let x = -6; x <= 6; x++) for (let y = -3; y <= 3; y++) {
+  const lejos = Math.hypot(x / 6.5, y / 3.6)
+  if (lejos > 1.1 || Math.hypot(x * 26, y * 26) < 62) continue
+  const azar = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1
+  LUCES.push({ left: `calc(50% + ${x * 26}px)`, top: `calc(50% + ${y * 26}px)`, '--o': Math.max(.18, .85 - lejos * .6).toFixed(2), '--d': `${(.1 + Math.max(0, 1 - lejos) * .55 + azar * .2).toFixed(2)}s` })
+}
+export const SuccessPuntos = () => <div className="luces"><span aria-hidden="true">{LUCES.map((s, i) => <i key={i} style={s} />)}</span><Success /></div>
+
 export function Qr({ seed = 'x', size = 160, dim, bad }) {
   const N = 25
   let h = 2166136261
