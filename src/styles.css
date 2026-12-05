@@ -144,6 +144,8 @@ html[data-theme=claro]{
 }
 html[data-theme=claro] .qr{border:1px solid var(--border)}
 html[data-theme=claro] .nav{box-shadow:0 2px 12px rgba(0,0,0,.12)}
+/* Badge sin urgencia: en modo claro el gris suave se perdía sobre el menú blanco */
+html[data-theme=claro] .nav .bd.n{background:var(--content-muted);color:#fff;font-weight:600}
 html[data-theme=claro] .sheet-bg{background:rgba(0,0,0,.35)}
 html[data-theme=claro][data-contrast=alto]{
   --content-muted:#1b1d1b;--content-subtle:#333533;--border:#555755;--border-strong:#1b1d1b;--elevated:#c8c8c4;--primary:#b8401f;--focus:#8a2a10;--err:#8f1a10;--line:#1b1d1b
