@@ -45,6 +45,15 @@ svg{flex:none}
 .tile.pri{background:var(--primary);color:#fff}
 .sum{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--muted);border:0;border-radius:var(--r-2xl);padding:16px}
 .sum .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+/* Inicio: el panel llega hasta abajo (el espacio del menú va dentro), así no se ve un corte de color */
+.scroll.nav-pad.home{padding-bottom:0}
+.scroll.home .hsheet{padding-bottom:150px}
+/* Inicio sin pendientes: lo que ya está resuelto */
+.hecho{display:flex;flex-direction:column;gap:8px}
+.hecho h2{margin:0 0 8px;font-size:1.375rem;line-height:1.75rem;font-weight:590}
+.hecho>div{display:flex;align-items:center;gap:14px;background:var(--muted);border-radius:var(--r-2xl);padding:12px 16px}
+.hecho>div>svg{flex:none;color:var(--success)}
+.hecho>div>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .qa{flex:1;min-width:0;background:var(--muted);border:0;border-radius:var(--r-2xl);padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:0.75rem;line-height:1rem}
 .btn{height:48px;width:100%;border:0;border-radius:9999px;background:var(--primary);color:#fff;font-size:0.875rem;font-weight:510;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.inv{background:var(--elevated);color:var(--content)}

@@ -279,7 +279,10 @@ function Home({ st, go, tab }) {
           {total > 0 && <Sum alert={venc} icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
-        {!(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}><div className="sum"><Tile icon={Check} /><span className="b"><span className="t-lg">Todo al día</span><span className="t-xs mut">Hoy no necesitas llamar a nadie.</span></span></div></div>}
+        {!(total > 0 || pk.length > 0 || pg) && <div className="hecho">
+          <h2>Todo al día</h2>
+          {[['Gasto común', st.paid[0] ? `Pagado el ${st.paid[0].short}` : 'Sin deuda'], ['Lockers', 'Nada por retirar'], ['Pedidos', 'Sin pagos en la entrada']].map(([t, d]) => <div key={t}><Check size={20} aria-hidden="true" /><span><span className="t-base">{t}</span><span className="t-xs mut">{d}</span></span></div>)}
+        </div>}
         </> : <div className="col" style={{ gap: 12 }}>
           {st.notices.length === 0 && <div className="sum"><Tile icon={Bell} /><span className="b"><span className="t-lg">Sin avisos</span><span className="t-xs mut">Cuando administración publique algo, lo verás aquí.</span></span></div>}
           {st.notices.slice(0, 2).map(n => <Notice key={n.id} soft n={n.kind === 'man' ? n : { ...n, date: null }} onClick={() => tab('avisos')} />)}
