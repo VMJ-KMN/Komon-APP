@@ -395,3 +395,9 @@ html[data-theme=claro] .toast{box-shadow:0 8px 24px rgba(0,0,0,.14)}
 
 .hero .hlogo{height:56px;width:auto;align-self:flex-start;margin-bottom:10px;display:block}
 .hero.g .hlogo{filter:none}
+
+/* Onboarding en celular: no hay barra de hora simulada, así que Omitir, Atrás y el patrón suben */
+@media (max-width:519px){
+  .obbar,.obbar.d{top:calc(env(safe-area-inset-top) + 16px)}
+  .ob0-top::before,.ob0-top::after{top:0}
+}
