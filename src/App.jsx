@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
+import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
 const LS = 'komon-demo-v2'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
@@ -164,7 +165,12 @@ function Onb({ st, up, tab }) {
   const [n, setN] = useState(0)
   const [sw, setSw] = useState(st.sw)
   const pushed = React.useRef(0)
-  const adv = to => { history.pushState({ ob: to }, ''); pushed.current += 1; setN(to) }
+  // Animación del logo: solo la primera vez que se ve la bienvenida; un toque la salta
+  const [intro, setIntro] = useState(() => !(st.a11y && st.a11y.motion === 'reducir') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const ob = React.useRef(null), t0 = React.useRef(Date.now())
+  React.useLayoutEffect(() => { const h = ob.current && ob.current.querySelector('.ob0-sheet'); if (h) ob.current.style.setProperty('--sh', h.offsetHeight + 'px') }, [])
+  const skipIntro = () => { if (intro && Date.now() - t0.current < 2300) setIntro(false) }
+  const adv = to => { setIntro(false); history.pushState({ ob: to }, ''); pushed.current += 1; setN(to) }
   const prev = () => { if (pushed.current > 0) history.back(); else setN(x => Math.max(0, x - 1)) }
   useEffect(() => {
     const f = () => { if (pushed.current > 0) { pushed.current -= 1; setN(x => Math.max(0, x - 1)) } }
@@ -186,8 +192,8 @@ function Onb({ st, up, tab }) {
   const Scene = [null, SceneQR, ScenePay, SceneRes][n]
   const Dots = ({ k }) => <div className="row" style={{ gap: 8, justifyContent: 'center' }} role="img" aria-label={`Paso ${k} de 4`}>{[1, 2, 3, 4].map(i => <span key={i} style={{ width: i === k ? 24 : 8, height: 8, borderRadius: 4, background: i === k ? 'var(--primary)' : 'var(--elevated)', transition: 'width .25s var(--ease), background-color .25s' }} />)}</div>
   if (n === 0) return (
-    <div className="ob0">
-      <div className="ob0-top"><img src="/logo-komon.svg" alt="Komón" width="150" height="139" /></div>
+    <div className={'ob0 ob-inicio' + (intro ? ' intro' : '')} ref={ob} onPointerDown={skipIntro}>
+      <div className="ob0-top"><Puntos /><LogoAnim animar={intro} /></div>
       <div className="ob0-sheet">
         <h1>{slides[0][1]}</h1>
         <p>{slides[0][2]}</p>
