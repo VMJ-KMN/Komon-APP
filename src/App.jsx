@@ -742,7 +742,7 @@ function PagoOk({ st, p, tab, toast }) {
   if (!c) return null
   return (
     <>
-      <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 16px)', gap: 12 }}>
+      <div className="scroll center" style={{ justifyContent: 'safe center', paddingTop: 'calc(env(safe-area-inset-top) + 16px)', gap: 12 }}>
         <SuccessPuntos /><h1 className="rt">Pago realizado</h1>
         <div style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</div>
         <p className="t-xs mut" style={{ margin: 0 }}>Gastos comunes de noviembre 2026</p>
