@@ -82,7 +82,7 @@ export default function App() {
 
   return (
     <div className="stage"><div className={'phone' + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
-      <div className="sbar" aria-hidden="true"><span>9:41</span><span className="ind"><span style={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>{[4, 6, 8, 10].map(h => <i key={h} style={{ width: 3, height: h, borderRadius: 1, background: 'var(--content)' }} />)}</span><Wifi size={17} /><span style={{ position: 'relative', width: 27, height: 13 }}><i style={{ position: 'absolute', left: 0, top: 0, width: 24, height: 12, border: '1px solid var(--content-muted)', borderRadius: 4 }} /><i style={{ position: 'absolute', left: 2, top: 2, width: 20, height: 8, borderRadius: 2.5, background: 'var(--content)' }} /><i style={{ position: 'absolute', left: 25, top: 4, width: 2, height: 4, borderRadius: 1, background: 'var(--content-muted)' }} /></span></span></div>
+      <div className="sbar" aria-hidden="true"><Reloj /><span className="ind"><span style={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>{[4, 6, 8, 10].map(h => <i key={h} style={{ width: 3, height: h, borderRadius: 1, background: 'var(--content)' }} />)}</span><Wifi size={17} /><span style={{ position: 'relative', width: 27, height: 13 }}><i style={{ position: 'absolute', left: 0, top: 0, width: 24, height: 12, border: '1px solid var(--content-muted)', borderRadius: 4 }} /><i style={{ position: 'absolute', left: 2, top: 2, width: 20, height: 8, borderRadius: 2.5, background: 'var(--content)' }} /><i style={{ position: 'absolute', left: 25, top: 4, width: 2, height: 4, borderRadius: 1, background: 'var(--content-muted)' }} /></span></span></div>
       <div className={'scr ' + dir.current} key={cur.s + ':' + stack.length}><S {...A} /></div>
       <div className="hind" aria-hidden="true"><i /></div>
       {showNav && <>
@@ -153,11 +153,22 @@ function SceneRes() {
     </div>)
 }
 
+// Hora de la barra de arriba (solo se ve en computador): la hora real del equipo
+const ahora = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') }
+function Reloj() {
+  const [h, setH] = useState(ahora)
+  useEffect(() => { const t = setInterval(() => setH(ahora()), 2000); return () => clearInterval(t) }, [])
+  return <span>{h}</span>
+}
+
 function Confetti() {
   const cols = ['var(--primary)', 'var(--success)', 'var(--content)', 'color-mix(in srgb,var(--primary) 55%,#fff)']
-  return <>{Array.from({ length: 26 }, (_, i) => {
-    const a = (i / 26) * Math.PI * 2 + (i % 3) * 0.3, d = 70 + (i * 37) % 50
-    return <i key={i} className="cf" style={{ '--x': Math.cos(a) * d + 'px', '--y': Math.sin(a) * d - 10 + 'px', '--r': (i * 83) % 360 + 'deg', background: cols[i % 4], animationDelay: 0.35 + (i % 5) * 0.03 + 's', borderRadius: i % 2 ? '50%' : 2 }} />
+  // Estalla desde el centro, desordenado: distancia, ángulo, tamaño y giro "al azar" (siempre iguales)
+  return <>{Array.from({ length: 36 }, (_, i) => {
+    const azar = k => Math.abs(Math.sin((i + 1) * k) * 43758.5453) % 1
+    const a = ((i + (azar(12.9898) - .5) * 1.6) / 36) * Math.PI * 2, d = 72 + azar(78.233) * 70
+    const w = 5 + Math.round(azar(39.425) * 5), alto = i % 2 ? w : w + Math.round(azar(11.135) * 6)
+    return <i key={i} className="cf" style={{ '--x': Math.cos(a) * d + 'px', '--y': Math.sin(a) * d + 'px', '--r': Math.round((azar(93.989) - .5) * 720) + 'deg', width: w, height: alto, background: cols[i % 4], animationDelay: (.45 + azar(67.345) * .07).toFixed(2) + 's', borderRadius: i % 2 ? '50%' : 2 }} />
   })}</>
 }
 

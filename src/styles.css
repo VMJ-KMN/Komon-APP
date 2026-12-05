@@ -318,10 +318,12 @@ html[data-theme=claro] .phone.home.gris:not(.sb-scrolled) .sbar i{background:#f3
 @keyframes chipUp{0%,14%{transform:translateY(20px);opacity:0}28%,86%{transform:none;opacity:1}96%,100%{transform:translateY(12px);opacity:0}}
 .obdone{position:relative;width:120px;height:120px;display:grid;place-items:center;margin-bottom:28px}
 .obdone .dc{fill:var(--success);stroke:none;transform-origin:center;animation:okpop .7s var(--ease) both}
-.obdone .dk{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:dk .5s ease-out .5s forwards}
+/* El confeti sale desde detrás del círculo: nunca tapa el check */
+.obdone svg{position:relative;z-index:1}
+.obdone .dk{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:73 100;stroke-dashoffset:74;animation:dk .45s var(--ease-io) .35s forwards}
 @keyframes dk{to{stroke-dashoffset:0}}
 .cf{position:absolute;left:50%;top:50%;width:9px;height:9px;opacity:0;animation:cfb 1.5s cubic-bezier(.2,.7,.3,1) both}
-@keyframes cfb{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y) + 40px)) rotate(var(--r)) scale(1)}}
+@keyframes cfb{0%{opacity:1;transform:translate(-50%,-50%) scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1)}}
 @media (prefers-reduced-motion:reduce){.scan,.scb,.paybtn,.paybtn em,.pkg,.rchip,.cd.hit,.cf{animation:none!important}.pkg,.rchip,.scb{opacity:1}.cf{display:none}}
 .obs .ob0-sheet h1{min-height:2.4em;display:flex;align-items:center;justify-content:center}
 
