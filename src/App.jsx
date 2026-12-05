@@ -297,7 +297,7 @@ function Home({ st, go, tab }) {
       </div>
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="row" style={{ gap: 8, alignItems: 'stretch' }}>
-          {qa.map(([I, l, f]) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} />{l}</button>)}
+          {qa.map(([I, l, f], i) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={i === 0} />{l}</button>)}
         </div>
         {main}
       </div></>)
@@ -311,7 +311,7 @@ function Home({ st, go, tab }) {
             <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
           </div>
           <div className="glass row" style={{ gap: 4, alignItems: 'stretch' }}>
-            {qa.map(([I, l, f]) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} />{l}</button>)}
+            {qa.map(([I, l, f], i) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={i === 0} />{l}</button>)}
           </div>
         </div>
         <div className="hsheet">
