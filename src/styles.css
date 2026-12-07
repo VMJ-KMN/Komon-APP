@@ -459,3 +459,11 @@ html[data-theme=claro] .toast{box-shadow:0 8px 24px rgba(0,0,0,.14)}
   .obbar,.obbar.d{top:calc(env(safe-area-inset-top) + 16px)}
   .ob0-top::before,.ob0-top::after,.ob-puntos{top:0}
 }
+
+/* Que se sienta app en el celular */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overscroll-behavior:none}
+.scroll,.sheet{overscroll-behavior:contain}
+button,a,[role=button]{touch-action:manipulation}
+button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.field{font-size:max(16px,1rem)}
