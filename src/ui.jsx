@@ -21,9 +21,33 @@ export const TabHeader = ({ title, right }) => <div className="hdr"><h1>{title}<
 export const Foot = ({ children, nb }) => <div className={'foot' + (nb ? ' nb' : '')}>{children}</div>
 export const Btn = ({ v = '', children, ...p }) => <button className={'btn ' + v} {...p}>{children}</button>
 
-export const Sheet = ({ children, onClose }) => (
-  <div className="sheet-bg" onClick={onClose}><div className="sheet" onClick={e => e.stopPropagation()}><i style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--line)', alignSelf: 'center', marginTop: -12 }} />{children}</div></div>
-)
+// Ventana que sube desde abajo: se anuncia como diálogo, atrapa el foco y se cierra con Escape
+export const Sheet = ({ children, onClose }) => {
+  const ref = React.useRef(null), cerrar = React.useRef(onClose)
+  cerrar.current = onClose
+  React.useEffect(() => {
+    const antes = document.activeElement, box = ref.current
+    box.focus({ preventScroll: true })
+    const tecla = e => {
+      if (e.key === 'Escape' && cerrar.current) cerrar.current()
+      if (e.key !== 'Tab') return
+      const f = box.querySelectorAll('button:not(:disabled),a[href],input,textarea,select')
+      if (!f.length) return e.preventDefault()
+      const ini = f[0], fin = f[f.length - 1], a = document.activeElement
+      if (!box.contains(a) || (e.shiftKey && (a === ini || a === box))) { e.preventDefault(); (e.shiftKey ? fin : ini).focus() }
+      else if (!e.shiftKey && a === fin) { e.preventDefault(); ini.focus() }
+    }
+    document.addEventListener('keydown', tecla)
+    return () => { document.removeEventListener('keydown', tecla); if (antes && antes.isConnected) antes.focus({ preventScroll: true }) }
+  }, [])
+  // El nombre del diálogo es su título; si el contenido cambia, vuelve a enfocar la ventana
+  React.useEffect(() => {
+    const box = ref.current, h = box.querySelector('h2')
+    box.setAttribute('aria-label', h ? h.textContent : 'Opciones')
+    if (!box.contains(document.activeElement)) box.focus({ preventScroll: true })
+  })
+  return <div className="sheet-bg" onClick={onClose}><div ref={ref} className="sheet" role="dialog" aria-modal="true" tabIndex={-1} onClick={e => e.stopPropagation()}><i aria-hidden="true" style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--line)', alignSelf: 'center', marginTop: -12 }} />{children}</div></div>
+}
 export const Switch = ({ on, onChange, label }) => (
   <button role="switch" aria-checked={on} aria-label={label} className={'sw' + (on ? ' on' : '')} onClick={onChange}><i /></button>
 )

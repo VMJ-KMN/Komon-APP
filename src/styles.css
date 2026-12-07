@@ -467,3 +467,4 @@ html,body{overscroll-behavior:none}
 button,a,[role=button]{touch-action:manipulation}
 button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .field{font-size:max(16px,1rem)}
+.sheet:focus{outline:none}

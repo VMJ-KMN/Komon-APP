@@ -611,17 +611,25 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
   const retry = () => { setBusy(true); setTimeout(() => { setBusy(false); if (tries + 1 >= 3) setFixed(true); else setTries(tries + 1) }, 1300) }
   const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
+  const [preg, setPreg] = useState(null) // confirmación pendiente: { tipo: 'borrar' | 'ajeno', p }
+  const confirmarPreg = () => {
+    if (preg.tipo === 'borrar') { del(preg.p.id); toast('Borrado de la lista') }
+    else { cambiar(preg.p.id, { ajeno: true }); toast('Avisamos a conserjería') }
+    setPreg(null)
+  }
   const card = p => (
           <div key={p.id} className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ gap: 12 }}><Tile icon={p.kind === 'Documento' ? FileText : Package} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span><span className="t-xs mut">{p.kind} · {p.info}</span></div></div>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
               <span className="tag">{enConserje(p) ? p.locker : p.locker ? <><Lock size={12} /> Locker {p.locker}</> : 'En la entrada'}</span>
               {p.amount ? <span className="tag">Pagaste {p.amount}</span> : !enConserje(p) && <span className="tag">{p.size}</span>}</div>
-            {t === 'p' ? <>
+            {t === 'p' && p.ajeno ? <>
+              <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />Avisaste que no es tuyo. Conserjería lo está revisando.</div>
+              <Btn v="dark" onClick={() => cambiar(p.id, { ajeno: false })}>Sí era mío</Btn></> : t === 'p' ? <>
               <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />{p.at ? `Llegó ${p.at}. ` : ''}Retira antes del {p.until}</div>
               <Btn v="inv" onClick={() => abrir(p)}>{enConserje(p) ? 'Ver código de retiro' : 'Abrir locker'}</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
-              <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}
+              <Btn v="dark" onClick={() => setPreg({ tipo: 'borrar', p })}>Borrar de la lista</Btn></>}
           </div>)
   return (
     <>
@@ -652,8 +660,12 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
         <PinBox label={enConserje(open) ? 'Código de retiro' : 'PIN de apertura'} pin={open.pin} />
         <Btn v="inv" onClick={() => toast('Código compartido')}>Compartir código</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn>
         <div className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
-          <button className="lnk" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>No es mío</button>
+          <button className="lnk" onClick={() => { setPreg({ tipo: 'ajeno', p: open }); setOpen(null) }}>No es mío</button>
           <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => retirado(open.id)}>Demo: simular retiro</button></div></>}</Sheet>}
+      {preg && <Sheet onClose={() => setPreg(null)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{preg.tipo === 'borrar' ? `¿Borrar ${preg.p.from} de la lista?` : '¿Este paquete no es tuyo?'}</h2>
+        <p className="t-xs mut" style={{ margin: 0 }}>{preg.tipo === 'borrar' ? 'Dejarás de ver este retiro en tu historial.' : `Avisaremos a conserjería para que revise el paquete de ${preg.p.from}.`}</p>
+        <Btn v={preg.tipo === 'borrar' ? 'danger' : ''} onClick={confirmarPreg}>{preg.tipo === 'borrar' ? 'Borrar' : 'Avisar a conserjería'}</Btn><Btn v="dark" onClick={() => setPreg(null)}>Cancelar</Btn></Sheet>}
       {ped && <Sheet onClose={() => setVer(null)}>
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{ped.from} · {ped.amount}</h2>
         {ped.status === 'pago' ? <>
