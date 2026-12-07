@@ -4,7 +4,7 @@ import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBo
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
-const LS = 'komon-demo-v2'
+const LS = 'komon-demo-v3'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -191,7 +191,7 @@ function Onb({ st, up, tab }) {
   const slides = [
     [House, 'Tu edificio, sin llamadas', 'Komón es la gestión de tu edificio, simple y conectada: visitas, pagos, encomiendas y reservas en un solo lugar.'],
     [QrCode, 'Invita sin llamar a conserjería', 'Crea un pase con QR en segundos y revócalo cuando quieras.'],
-    [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes. Tus paquetes y pedidos llegan a tu locker: retíralos cuando quieras, sin pasar por conserjería.'],
+    [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes. Retira tus paquetes con un código, en el locker o en conserjería.'],
     [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
   ]
   const lab = ['Comenzar', 'Siguiente', 'Siguiente', 'Siguiente', 'Activar y continuar', 'Ir al Inicio']
@@ -469,7 +469,7 @@ function NuevoPase({ st, up, back, replace, toast }) {
     <>
       <Header title="Nuevo pase" onBack={back} />
       <div className="scroll" style={{ gap: 20, paddingTop: 4 }}>
-        <div><span className="lbl" style={{ marginBottom: 12 }}>Tipo de pase</span><div className="chips">{['Visita', 'Proveedor'].map(k => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{k}</button>)}</div><p style={{ marginTop: 10, fontSize: ".8125rem", color: "var(--content-muted)" }}>¿Delivery? Pide que lo dejen en tu locker, sin pase.</p></div>
+        <div><span className="lbl" style={{ marginBottom: 12 }}>Tipo de pase</span><div className="chips">{['Visita', 'Proveedor'].map(k => <button key={k} className={'chip' + (kind === k ? ' on' : '')} onClick={() => setKind(k)}>{k}</button>)}</div><p style={{ marginTop: 10, fontSize: ".8125rem", color: "var(--content-muted)" }}>¿Un paquete? Lo reciben en el locker o en conserjería, sin pase.</p></div>
         <div><label className="lbl" htmlFor="nm" style={{ marginBottom: 8 }}>Nombre de la visita</label><input id="nm" className={'field' + (er.name ? ' bad' : '')} aria-invalid={!!er.name} aria-describedby="nm-h" placeholder="Ej: Pedro Rojas" value={name} onChange={e => { setName(e.target.value); setEr(x => ({ ...x, name: null })) }} /><Hint id="nm-h" err={er.name}>Como aparecerá en el pase</Hint></div>
         <div><label className="lbl" htmlFor="rut" style={{ marginBottom: 8 }}>RUT (opcional)</label><input id="rut" className={'field' + (er.rut ? ' bad' : '')} aria-invalid={!!er.rut} aria-describedby="rut-h" placeholder="Ej: 12.345.678-9" inputMode="text" value={rut} onChange={e => { setRut(e.target.value); setEr(x => ({ ...x, rut: null })) }} /><Hint id="rut-h" err={er.rut}>Solo si conserjería lo necesita</Hint></div>
         <div><span className="lbl" style={{ marginBottom: 12 }}>Duración</span><div className="chips">{['2 horas', '4 horas', '8 horas', 'Elegir horario'].map(k => <button key={k} className={'chip' + (dur === k ? ' on' : '')} onClick={() => setDur(k)}>{k}</button>)}</div>
@@ -551,7 +551,9 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
 }
 
 /* ---------- Lockers (antes Encomiendas) ---------- */
+// Paquete por retirar: en un locker electrónico o guardado por el conserje (locker: 'Conserjería')
 const inLocker = p => p.status === 'locker'
+const enConserje = p => p.locker === 'Conserjería'
 // Pedido por pagar: con el repartidor en la entrada o ya dejado en conserjería (no ocupa locker)
 const esPedido = p => p.status === 'pago' || p.status === 'porteria'
 const resumenPedido = p => p.status === 'pago'
@@ -601,7 +603,11 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
   const [tries, setTries] = useState(1)
   const [busy, setBusy] = useState(false)
   const [fixed, setFixed] = useState(false)
-  const lockFail = !!(st.sim && st.sim.lock) && !fixed
+  const [listo, setListo] = useState(null)
+  const lockFail = !!(st.sim && st.sim.lock) && !fixed && !!open && !enConserje(open)
+  const abrir = q => { setTries(1); setFixed(false); setBusy(false); setListo(null); setOpen(q) }
+  // En la vida real lo avisa el locker o el conserje; aquí lo simula el botón de demo
+  const retirado = id => { cambiar(id, { status: 'retirado', out: 'Hoy, ' + hhmm() }); setListo(hhmm()) }
   const retry = () => { setBusy(true); setTimeout(() => { setBusy(false); if (tries + 1 >= 3) setFixed(true); else setTries(tries + 1) }, 1300) }
   const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
@@ -609,11 +615,11 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
           <div key={p.id} className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ gap: 12 }}><Tile icon={p.kind === 'Documento' ? FileText : Package} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span><span className="t-xs mut">{p.kind} · {p.info}</span></div></div>
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-              <span className="tag">{p.locker === 'Conserjería' ? p.locker : p.locker ? <><Lock size={12} /> Locker {p.locker}</> : 'En la entrada'}</span>
-              {p.amount ? <span className="tag">Pagaste {p.amount}</span> : <span className="tag">{p.size}</span>}</div>
+              <span className="tag">{enConserje(p) ? p.locker : p.locker ? <><Lock size={12} /> Locker {p.locker}</> : 'En la entrada'}</span>
+              {p.amount ? <span className="tag">Pagaste {p.amount}</span> : !enConserje(p) && <span className="tag">{p.size}</span>}</div>
             {t === 'p' ? <>
-              <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retira antes del {p.until}</div>
-              <Btn v="inv" onClick={() => { setTries(1); setFixed(false); setBusy(false); setOpen(p) }}>Abrir locker</Btn></> : <>
+              <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />{p.at ? `Llegó ${p.at}. ` : ''}Retira antes del {p.until}</div>
+              <Btn v="inv" onClick={() => abrir(p)}>{enConserje(p) ? 'Ver código de retiro' : 'Abrir locker'}</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
               <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}
           </div>)
@@ -621,25 +627,34 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
     <>
       <Header title="Lockers" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
-        <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Tus encomiendas, documentos y compras llegan a un locker del lobby. Los abres tú con un código, sin pasar por conserjería.</div>
+        <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Te avisamos cuando llega un paquete. Lo retiras con un código, en el locker del lobby o en conserjería.</div>
         {pedidos.map(q => <Sum key={q.id} icon={Package} {...resumenPedido(q)} onClick={() => setVer(q.id)} />)}
-        <Tabs items={[['p', 'En locker', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
-        {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes nada en tu locker' : 'No hay retiros anteriores'}</span></div>}
+        <Tabs items={[['p', 'Por retirar', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
+        {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes paquetes por retirar' : 'No hay retiros anteriores'}</span></div>}
         {list.map(card)}
       </div>
       {open && <Sheet onClose={() => setOpen(null)}>
-        {lockFail ? <>
+        {listo ? <>
+          <SuccessPuntos />
+          <div className="col center" style={{ gap: 4, alignItems: 'center' }}>
+            <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Paquete retirado</h2>
+            <p className="t-xs mut" style={{ margin: 0 }}>{open.from} · {enConserje(open) ? 'entregado en conserjería' : `locker ${open.locker}`} · {listo}</p></div>
+          <Btn onClick={() => setOpen(null)}>Listo</Btn></> : lockFail ? <>
           <div className="col center" style={{ gap: 12, alignItems: 'center' }}><CircleX size={44} color="var(--err)" strokeWidth={1.6} />
             <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>No pudimos abrir el locker {open.locker}</h2>
             <p className="t-xs mut" style={{ margin: 0 }}>{tries > 1 ? `Intento ${tries}: el locker sigue sin responder, probamos de nuevo. ` : ''}Ingresa tu PIN en la pantalla del locker o pide ayuda a conserjería. Tu paquete está seguro.</p></div>
           <PinBox label="PIN de apertura" pin={open.pin} />
           <Btn disabled={busy} onClick={retry}>{busy ? 'Reintentando…' : 'Reintentar'}</Btn><Btn v="dark" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>Pedir ayuda a conserjería</Btn></> : <>
         {fixed && <div className="row t-xs" style={{ gap: 8, color: 'var(--success)', alignItems: 'flex-start' }}><CircleCheck size={16} style={{ flex: 'none' }} />Listo, el locker volvió a responder. Ya puedes abrirlo.</div>}
-        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Abre el locker {open.locker}</h2>
-        <p className="t-xs mut" style={{ margin: 0 }}>Escanea este código en el locker del lobby o ingresa el PIN en su pantalla.</p>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{enConserje(open) ? 'Retira en conserjería' : `Abre el locker ${open.locker}`}</h2>
+        <p className="t-xs mut" style={{ margin: 0 }}>{enConserje(open) ? `Muestra este código al conserje. Lo recibió ${conOf(open)}.` : 'Escanea este código en el locker del lobby o ingresa el PIN en su pantalla.'}</p>
         <div style={{ alignSelf: 'center' }}><Qr seed={open.id + open.locker} size={124} /></div>
-        <PinBox label="PIN de apertura" pin={open.pin} />
-        <Btn onClick={() => confirm(open.id)}>Ya retiré mi paquete</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn></>}</Sheet>}
+        <PinBox label={enConserje(open) ? 'Código de retiro' : 'PIN de apertura'} pin={open.pin} />
+        <p className="t-xs mut" style={{ margin: 0 }}>{enConserje(open) ? 'El retiro queda anotado cuando el conserje lo confirme.' : 'El retiro se anota solo al cerrar la puerta.'}</p>
+        <Btn v="inv" onClick={() => toast('Código compartido')}>Compartir código</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn>
+        <div className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
+          <button className="lnk" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>No es mío</button>
+          <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => retirado(open.id)}>Demo: simular retiro</button></div></>}</Sheet>}
       {ped && <Sheet onClose={() => setVer(null)}>
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{ped.from} · {ped.amount}</h2>
         {ped.status === 'pago' ? <>
@@ -1215,7 +1230,7 @@ function Datos({ back }) {
 
 function Ayuda({ back, go }) {
   const C = ({ icon, t, s, onClick }) => <div className="card row" style={{ gap: 12, cursor: onClick ? 'pointer' : undefined }} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}><Tile icon={icon} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{t}</span><span className="t-xs mut">{s}</span></div></div>
-  const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi encomienda?', 'Te avisamos cuando llegue a tu locker. En Servicios, entra a Lockers para ver el PIN y abrirlo.']]
+  const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi encomienda?', 'Te avisamos cuando llegue. En Servicios, entra a Lockers para ver el código y retirarla en el locker o en conserjería.']]
   return (
     <>
       <Header title="Ayuda" onBack={back} />
