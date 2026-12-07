@@ -460,7 +460,7 @@ function NuevoPase({ st, up, back, replace, toast }) {
     const now = hhmm()
     let when, valid, long
     if (dur === 'Elegir horario') { const lab = `${date.getDate()} ${MESES[date.getMonth()].slice(0, 3)}`; when = `${lab} · ${from} - ${to}`; valid = `${lab}, ${to}`; long = `el ${lab} de ${from} a ${to}` }
-    else { const { end, next } = addH(now, parseInt(dur)); when = `${now} - ${next ? 'mañana ' : ''}${end}`; valid = `${next ? 'Mañana' : 'Hoy'}, ${end}`; long = `${next ? 'hasta mañana' : 'hoy hasta'} a las ${end}` }
+    else { const { end, next } = addH(now, parseInt(dur)); when = `${now} - ${next ? 'mañana ' : ''}${end}`; valid = `${next ? 'Mañana' : 'Hoy'}, ${end}`; long = `${next ? 'hasta mañana' : 'hoy hasta'} las ${end}` }
     const park = car ? libres[0] : null, pl = car ? plate.replace(/[\s-]/g, '').toUpperCase() : null
     up(s => ({ passes: [{ id, name: n, kind, when, pin, rut: rut || '—', created: 'Hoy, ' + hhmm(), valid, long, status: 'vigente', park, plate: pl }, ...s.passes] }))
     replace('paseCreado', { id })
