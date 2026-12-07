@@ -296,7 +296,7 @@ function Home({ st, go, tab }) {
         <button className="av" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
       </div>
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
-        <div className="row" style={{ gap: 8, alignItems: 'stretch' }}>
+        <div className="row qas" style={{ gap: 8, alignItems: 'stretch' }}>
           {qa.map(([I, l, f], i) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={i === 0} />{l}</button>)}
         </div>
         {main}
@@ -310,7 +310,7 @@ function Home({ st, go, tab }) {
             <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo" /><h1>Hola, Residente</h1><span className="t-sm">Torre A · Depto 1204</span></div>
             <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
           </div>
-          <div className="glass row" style={{ gap: 4, alignItems: 'stretch' }}>
+          <div className="glass row qas" style={{ gap: 4, alignItems: 'stretch' }}>
             {qa.map(([I, l, f], i) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={i === 0} />{l}</button>)}
           </div>
         </div>
@@ -700,7 +700,7 @@ function Finanzas({ st, go }) {
           </div>
           <div className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ justifyContent: 'space-between' }}><span className="t-base" style={{ fontSize: '1rem' }}>Detalle del cobro</span><button className="lnk" onClick={() => go('detalleCobro')}>Ver todo</button></div>
-            {st.bills.map(b => { const I = ICONS[b.i]; return <div key={b.k} className="row" style={{ gap: 12 }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{b.k}</span><span className="t-xs mut">{b.s}</span></div><span className="t-base">{money(b.v)}</span></div> })}
+            {st.bills.map(b => { const I = ICONS[b.i]; return <div key={b.k} className="row bdet" style={{ gap: 12 }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{b.k}</span><span className="t-xs mut">{b.s}</span></div><span className="t-base">{money(b.v)}</span></div> })}
             <div className="hr" /><div className="row" style={{ justifyContent: 'space-between' }}><span className="t-base">Total a pagar</span><span className="t-base">{money(total)}</span></div>
           </div></> :
           <div className="card col" style={{ gap: 12 }}>

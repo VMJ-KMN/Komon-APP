@@ -468,3 +468,16 @@ button,a,[role=button]{touch-action:manipulation}
 button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .field{font-size:max(16px,1rem)}
 .sheet:focus{outline:none}
+
+/* Celular angosto con letra grande: accesos en dos columnas y detalle del cobro resumido */
+@media (max-width:379px){
+  html[data-size=l] .qas,html[data-size=xl] .qas{display:grid;grid-template-columns:1fr 1fr}
+  html[data-size=l] .qa,html[data-size=xl] .qa{font-size:.75rem}
+}
+html[data-size=xl] .bdet{display:none}
+/* Interruptores: zona de toque de 44px sin cambiar su tamaño visible */
+.sw::after{content:'';position:absolute;inset:-7px -2px}
+/* Pestañas: con letra grande en celular angosto el texto baja de línea en vez de salirse */
+@media (max-width:379px){
+  html[data-size=l] .tabs button,html[data-size=xl] .tabs button{min-width:0;white-space:normal;line-height:1.15;padding:0 6px;gap:4px;height:auto;min-height:48px}
+}
