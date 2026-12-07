@@ -647,10 +647,9 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
           <Btn disabled={busy} onClick={retry}>{busy ? 'Reintentando…' : 'Reintentar'}</Btn><Btn v="dark" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>Pedir ayuda a conserjería</Btn></> : <>
         {fixed && <div className="row t-xs" style={{ gap: 8, color: 'var(--success)', alignItems: 'flex-start' }}><CircleCheck size={16} style={{ flex: 'none' }} />Listo, el locker volvió a responder. Ya puedes abrirlo.</div>}
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{enConserje(open) ? 'Retira en conserjería' : `Abre el locker ${open.locker}`}</h2>
-        <p className="t-xs mut" style={{ margin: 0 }}>{enConserje(open) ? `Muestra este código al conserje. Lo recibió ${conOf(open)}.` : 'Escanea este código en el locker del lobby o ingresa el PIN en su pantalla.'}</p>
+        <p className="t-xs mut" style={{ margin: 0 }}>{enConserje(open) ? `Muestra este código a ${conOf(open)} o al conserje de turno. El retiro se anota cuando lo confirme.` : 'Escanea el código o ingresa el PIN en el locker. El retiro se anota al cerrar la puerta.'}</p>
         <div style={{ alignSelf: 'center' }}><Qr seed={open.id + open.locker} size={124} /></div>
         <PinBox label={enConserje(open) ? 'Código de retiro' : 'PIN de apertura'} pin={open.pin} />
-        <p className="t-xs mut" style={{ margin: 0 }}>{enConserje(open) ? 'El retiro queda anotado cuando el conserje lo confirme.' : 'El retiro se anota solo al cerrar la puerta.'}</p>
         <Btn v="inv" onClick={() => toast('Código compartido')}>Compartir código</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn>
         <div className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
           <button className="lnk" onClick={() => { setOpen(null); toast('Avisamos a conserjería') }}>No es mío</button>
