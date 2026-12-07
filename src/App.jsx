@@ -75,7 +75,7 @@ export default function App() {
   const showNav = NAV.includes(cur.s)
   const act = PARENT[cur.s] || cur.s
   const nPass = st.passes.filter(p => p.status === 'vigente').length
-  const nPkg = st.pkgs.filter(p => inLocker(p) || p.status === 'pago').length
+  const nPkg = st.pkgs.filter(p => inLocker(p) || esPedido(p)).length
   const unrA = st.notices.filter(n => !(st.read || []).includes(n.id)).length
   const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', st.bills.length]]
   const urg = { serv: st.pkgs.some(p => p.status === 'pago'), avisos: st.notices.some(n => n.kind === 'urg' && !(st.read || []).includes(n.id)), gest: !!(st.sim && st.sim.vencido) && st.bills.length > 0 }
@@ -253,7 +253,7 @@ function Onb({ st, up, tab }) {
 /* ---------- Inicio ---------- */
 function Home({ st, go, tab }) {
   const pk = st.pkgs.filter(inLocker).map(lk)
-  const pg = st.pkgs.find(p => p.status === 'pago')
+  const pg = st.pkgs.find(esPedido)
   const total = st.bills.reduce((a, b) => a + b.v, 0)
   const act = st.passes.filter(p => p.status === 'vigente')
   const rsv = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
@@ -275,7 +275,7 @@ function Home({ st, go, tab }) {
         <Tabs items={[['at', 'Requiere atención', nAtt > 0 ? nAtt : undefined], ['av', 'Avisos', unrN > 0 ? unrN : undefined]]} value={hv} onChange={setHt} />
         {hv === 'at' ? <>
         {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
-                    {pg && <Sum alert icon={Package} label={`Pedido por pagar · ${pg.from}`} value={pg.amount} detail={pg.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${pg.wait} min`} onClick={() => go('enc')} />}
+                    {pg && <Sum icon={Package} {...resumenPedido(pg)} onClick={() => go('enc', { ver: pg.id })} />}
           {total > 0 && <Sum alert={venc} icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
           {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
@@ -551,7 +551,12 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
 }
 
 /* ---------- Lockers (antes Encomiendas) ---------- */
-const inLocker = p => p.status === 'locker' || p.status === 'porteria'
+const inLocker = p => p.status === 'locker'
+// Pedido por pagar: con el repartidor en la entrada o ya dejado en conserjería (no ocupa locker)
+const esPedido = p => p.status === 'pago' || p.status === 'porteria'
+const resumenPedido = p => p.status === 'pago'
+  ? { alert: true, label: `Pedido por pagar · ${p.from}`, value: p.amount, detail: p.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${p.wait} min` }
+  : { label: `En conserjería · ${p.from}`, value: p.amount, detail: 'Retira y paga antes de las 22:00' }
 const lk = p => ({ locker: 'A-12', size: 'Mediano', kind: 'Encomienda', until: '30 nov, 18:00', ...p })
 const conOf = x => (x && x.by) || 'Marcelo Soto'
 const evOf = (st, ref) => (st.evals || []).find(e => e.ref === ref)
@@ -585,10 +590,13 @@ function EvalCon({ st, up, back, p, toast }) {
       <Foot><Btn disabled={!rate} onClick={send}>Enviar evaluación</Btn></Foot></>)
 }
 
-function Encomiendas({ st, up, back, deep, toast }) {
+function Encomiendas({ st, up, back, deep, toast, p: params }) {
   const [t, setT] = useState('p')
-  const pago = st.pkgs.filter(p => p.status === 'pago'), lp = st.pkgs.filter(inLocker).map(lk), lr = st.pkgs.filter(p => p.status === 'retirado').map(lk)
+  const pedidos = st.pkgs.filter(esPedido), lp = st.pkgs.filter(inLocker).map(lk), lr = st.pkgs.filter(p => p.status === 'retirado')
   const list = t === 'p' ? lp : lr
+  const [ver, setVer] = useState(params.ver || null)
+  const ped = pedidos.find(q => q.id === ver)
+  const cambiar = (id, cambios) => up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, ...cambios } : q)) }))
   const [open, setOpen] = useState(null)
   const [tries, setTries] = useState(1)
   const [busy, setBusy] = useState(false)
@@ -600,28 +608,21 @@ function Encomiendas({ st, up, back, deep, toast }) {
   const card = p => (
           <div key={p.id} className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ gap: 12 }}><Tile icon={p.kind === 'Documento' ? FileText : Package} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.from}</span><span className="t-xs mut">{p.kind} · {p.info}</span></div></div>
-            {p.status === 'pago' ? <>
-              <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag" style={{ color: 'var(--primary)', borderColor: 'var(--primary)' }}><Wallet size={12} /> Pago pendiente {p.amount}</span></div>
-              <div className="row t-xs" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />El repartidor te espera en la entrada. Baja a recibirlo y pagarlo.</div>
-              <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Esperando hace {p.wait} min</div>
-              {p.coming ? <div className="row t-xs" style={{ gap: 8, color: 'var(--primary)' }}><Check size={14} />Avisamos al repartidor que vas en camino</div> : <Btn v="inv" onClick={() => up(s => ({ pkgs: s.pkgs.map(q => (q.id === p.id ? { ...q, coming: true } : q)) }))}>Voy bajando</Btn>}
-              <Btn onClick={() => confirm(p.id)}>Ya lo recibí y pagué</Btn>
-              <Btn v="dark" onClick={() => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === p.id ? { ...q, status: 'porteria', locker: 'Conserjería', size: 'Pago al retirar', until: 'hoy, 22:00' } : q)) })); toast('Se queda en conserjería') }}>Que lo dejen en conserjería</Btn></> : <>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag">{p.locker === 'Conserjería' ? p.locker : <><Lock size={12} /> Locker {p.locker}</>}</span><span className="tag">{p.size}</span></div>
-            {t === 'p' && p.locker === 'Conserjería' ? <>
-              <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retíralo en conserjería antes de las {p.until.replace('hoy, ', '')} y paga ahí</div>
-              <Btn onClick={() => confirm(p.id)}>Ya lo retiré</Btn></> : t === 'p' ? <>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <span className="tag">{p.locker === 'Conserjería' ? p.locker : p.locker ? <><Lock size={12} /> Locker {p.locker}</> : 'En la entrada'}</span>
+              {p.amount ? <span className="tag">Pagaste {p.amount}</span> : <span className="tag">{p.size}</span>}</div>
+            {t === 'p' ? <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retira antes del {p.until}</div>
               <Btn v="inv" onClick={() => { setTries(1); setFixed(false); setBusy(false); setOpen(p) }}>Abrir locker</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
-              <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}</>}
+              <Btn v="dark" onClick={() => del(p.id)}>Borrar de la lista</Btn></>}
           </div>)
   return (
     <>
       <Header title="Lockers" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Tus encomiendas, documentos y compras llegan a un locker del lobby. Los abres tú con un código, sin pasar por conserjería.</div>
-        {pago.length > 0 && <div className="col" style={{ gap: 12 }}><p className="sec">En la entrada</p>{pago.map(card)}</div>}
+        {pedidos.map(q => <Sum key={q.id} icon={Package} {...resumenPedido(q)} onClick={() => setVer(q.id)} />)}
         <Tabs items={[['p', 'En locker', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
         {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes nada en tu locker' : 'No hay retiros anteriores'}</span></div>}
         {list.map(card)}
@@ -638,7 +639,17 @@ function Encomiendas({ st, up, back, deep, toast }) {
         <p className="t-xs mut" style={{ margin: 0 }}>Escanea este código en el locker del lobby o ingresa el PIN en su pantalla.</p>
         <div style={{ alignSelf: 'center' }}><Qr seed={open.id + open.locker} size={124} /></div>
         <PinBox label="PIN de apertura" pin={open.pin} />
-        <Btn onClick={() => confirm(open.id)}>Ya retiré mi paquete</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn></>}</Sheet>}</>)
+        <Btn onClick={() => confirm(open.id)}>Ya retiré mi paquete</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn></>}</Sheet>}
+      {ped && <Sheet onClose={() => setVer(null)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{ped.from} · {ped.amount}</h2>
+        {ped.status === 'pago' ? <>
+          <p className="t-xs mut" style={{ margin: 0 }}>El repartidor te espera en la entrada hace {ped.wait} min. Baja a recibirlo y pagarlo.</p>
+          {ped.coming
+            ? <><div className="row t-xs" style={{ gap: 8, color: 'var(--primary)' }}><Check size={14} />Avisamos al repartidor que vas en camino</div><Btn onClick={() => confirm(ped.id)}>Ya lo recibí y pagué</Btn></>
+            : <><Btn onClick={() => cambiar(ped.id, { coming: true })}>Voy bajando</Btn><Btn v="inv" onClick={() => confirm(ped.id)}>Ya lo recibí y pagué</Btn></>}
+          <Btn v="dark" onClick={() => { cambiar(ped.id, { status: 'porteria', locker: 'Conserjería' }); setVer(null); toast('Se queda en conserjería') }}>Que lo dejen en conserjería</Btn></> : <>
+          <p className="t-xs mut" style={{ margin: 0 }}>Está en conserjería. Retíralo y paga ahí antes de las 22:00.</p>
+          <Btn onClick={() => confirm(ped.id)}>Ya lo retiré y pagué</Btn><Btn v="dark" onClick={() => setVer(null)}>Cerrar</Btn></>}</Sheet>}</>)
 }
 
 /* ---------- Finanzas ---------- */
@@ -784,7 +795,7 @@ function Comprobante({ st, p, back, toast }) {
 function Servicios({ st, go }) {
   const vig = st.passes.filter(p => p.status === 'vigente')
   const pk = st.pkgs.filter(inLocker).map(lk)
-  const pg = st.pkgs.find(p => p.status === 'pago')
+  const pg = st.pkgs.find(esPedido)
   const rsv = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
   return (
     <>
@@ -793,7 +804,7 @@ function Servicios({ st, go }) {
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Accesos y retiros</p>
           <Sum pri icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
-          <Sum pri icon={Package} label="Lockers" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido en la entrada' : 'Sin encomiendas'} detail={pg ? `Pedido por pagar · ${pg.from}` : pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
+          <Sum pri icon={Package} label="Lockers" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido por pagar' : 'Sin encomiendas'} detail={pg ? `${resumenPedido(pg).label} · ${pg.amount}` :pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
         </div>
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Espacios comunes</p>
