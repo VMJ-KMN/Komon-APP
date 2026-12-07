@@ -46,6 +46,19 @@ export const Sheet = ({ children, onClose }) => {
     box.setAttribute('aria-label', h ? h.textContent : 'Opciones')
     if (!box.contains(document.activeElement)) box.focus({ preventScroll: true })
   })
+  // Al cerrarse (por cualquier vía) queda una copia que baja antes de desaparecer
+  React.useLayoutEffect(() => {
+    const fondo = ref.current.parentNode, padre = fondo.parentNode
+    return () => {
+      const copia = fondo.cloneNode(true)
+      queueMicrotask(() => {
+        if (fondo.isConnected || !padre.isConnected) return
+        copia.classList.add('out', 'ini'); copia.setAttribute('aria-hidden', 'true'); copia.inert = true
+        padre.appendChild(copia); copia.offsetHeight; copia.classList.remove('ini')
+        setTimeout(() => copia.remove(), 240)
+      })
+    }
+  }, [])
   return <div className="sheet-bg" onClick={onClose}><div ref={ref} className="sheet" role="dialog" aria-modal="true" tabIndex={-1} onClick={e => e.stopPropagation()}><i aria-hidden="true" style={{ width: 36, height: 4, borderRadius: 2, background: 'var(--line)', alignSelf: 'center', marginTop: -12 }} />{children}</div></div>
 }
 export const Switch = ({ on, onChange, label }) => (
@@ -122,3 +135,7 @@ export function Calendar({ value, onChange }) {
 }
 
 export const Dot = ({ c, t }) => <span className="t-xs upper row" style={{ gap: 6, whiteSpace: 'nowrap' }}><i style={{ width: 8, height: 8, borderRadius: 4, background: c }} />{t}</span>
+
+// Vibración corta al confirmar o fallar (Android; el iPhone no la permite en la web). Se apaga en Apariencia.
+const PATRON = { ok: [30, 60, 30], error: [180], corta: [40] }
+export const vibrar = tipo => { if (document.documentElement.dataset.vib !== 'no' && navigator.vibrate) navigator.vibrate(PATRON[tipo]) }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
-import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, SuccessPuntos, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials } from './ui.jsx'
+import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, SuccessPuntos, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials, vibrar } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
@@ -30,9 +30,14 @@ export default function App() {
   const theme = A11.theme === 'auto' ? (sysLight ? 'claro' : 'oscuro') : A11.theme
   useEffect(() => {
     const r = document.documentElement
-    r.dataset.size = A11.size; r.dataset.contrast = A11.contrast; r.dataset.motion = A11.motion; r.dataset.theme = theme
+    r.dataset.size = A11.size; r.dataset.contrast = A11.contrast; r.dataset.motion = A11.motion; r.dataset.theme = theme; r.dataset.vib = A11.vib === 'no' ? 'no' : 'si'
     const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.setAttribute('content', theme === 'claro' ? '#f6f6f4' : '#1b1d1b')
-  }, [A11.size, A11.contrast, A11.motion, theme])
+  }, [A11.size, A11.contrast, A11.motion, A11.vib, theme])
+  // Vibra al llegar a una pantalla de confirmación o de error
+  useEffect(() => {
+    const v = { paseCreado: 'ok', pagoOk: 'ok', reservaOk: 'ok', solOk: 'ok', correoOk: 'ok', pagoFail: 'error', paseRev: 'corta' }[cur.s]
+    if (v) vibrar(v)
+  }, [cur.s])
   const [live, setLive] = useState('')
   useEffect(() => {
     setToast(null)
@@ -127,7 +132,7 @@ function ScenePay() {
   return (
     <div className="scn">
       <div className="scc" style={{ left: 18, top: 14, width: 204, padding: 16 }}>
-        <div className="scl" style={{ marginTop: 0 }}><span>Gasto común</span><b style={{ fontSize: '1.5rem' }}>$142.350</b></div>
+        <div className="scl" style={{ marginTop: 0 }}><span>Gasto común</span><b style={{ fontSize: '1.375rem' }}>$142.350</b></div>
         <div className="paybtn"><em className="pa">Pagar</em><em className="pb"><Check size={16} strokeWidth={2.6} /> Pagado</em></div>
       </div>
       <div className="scc pkg" style={{ left: 16, top: 166, width: 218, padding: '12px 14px' }}>
@@ -195,7 +200,7 @@ function Onb({ st, up, tab }) {
     [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
   ]
   const lab = ['Comenzar', 'Siguiente', 'Siguiente', 'Siguiente', 'Activar y continuar', 'Ir al Inicio']
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Lockers', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   const I = n <= 3 ? slides[n][0] : null
   const tx = React.useRef(null)
   const sw0 = e => { tx.current = e.touches[0].clientX }
@@ -277,11 +282,11 @@ function Home({ st, go, tab }) {
         {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
                     {pg && <Sum icon={Package} {...resumenPedido(pg)} onClick={() => go('enc', { ver: pg.id })} />}
           {total > 0 && <Sum alert={venc} icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
-          {pk.length > 0 && <Sum icon={Package} label="Lockers" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
+          {pk.length > 0 && <Sum icon={Package} label="Paquetes" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
         </div>}
         {!(total > 0 || pk.length > 0 || pg) && <div className="hecho">
           <h2>Todo al día</h2>
-          {[['Gasto común', st.paid[0] ? `Pagado el ${st.paid[0].short}` : 'Sin deuda'], ['Lockers', 'Nada por retirar'], ['Pedidos', 'Sin pagos en la entrada']].map(([t, d]) => <div key={t}><Check size={20} aria-hidden="true" /><span><span className="t-base">{t}</span><span className="t-xs mut">{d}</span></span></div>)}
+          {[['Gasto común', st.paid[0] ? `Pagado el ${st.paid[0].short}` : 'Sin deuda'], ['Paquetes', 'Nada por retirar'], ['Pedidos', 'Sin pagos en la entrada']].map(([t, d]) => <div key={t}><Check size={20} aria-hidden="true" /><span><span className="t-base">{t}</span><span className="t-xs mut">{d}</span></span></div>)}
         </div>}
         </> : <div className="col" style={{ gap: 12 }}>
           {st.notices.length === 0 && <div className="sum"><Tile icon={Bell} /><span className="b"><span className="t-lg">Sin avisos</span><span className="t-xs mut">Cuando administración publique algo, lo verás aquí.</span></span></div>}
@@ -292,7 +297,7 @@ function Home({ st, go, tab }) {
   if (orig) return (
     <>
       <div className="hdr" style={{ paddingBottom: 0, alignItems: 'flex-start' }}>
-        <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><h1 style={{ margin: 0, fontWeight: 400, fontSize: '1.875rem', lineHeight: '2.25rem' }}>Hola, Residente</h1><span className="t-sm mut">Torre A · Depto 1204</span></div>
+        <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><h1 style={{ margin: 0, fontWeight: 400, fontSize: '1.75rem', lineHeight: '2.25rem' }}>Hola, Residente</h1><span className="t-sm mut">Torre A · Depto 1204</span></div>
         <button className="av" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
       </div>
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
@@ -605,11 +610,13 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
   const [fixed, setFixed] = useState(false)
   const [listo, setListo] = useState(null)
   const lockFail = !!(st.sim && st.sim.lock) && !fixed && !!open && !enConserje(open)
+  useEffect(() => { if (listo) vibrar('ok') }, [listo])
+  useEffect(() => { if (lockFail) vibrar('error') }, [lockFail, tries])
   const abrir = q => { setTries(1); setFixed(false); setBusy(false); setListo(null); setOpen(q) }
   // En la vida real lo avisa el locker o el conserje; aquí lo simula el botón de demo
   const retirado = id => { cambiar(id, { status: 'retirado', out: 'Hoy, ' + hhmm() }); setListo(hhmm()) }
   const retry = () => { setBusy(true); setTimeout(() => { setBusy(false); if (tries + 1 >= 3) setFixed(true); else setTries(tries + 1) }, 1300) }
-  const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); toast('Retiro registrado') }
+  const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); vibrar('ok'); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
   const [preg, setPreg] = useState(null) // confirmación pendiente: { tipo: 'borrar' | 'ajeno', p }
   const confirmarPreg = () => {
@@ -633,7 +640,7 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
           </div>)
   return (
     <>
-      <Header title="Lockers" onBack={back} />
+      <Header title="Paquetes" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Te avisamos cuando llega un paquete. Lo retiras con un código, en el locker del lobby o en conserjería.</div>
         {pedidos.map(q => <Sum key={q.id} icon={Package} {...resumenPedido(q)} onClick={() => setVer(q.id)} />)}
@@ -830,7 +837,7 @@ function Servicios({ st, go }) {
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Accesos y retiros</p>
           <Sum pri icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
-          <Sum pri icon={Package} label="Lockers" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido por pagar' : 'Sin encomiendas'} detail={pg ? `${resumenPedido(pg).label} · ${pg.amount}` :pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
+          <Sum pri icon={Package} label="Paquetes" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido por pagar' : 'Sin encomiendas'} detail={pg ? `${resumenPedido(pg).label} · ${pg.amount}` :pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
         </div>
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Espacios comunes</p>
@@ -1091,7 +1098,7 @@ function Avisos({ st, up, go }) {
       </div></>)
 }
 function Ajustes({ st, up, back }) {
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Lockers', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   return (
     <>
       <Header title="Notificaciones" onBack={back} />
@@ -1198,6 +1205,7 @@ function Accesib({ st, up, back }) {
         <div className="card s" style={{ padding: '0 16px' }}>
           <div className="row" style={{ minHeight: 68, gap: 12 }}><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>Alto contraste</span><span className="t-xs mut">Textos y bordes más marcados</span></div><Switch label="Alto contraste" on={A.contrast === 'alto'} onChange={() => set({ contrast: A.contrast === 'alto' ? 'normal' : 'alto' })} /></div>
           <div className="row" style={{ minHeight: 68, gap: 12, borderTop: '1px solid var(--border)' }}><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>Reducir movimiento</span><span className="t-xs mut">Menos animaciones</span></div><Switch label="Reducir movimiento" on={A.motion === 'reducir'} onChange={() => set({ motion: A.motion === 'reducir' ? 'normal' : 'reducir' })} /></div>
+          <div className="row" style={{ minHeight: 68, gap: 12, borderTop: '1px solid var(--border)' }}><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>Vibración</span><span className="t-xs mut">Al confirmar o si algo falla. En iPhone no está disponible.</span></div><Switch label="Vibración" on={A.vib !== 'no'} onChange={() => { const encender = A.vib === 'no'; set({ vib: encender ? 'si' : 'no' }); if (encender && navigator.vibrate) navigator.vibrate(40) }} /></div>
         </div>
         <p className="t-xs mut" style={{ margin: 0 }}>También respetamos la configuración de tu teléfono.</p>
       </div></>)
@@ -1246,7 +1254,7 @@ function Datos({ back }) {
 
 function Ayuda({ back, go }) {
   const C = ({ icon, t, s, onClick }) => <div className="card row" style={{ gap: 12, cursor: onClick ? 'pointer' : undefined }} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}><Tile icon={icon} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{t}</span><span className="t-xs mut">{s}</span></div></div>
-  const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi encomienda?', 'Te avisamos cuando llegue. En Servicios, entra a Lockers para ver el código y retirarla en el locker o en conserjería.']]
+  const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi encomienda?', 'Te avisamos cuando llegue. En Servicios, entra a Paquetes para ver el código y retirarla en el locker o en conserjería.']]
   return (
     <>
       <Header title="Ayuda" onBack={back} />
