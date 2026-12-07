@@ -425,22 +425,23 @@ html[data-theme=claro] .toast{box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .ob-inicio{overflow:hidden}
 /* El logo queda centrado en el claro que dejan los puntos (en celular se ajusta más abajo) */
 .ob-inicio .ob0-top{padding-top:72px}
-@media (max-width:519px){.ob-inicio .ob0-top{padding-top:28px}}
+@media (max-width:519px){.ob-inicio .ob0-top{padding-top:28px;--pt:28px}}
 .ob0-top .la{position:relative;z-index:1;flex:none;animation:okpop .7s var(--ease) both}
 .la-draw{stroke-dasharray:1;stroke-dashoffset:0}
-.ob0.intro .ob0-top .la{animation:laPulso .5s var(--ease-io) 1.75s}
+.ob0.intro .ob0-top .la{animation:laPulso .5s var(--ease-io) 1.75s,laSube .8s var(--ease) 2.15s both}
 /* Puntos: en la bienvenida son piezas sueltas (mismo patrón) para que aparezcan uno a uno */
 .ob-inicio .ob0-top::before{display:none}
 .ob-puntos{position:absolute;inset:64px 0 0 0;overflow:hidden;pointer-events:none;opacity:.85;animation:obp 4.2s ease-in-out infinite;
   -webkit-mask-image:radial-gradient(ellipse 62% 52% at 50% 50%,transparent 0 38%,#000 100%);mask-image:radial-gradient(ellipse 62% 52% at 50% 50%,transparent 0 38%,#000 100%)}
 .ob-puntos i{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.55)}
 /* Al comienzo el logo está al centro exacto de la pantalla; baja el relleno junto con el panel */
-.ob0.intro .ob0-top{animation:laCentro .8s var(--ease) 2.15s both}
-@keyframes laCentro{from{padding-top:0}}
+.ob0.intro .ob0-top{overflow:visible}
+@keyframes laSube{from{translate:0 calc((var(--sh,440px) - var(--pt,72px)) / 2)}}
 .ob0.intro .ob-puntos{animation-delay:-2.1s}
-.ob0.intro .ob-puntos i{animation:laPunto .7s var(--ease-io) var(--d) both}
+.ob-puntos b{position:absolute;inset:0}
+.ob0.intro .ob-puntos b{animation:laPunto .6s var(--ease-io) var(--d) both;will-change:opacity}
 .ob0.intro .ob0-top::after{animation-delay:2.5s,0s}
-@keyframes laPunto{from{opacity:0;transform:scale(.2)}}
+@keyframes laPunto{from{opacity:0}}
 .ob0.intro .la-draw{animation:laTrazo 1s var(--ease-io) .15s both}
 .ob0.intro .la-l{animation:laLetra .5s var(--ease) var(--d) both}
 .ob0.intro .la-acento{transform-box:fill-box;transform-origin:left;animation:laAcento .35s var(--ease) 1.5s both}
@@ -452,12 +453,18 @@ html[data-theme=claro] .toast{box-shadow:0 8px 24px rgba(0,0,0,.14)}
 @keyframes laLetra{from{opacity:0;transform:translateY(34px)}}
 @keyframes laAcento{from{transform:scaleX(0)}}
 @keyframes laPulso{50%{transform:scale(1.06)}}
-@keyframes laPanel{from{margin-bottom:calc(-1 * var(--sh,440px))}}
+@keyframes laPanel{from{transform:translateY(100%)}}
+/* Mientras el panel aún no sube, los puntos siguen hasta abajo (dibujo fijo, no cuesta nada) */
+.ob-inicio{position:relative;background:var(--primary)}
+.ob0.intro::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--sh,440px);opacity:0;background-image:radial-gradient(circle,rgba(255,255,255,.4) 0 2.2px,transparent 2.8px);background-size:33px 33px;background-position:center;animation:laFondo 1.2s var(--ease-io) .5s forwards}
+@keyframes laFondo{to{opacity:.7}}
 
 /* Onboarding en celular: no hay barra de hora simulada, así que Omitir, Atrás y el patrón suben */
 @media (max-width:519px){
   .obbar,.obbar.d{top:calc(env(safe-area-inset-top) + 16px)}
   .ob0-top::before,.ob0-top::after,.ob-puntos{top:0}
+  /* En celular el destello se queda quieto: moverlo obliga a redibujar la pantalla en cada cuadro */
+  .ob0-top::after{animation-name:obt,none}
 }
 
 /* Que se sienta app en el celular */

@@ -13,16 +13,16 @@ const LETRAS = [
   'M192.744 361.231V313.365H199.205L199.933 320.554H200.57C201.844 318.613 203.27 317.036 204.847 315.822C206.485 314.609 208.275 313.729 210.216 313.183C212.218 312.577 214.342 312.273 216.586 312.273C219.62 312.273 222.259 312.789 224.503 313.82C226.809 314.852 228.598 316.52 229.872 318.825C231.207 321.131 231.874 324.255 231.874 328.198V361.231H223.866V329.29C223.866 327.288 223.593 325.65 223.047 324.376C222.562 323.102 221.864 322.101 220.954 321.373C220.105 320.645 219.043 320.13 217.769 319.826C216.556 319.523 215.191 319.371 213.674 319.371C211.43 319.371 209.306 319.917 207.304 321.009C205.302 322.101 203.695 323.679 202.481 325.741C201.329 327.804 200.752 330.261 200.752 333.112V361.231H192.744Z',
 ]
 
-// Puntos de la marca uno por uno, para que en la bienvenida aparezcan de a poco.
-// Cada punto tiene su propio retraso "al azar" (siempre el mismo) entre 0 y 1,7 segundos.
-const PUNTOS = []
+// Puntos de la marca que aparecen de a poco. Van repartidos "al azar" en 12 tandas: el celular anima
+// 12 capas en vez de cientos de puntos sueltos, y así la bienvenida corre fluida.
+const TANDAS = Array.from({ length: 12 }, () => [])
 for (let x = -7; x <= 7; x++) for (let y = -14; y <= 14; y++) {
   const azar = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1
-  PUNTOS.push({ left: `calc(50% + ${x * 33}px)`, top: `calc(50% + ${y * 33}px)`, '--d': `${(azar * 1.7).toFixed(2)}s` })
+  TANDAS[Math.floor(azar * 12)].push({ left: `calc(50% + ${x * 33}px)`, top: `calc(50% + ${y * 33}px)` })
 }
 
 export function Puntos() {
-  return <div className="ob-puntos" aria-hidden="true">{PUNTOS.map((s, i) => <i key={i} style={s} />)}</div>
+  return <div className="ob-puntos" aria-hidden="true">{TANDAS.map((t, n) => <b key={n} style={{ '--d': `${(n * 0.14).toFixed(2)}s` }}>{t.map((s, i) => <i key={i} style={s} />)}</b>)}</div>
 }
 
 export default function LogoAnim({ animar }) {
