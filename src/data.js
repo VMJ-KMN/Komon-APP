@@ -14,7 +14,7 @@ export const initial = () => ({
   ],
   pkgs: [
     { id: 'k3', from: 'Pedidos Ya', kind: 'Delivery', info: 'Comida · Pago contra entrega', status: 'pago', amount: '$12.990', wait: 3, by: 'Repartidor en la entrada' },
-    { id: 'k1', from: 'Mercado Libre', kind: 'Encomienda', info: 'Caja mediana · 1,8 kg', locker: 'A-12', size: 'Mediano', until: '30 nov, 18:00', pin: '8421', status: 'locker', by: 'Marcelo Soto', at: 'ayer, 18:40' },
+    { id: 'k1', from: 'Mercado Libre', kind: 'Paquete', info: 'Caja mediana · 1,8 kg', locker: 'A-12', size: 'Mediano', until: '30 nov, 18:00', pin: '8421', status: 'locker', by: 'Marcelo Soto', at: 'ayer, 18:40' },
     { id: 'k2', from: 'Correos de Chile', kind: 'Documento', info: 'Sobre · Carta certificada', locker: 'Conserjería', until: '1 dic, 18:00', pin: '3951', status: 'locker', by: 'Camila Reyes', at: 'el 19 nov, 16:05' },
     { id: 'k0', from: 'Falabella', kind: 'Compra', info: 'Bolsa · 0,6 kg', locker: 'A-07', size: 'Pequeño', until: '20 nov, 18:00', out: '18 nov, 19:40', pin: '3373', status: 'retirado', by: 'Marcelo Soto' },
   ],

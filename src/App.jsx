@@ -4,7 +4,7 @@ import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBo
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
-const LS = 'komon-demo-v5'
+const LS = 'komon-demo-v6'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -82,7 +82,7 @@ export default function App() {
   const nPass = st.passes.filter(p => p.status === 'vigente').length
   const nPkg = st.pkgs.filter(p => inLocker(p) || esPedido(p)).length
   const unrA = st.notices.filter(n => !(st.read || []).includes(n.id)).length
-  const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', st.bills.length]]
+  const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', st.bills.length > 0 ? 1 : 0]]
   const urg = { serv: st.pkgs.some(p => p.status === 'pago'), avisos: st.notices.some(n => n.kind === 'urg' && !(st.read || []).includes(n.id)), gest: !!(st.sim && st.sim.vencido) && st.bills.length > 0 }
 
   return (
@@ -180,6 +180,7 @@ function Confetti() {
 function Onb({ st, up, tab }) {
   const [n, setN] = useState(0)
   const [sw, setSw] = useState(st.sw)
+  const sinAvisos = React.useRef(false) // eligió "Ahora no"
   const pushed = React.useRef(0), camino = React.useRef([])
   // Animación del logo: solo la primera vez que se ve la bienvenida; un toque la salta
   const [intro, setIntro] = useState(() => !(st.a11y && st.a11y.motion === 'reducir') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -192,15 +193,15 @@ function Onb({ st, up, tab }) {
     const f = () => { if (pushed.current > 0) { pushed.current -= 1; setN(camino.current.pop() || 0) } }
     window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f)
   }, [])
-  const finish = () => { const k = pushed.current; pushed.current = 0; up(() => ({ onboarded: true, sw })); tab('home'); if (k > 0) setTimeout(() => history.go(-k), 0) }
+  const finish = () => { const k = pushed.current; pushed.current = 0; up(() => ({ onboarded: true, sw: sinAvisos.current ? { ...sw, pases: false, paq: false, fin: false } : sw })); tab('home'); if (k > 0) setTimeout(() => history.go(-k), 0) }
   const slides = [
-    [House, 'Tu edificio, conectado', 'Komón es la forma simple de gestionar tu edificio: visitas, pagos, encomiendas y reservas en un solo lugar.'],
+    [House, 'Tu edificio, conectado', 'Komón es la forma simple de gestionar tu edificio: visitas, pagos, paquetes y reservas en un solo lugar.'],
     [QrCode, 'Invita sin llamar a conserjería', 'Crea un pase con QR en segundos y revócalo cuando quieras.'],
     [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes. Retira tus paquetes con un código, en el locker o en conserjería.'],
     [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
   ]
   const lab = ['Comenzar', 'Siguiente', 'Siguiente', 'Siguiente', 'Activar y continuar', 'Ir al Inicio']
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   const I = n <= 3 ? slides[n][0] : null
   const tx = React.useRef(null)
   const sw0 = e => { tx.current = e.touches[0].clientX }
@@ -250,13 +251,13 @@ function Onb({ st, up, tab }) {
         {n === 5 && <><div className="obdone"><Confetti /><svg viewBox="0 0 120 120" width="120" height="120"><circle className="dc" cx="60" cy="60" r="56" /><path className="dk" d="M36 62l17 17 31-36" /></svg></div><div><h1 className="obh" style={{ marginBottom: 12 }}>Todo listo, Residente</h1><p className="mut" style={{ margin: 0, fontSize: '1rem' }}>Tu Inicio te muestra primero lo que requiere tu atención.</p></div></>}
       </div>
       <Foot nb>
-        <Btn onClick={() => (n === 5 ? finish() : adv(n + 1))}>{lab[n]}</Btn>
-        {n === 4 ? <Btn v="dark" onClick={() => adv(5)}>Ahora no</Btn> : <div style={{ height: 48 }} />}
+        <Btn onClick={() => { if (n === 4) sinAvisos.current = false; n === 5 ? finish() : adv(n + 1) }}>{lab[n]}</Btn>
+        {n === 4 ? <Btn v="dark" onClick={() => { sinAvisos.current = true; adv(5) }}>Ahora no</Btn> : <div style={{ height: 48 }} />}
       </Foot></>)
 }
 
 /* ---------- Inicio ---------- */
-function Home({ st, go, tab }) {
+function Home({ under, st, go, tab }) {
   const pk = st.pkgs.filter(inLocker).map(lk)
   const pg = st.pkgs.find(esPedido)
   const total = st.bills.reduce((a, b) => a + b.v, 0)
@@ -271,7 +272,7 @@ function Home({ st, go, tab }) {
     sc.addEventListener('scroll', f, { passive: true }); f()
     return () => { sc.removeEventListener('scroll', f); ph.classList.remove('sb-scrolled') }
   }, [])
-  const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase')], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => go('pagar')]]
+  const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase')], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => (total > 0 ? under([['home'], ['pagar']], 'confPago', { method: 'Tarjeta ····4821' }) : go('pagar'))]]
   const iv = homeVar(st.sim), orig = iv === 'orig', venc = !!(st.sim && st.sim.vencido)
   const nAtt = (pg ? 1 : 0) + (total > 0 ? 1 : 0) + (pk.length > 0 ? 1 : 0), unrN = st.notices.filter(n => !(st.read || []).includes(n.id)).length
   const [ht, setHt] = useState(null)
@@ -564,7 +565,7 @@ const esPedido = p => p.status === 'pago' || p.status === 'porteria'
 const resumenPedido = p => p.status === 'pago'
   ? { alert: true, label: `Pedido por pagar · ${p.from}`, value: p.amount, detail: p.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${p.wait} min` }
   : { label: `En conserjería · ${p.from}`, value: p.amount, detail: 'Retira y paga antes de las 22:00' }
-const lk = p => ({ locker: 'A-12', size: 'Mediano', kind: 'Encomienda', until: '30 nov, 18:00', ...p })
+const lk = p => ({ locker: 'A-12', size: 'Mediano', kind: 'Paquete', until: '30 nov, 18:00', ...p })
 const conOf = x => (x && x.by) || 'Marcelo Soto'
 const evOf = (st, ref) => (st.evals || []).find(e => e.ref === ref)
 function Stars({ v, onChange, size = 40 }) {
@@ -590,7 +591,7 @@ function EvalCon({ st, up, back, p, toast }) {
         <div className="card s row" style={{ gap: 12 }}><span className="av" style={{ width: 48, height: 48 }}>{initials(who)}</span><div className="col"><span className="t-base">{who}</span><span className="t-xs mut">Conserje · Turno de día</span></div></div>
         <div className="col" style={{ gap: 8 }}><span className="lbl" style={{ textAlign: 'center' }}>¿Cómo fue su atención?</span><Stars v={rate} onChange={setRate} /></div>
         <div><span className="lbl" id="mo-l" style={{ marginBottom: 8, display: 'block' }}>Motivo</span>
-          <div className="row" role="radiogroup" aria-labelledby="mo-l" style={{ gap: 8 }}>{['Encomienda', 'Visita', 'Otro'].map(m => <button key={m} role="radio" aria-checked={mot === m} className={'chip' + (mot === m ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => setMot(m)}>{m}</button>)}</div></div>
+          <div className="row" role="radiogroup" aria-labelledby="mo-l" style={{ gap: 8 }}>{['Paquete', 'Visita', 'Otro'].map(m => <button key={m} role="radio" aria-checked={mot === m} className={'chip' + (mot === m ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => setMot(m)}>{m}</button>)}</div></div>
         <div><label className="lbl" htmlFor="ev-c" style={{ marginBottom: 8 }}>Comentario <span className="mut">(opcional)</span></label><textarea id="ev-c" className="field" rows={3} placeholder="Cuéntanos qué salió bien o qué mejorar" value={txt} onChange={e => setTxt(e.target.value)} /></div>
         <p className="t-xs mut" style={{ margin: 0 }}>Evaluamos el servicio, no a la persona. La administración ve tu puntaje y comentario, sin tu nombre.</p>
       </div>
@@ -837,7 +838,7 @@ function Servicios({ st, go }) {
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Accesos y retiros</p>
           <Sum pri icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
-          <Sum pri icon={Package} label="Paquetes" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido por pagar' : 'Sin encomiendas'} detail={pg ? `${resumenPedido(pg).label} · ${pg.amount}` :pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
+          <Sum pri icon={Package} label="Paquetes" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido por pagar' : 'Sin paquetes'} detail={pg ? `${resumenPedido(pg).label} · ${pg.amount}` :pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
         </div>
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Espacios comunes</p>
@@ -1098,7 +1099,7 @@ function Avisos({ st, up, go }) {
       </div></>)
 }
 function Ajustes({ st, up, back }) {
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'Cuando llega algo a tu locker'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   return (
     <>
       <Header title="Notificaciones" onBack={back} />
@@ -1137,17 +1138,17 @@ function Perfil({ st, up, back, go, reset, toast }) {
           </button>
           <div className="col" style={{ gap: 2 }}><span className="t-lg">Residente Demo</span><span className="t-sm mut">Torre A · Depto 1204</span><button className="lnk" style={{ alignSelf: 'flex-start', minHeight: 28, textAlign: 'left' }} onClick={() => setAsk(true)}>Editar foto</button></div>
         </div>
-        <button className="sum" onClick={() => go('evalCon', {})} style={{ border: '1px solid var(--primary)' }}>
-          <Tile icon={Star} pri />
-          <span className="col" style={{ flex: 1, textAlign: 'left' }}><span className="t-base">Evalúa a tu conserje</span><span className="t-xs mut">Cuéntanos cómo fue su atención</span></span>
-          <ChevronRight size={20} />
-        </button>
         <div className="card" style={{ padding: '0 12px' }}>
           <R last={0} icon={UserRound} t="Mis datos" onClick={() => go('datos')} />
           <R icon={Bell} t="Notificaciones" onClick={() => go('ajustes')} />
           <R icon={Accessibility} t="Apariencia y accesibilidad" onClick={() => go('a11y')} />
           <R icon={Info} t="Ayuda" onClick={() => go('ayuda')} />
         </div>
+        <button className="sum" onClick={() => go('evalCon', {})} style={{ border: '1px solid var(--primary)' }}>
+          <Tile icon={Star} pri />
+          <span className="col" style={{ flex: 1, textAlign: 'left' }}><span className="t-base">Evalúa a tu conserje</span><span className="t-xs mut">Cuéntanos cómo fue su atención</span></span>
+          <ChevronRight size={20} />
+        </button>
         <button className="lnk" style={{ alignSelf: 'center', color: 'var(--err)', minHeight: 44 }} onClick={() => setSalir(true)}>Cerrar sesión</button>
         <button className="t-xs sub" style={{ background: 'none', border: 0, alignSelf: 'center', minHeight: 44 }} onClick={() => setTaps(t => t + 1)}>Komón APP · Prototipo v1.1</button>
         {mod && <div className="card col" style={{ gap: 4, padding: '12px 16px' }}>
@@ -1254,7 +1255,7 @@ function Datos({ back }) {
 
 function Ayuda({ back, go }) {
   const C = ({ icon, t, s, onClick }) => <div className="card row" style={{ gap: 12, cursor: onClick ? 'pointer' : undefined }} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}><Tile icon={icon} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{t}</span><span className="t-xs mut">{s}</span></div></div>
-  const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi encomienda?', 'Te avisamos cuando llegue. En Servicios, entra a Paquetes para ver el código y retirarla en el locker o en conserjería.']]
+  const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi paquete?', 'Te avisamos cuando llegue. En Servicios, entra a Paquetes para ver el código y retirarlo en el locker o en conserjería.']]
   return (
     <>
       <Header title="Ayuda" onBack={back} />
