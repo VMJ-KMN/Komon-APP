@@ -189,7 +189,7 @@ function Onb({ st, up, tab }) {
   }, [])
   const finish = () => { const k = pushed.current; pushed.current = 0; up(() => ({ onboarded: true, sw })); tab('home'); if (k > 0) setTimeout(() => history.go(-k), 0) }
   const slides = [
-    [House, 'Tu edificio, sin llamadas', 'Komón es la gestión de tu edificio, simple y conectada: visitas, pagos, encomiendas y reservas en un solo lugar.'],
+    [House, 'Tu edificio, conectado', 'Komón es la forma simple de gestionar tu edificio: visitas, pagos, encomiendas y reservas en un solo lugar.'],
     [QrCode, 'Invita sin llamar a conserjería', 'Crea un pase con QR en segundos y revócalo cuando quieras.'],
     [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes. Retira tus paquetes con un código, en el locker o en conserjería.'],
     [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
