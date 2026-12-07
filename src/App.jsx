@@ -4,7 +4,7 @@ import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBo
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
-const LS = 'komon-demo-v4'
+const LS = 'komon-demo-v5'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -175,16 +175,16 @@ function Confetti() {
 function Onb({ st, up, tab }) {
   const [n, setN] = useState(0)
   const [sw, setSw] = useState(st.sw)
-  const pushed = React.useRef(0)
+  const pushed = React.useRef(0), camino = React.useRef([])
   // Animación del logo: solo la primera vez que se ve la bienvenida; un toque la salta
   const [intro, setIntro] = useState(() => !(st.a11y && st.a11y.motion === 'reducir') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const ob = React.useRef(null), t0 = React.useRef(Date.now())
   React.useLayoutEffect(() => { const h = ob.current && ob.current.querySelector('.ob0-sheet'); if (h) ob.current.style.setProperty('--sh', h.offsetHeight + 'px') }, [])
   const skipIntro = () => { if (intro && Date.now() - t0.current < 2300) setIntro(false) }
-  const adv = to => { setIntro(false); history.pushState({ ob: to }, ''); pushed.current += 1; setN(to) }
-  const prev = () => { if (pushed.current > 0) history.back(); else setN(x => Math.max(0, x - 1)) }
+  const adv = to => { camino.current.push(n); setIntro(false); history.pushState({ ob: to }, ''); pushed.current += 1; setN(to) }
+  const prev = () => { if (pushed.current > 0) history.back(); else setN(0) }
   useEffect(() => {
-    const f = () => { if (pushed.current > 0) { pushed.current -= 1; setN(x => Math.max(0, x - 1)) } }
+    const f = () => { if (pushed.current > 0) { pushed.current -= 1; setN(camino.current.pop() || 0) } }
     window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f)
   }, [])
   const finish = () => { const k = pushed.current; pushed.current = 0; up(() => ({ onboarded: true, sw })); tab('home'); if (k > 0) setTimeout(() => history.go(-k), 0) }
@@ -201,14 +201,15 @@ function Onb({ st, up, tab }) {
   const sw0 = e => { tx.current = e.touches[0].clientX }
   const sw1 = e => { if (tx.current == null) return; const dx = e.changedTouches[0].clientX - tx.current; tx.current = null; if (dx < -60 && n < 4) adv(n + 1); else if (dx > 60 && n > 0) prev() }
   const Scene = [null, SceneQR, ScenePay, SceneRes][n]
-  const Dots = ({ k }) => <div className="row" style={{ gap: 8, justifyContent: 'center' }} role="img" aria-label={`Paso ${k} de 4`}>{[1, 2, 3, 4].map(i => <span key={i} style={{ width: i === k ? 24 : 8, height: 8, borderRadius: 4, background: i === k ? 'var(--primary)' : 'var(--elevated)', transition: 'width .25s var(--ease), background-color .25s' }} />)}</div>
+  const Dots = ({ k }) => <div className="row" style={{ gap: 8, justifyContent: 'center' }} role="img" aria-label={`Paso ${k} de 3`}>{[1, 2, 3].map(i => <span key={i} style={{ width: i === k ? 24 : 8, height: 8, borderRadius: 4, background: i === k ? 'var(--primary)' : 'var(--elevated)', transition: 'width .25s var(--ease), background-color .25s' }} />)}</div>
   if (n === 0) return (
     <div className={'ob0 ob-inicio' + (intro ? ' intro' : '')} ref={ob} onPointerDown={skipIntro}>
       <div className="ob0-top"><Puntos /><LogoAnim animar={intro} /></div>
       <div className="ob0-sheet">
         <h1>{slides[0][1]}</h1>
         <p>{slides[0][2]}</p>
-        <Btn onClick={() => adv(1)}>Comenzar</Btn>
+        <Btn onClick={() => adv(4)}>Comenzar</Btn>
+        <button className="lnk" style={{ minHeight: 44, alignSelf: 'center' }} onClick={() => adv(1)}>Ver cómo funciona</button>
       </div>
     </div>)
   if (n >= 1 && n <= 3) return (
@@ -217,7 +218,7 @@ function Onb({ st, up, tab }) {
         <div className="obbar">
           <button aria-label="Atrás" onClick={prev}><ArrowUpLeft size={22} /></button>
           <span style={{ flex: 1 }} />
-          <button className="skip" onClick={() => adv(5)}>Omitir</button>
+          <button className="skip" onClick={() => adv(4)}>Omitir</button>
         </div>
         <Scene />
       </div>
@@ -232,7 +233,7 @@ function Onb({ st, up, tab }) {
     <>
       <div className="obbar d">
         {n > 0 ? <button aria-label="Atrás" onClick={prev}><ArrowUpLeft size={22} /></button> : <span />}
-        {n >= 1 && n <= 4 ? <button className="skip" onClick={() => adv(5)}>Omitir</button> : <span />}
+        <span />
       </div>
       <div style={{ height: 96, flex: 'none' }} aria-hidden="true" />
       <div key={n} className="scroll col center" style={{ justifyContent: "center", gap: 24 }}>
@@ -244,7 +245,6 @@ function Onb({ st, up, tab }) {
         {n === 5 && <><div className="obdone"><Confetti /><svg viewBox="0 0 120 120" width="120" height="120"><circle className="dc" cx="60" cy="60" r="56" /><path className="dk" d="M36 62l17 17 31-36" /></svg></div><div><h1 className="obh" style={{ marginBottom: 12 }}>Todo listo, Residente</h1><p className="mut" style={{ margin: 0, fontSize: '1rem' }}>Tu Inicio te muestra primero lo que requiere tu atención.</p></div></>}
       </div>
       <Foot nb>
-        {n === 4 && <Dots k={4} />}
         <Btn onClick={() => (n === 5 ? finish() : adv(n + 1))}>{lab[n]}</Btn>
         {n === 4 ? <Btn v="dark" onClick={() => adv(5)}>Ahora no</Btn> : <div style={{ height: 48 }} />}
       </Foot></>)

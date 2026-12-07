@@ -488,3 +488,6 @@ html[data-size=xl] .bdet{display:none}
 @media (max-width:379px){
   html[data-size=l] .tabs button,html[data-size=xl] .tabs button{min-width:0;white-space:normal;line-height:1.15;padding:0 6px;gap:4px;height:auto;min-height:48px}
 }
+
+/* Portada: con el enlace "Ver cómo funciona" el panel no necesita tanto aire abajo */
+.ob-inicio .ob0-sheet{gap:8px;padding-bottom:calc(env(safe-area-inset-bottom) + var(--sb-bot) + 28px)}

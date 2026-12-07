@@ -3,7 +3,7 @@ export const initial = () => ({
   onboarded: false,
   read: [],
   evals: [],
-  sw: { pases: true, paq: true, fin: false, face: false },
+  sw: { pases: true, paq: true, fin: true, face: false },
   passes: [
     { id: 'p1', name: 'Técnico ClimaSur', kind: 'Técnico', when: '15:00 - 18:00', pin: '5286', rut: '12.345.678-9', created: 'Hoy, 12:10', valid: 'Hoy, 18:00', status: 'vigente', sentAt: 'Hoy, 12:12', inAt: 'Hoy, 15:12', inBy: 'Marcelo Soto' },
     { id: 'p2', name: 'Pedro Rojas', kind: 'Visita', when: '18:30 - 23:59', pin: '7743', rut: '5.323.567-3', created: 'Hoy, 18:30', valid: 'Hoy, 23:59', status: 'vigente', park: 'V-01', plate: 'KLMN45', sentAt: 'Hoy, 18:32' },
