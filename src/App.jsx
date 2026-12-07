@@ -4,7 +4,7 @@ import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBo
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
-const LS = 'komon-demo-v3'
+const LS = 'komon-demo-v4'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -661,7 +661,7 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
         <Btn v="inv" onClick={() => toast('Código compartido')}>Compartir código</Btn><Btn v="dark" onClick={() => setOpen(null)}>Cerrar</Btn>
         <div className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
           <button className="lnk" onClick={() => { setPreg({ tipo: 'ajeno', p: open }); setOpen(null) }}>No es mío</button>
-          <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => retirado(open.id)}>Demo: simular retiro</button></div></>}</Sheet>}
+          {st.sim && st.sim.avanzar && <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => retirado(open.id)}>Demo: simular retiro</button>}</div></>}</Sheet>}
       {preg && <Sheet onClose={() => setPreg(null)}>
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>{preg.tipo === 'borrar' ? `¿Borrar ${preg.p.from} de la lista?` : '¿Este paquete no es tuyo?'}</h2>
         <p className="t-xs mut" style={{ margin: 0 }}>{preg.tipo === 'borrar' ? 'Dejarás de ver este retiro en tu historial.' : `Avisaremos a conserjería para que revise el paquete de ${preg.p.from}.`}</p>
@@ -722,7 +722,7 @@ function DetalleCobro({ st, back, go }) {
       <div className="scroll" style={{ paddingTop: 0, gap: 16 }}>
         <span className="t-xs mut">Noviembre 2026 · Torre A, Depto 1204</span>
         {G('Gastos del edificio', 0)}{G('Consumos individuales', 1)}
-        <div className="card col" style={{ gap: 14 }}><span className="t-base" style={{ fontSize: '1rem' }}>Multas e intereses</span><div className="row" style={{ gap: 12 }}><Tile icon={CircleCheck} size={36} ico={16} /><div className="col" style={{ flex: 1 }}><span className="t-sm">Sin cargos este mes</span><span className="t-xs mut">Pagaste a tiempo</span></div><span className="t-sm" style={{ fontWeight: 510 }}>$0</span></div></div>
+        <div className="card col" style={{ gap: 14 }}><span className="t-base" style={{ fontSize: '1rem' }}>Multas e intereses</span><div className="row" style={{ gap: 12 }}><Tile icon={st.sim && st.sim.vencido && total > 0 ? TriangleAlert : CircleCheck} size={36} ico={16} /><div className="col" style={{ flex: 1 }}><span className="t-sm">Sin cargos este mes</span><span className="t-xs mut">{st.sim && st.sim.vencido && total > 0 ? 'Tu pago está atrasado y puede generar intereses' : 'Pagaste a tiempo'}</span></div><span className="t-sm" style={{ fontWeight: 510 }}>$0</span></div></div>
         <div className="card row" style={{ justifyContent: 'space-between' }}><span className="t-base">Total a pagar</span><span className="t-base">{money(total)}</span></div>
       </div>
       {total > 0 && <Foot><Btn onClick={() => go('pagar')}>Pagar {money(total)}</Btn></Foot>}</>)
@@ -1085,9 +1085,9 @@ function Avisos({ st, up, go }) {
           {avs.map(n => <Notice key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}
           <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>
           {mans.map(n => <ManCard key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}</> : <>
-          <div className="row" style={{ justifyContent: 'space-between', marginBottom: -4 }}><p className="sec">Mantenciones</p><span className="t-xs mut">29 De Octubre</span></div>
+          <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>
           {urg && <Notice n={{ ...urg, date: null }} read={rd.includes(urg.id)} onRead={() => mark(urg.id)} />}
-          {mans.filter(n => n.badge === 'Finalizada').map(n => <ManCard key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}</>}
+          {mans.map(n => <ManCard key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}</>}
       </div></>)
 }
 function Ajustes({ st, up, back }) {
@@ -1103,6 +1103,7 @@ function Perfil({ st, up, back, go, reset, toast }) {
   const [taps, setTaps] = useState(0)
   const mod = taps >= 5
   const [ask, setAsk] = useState(false)
+  const [salir, setSalir] = useState(false)
   const pick = e => {
     const f = e.target.files && e.target.files[0]; e.target.value = ''
     if (!f) return
@@ -1140,14 +1141,14 @@ function Perfil({ st, up, back, go, reset, toast }) {
           <R icon={Accessibility} t="Apariencia y accesibilidad" onClick={() => go('a11y')} />
           <R icon={Info} t="Ayuda" onClick={() => go('ayuda')} />
         </div>
-        <button className="lnk" style={{ alignSelf: 'center', color: 'var(--err)', minHeight: 44 }} onClick={reset}>Cerrar sesión</button>
+        <button className="lnk" style={{ alignSelf: 'center', color: 'var(--err)', minHeight: 44 }} onClick={() => setSalir(true)}>Cerrar sesión</button>
         <button className="t-xs sub" style={{ background: 'none', border: 0, alignSelf: 'center', minHeight: 44 }} onClick={() => setTaps(t => t + 1)}>Komón APP · Prototipo v1.1</button>
         {mod && <div className="card col" style={{ gap: 4, padding: '12px 16px' }}>
           <span className="t-xs sub row" style={{ gap: 6 }}><FlaskConical size={14} />Modo moderador</span>
           <div className="row" style={{ minHeight: 52, gap: 12 }}><span className="t-sm" style={{ flex: 1 }}>El próximo pago falla</span><Switch label="El próximo pago falla" on={!!(st.sim && st.sim.fail)} onChange={sim('fail')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>El locker no abre</span><Switch label="El locker no abre" on={!!(st.sim && st.sim.lock)} onChange={sim('lock')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Gasto común vencido</span><Switch label="Gasto común vencido" on={!!(st.sim && st.sim.vencido)} onChange={sim('vencido')} /></div>
-          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Botones de demo (solicitudes y visitas)</span><Switch label="Botones de demo (solicitudes y visitas)" on={!!(st.sim && st.sim.avanzar)} onChange={sim('avanzar')} /></div>
+          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Botones de demo (solicitudes, visitas y retiros)</span><Switch label="Botones de demo (solicitudes, visitas y retiros)" on={!!(st.sim && st.sim.avanzar)} onChange={sim('avanzar')} /></div>
           <div className="col" style={{ gap: 8, padding: '12px 0', borderTop: '1px solid var(--border)' }}><span className="t-sm">Diseño del Inicio</span>
             <div className="row" role="radiogroup" aria-label="Diseño del Inicio" style={{ gap: 8 }}>{[['nuevo', 'Naranja'], ['gris', 'Grises'], ['orig', 'Original']].map(([k, l]) => { const cur = homeVar(st.sim); return <button key={k} role="radio" aria-checked={cur === k} className={'chip' + (cur === k ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => up(s2 => ({ sim: { ...(s2.sim || {}), inicio: k, inicioOrig: false } }))}>{l}</button> })}</div></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><div className="col" style={{ flex: 1 }}><span className="t-sm">Avisos leídos (vista de administración)</span><span className="t-xs mut">{(st.read || []).length} de {st.notices.length} avisos</span></div><span className="t-base">{Math.round(((st.read || []).length / st.notices.length) * 100)} %</span></div>
@@ -1155,6 +1156,10 @@ function Perfil({ st, up, back, go, reset, toast }) {
           <span className="t-xs sub">«Cerrar sesión» reinicia la demo para el siguiente participante.</span>
         </div>}
       </div>
+      {salir && <Sheet onClose={() => setSalir(false)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>¿Cerrar sesión?</h2>
+        <p className="t-xs mut" style={{ margin: '0 0 8px' }}>Volverás a la bienvenida y se borrarán los cambios de esta demo.</p>
+        <Btn v="danger" onClick={reset}>Sí, cerrar sesión</Btn><Btn v="dark" onClick={() => setSalir(false)}>Cancelar</Btn></Sheet>}
       {ask && <Sheet onClose={() => setAsk(false)}>
         <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Foto de perfil</h2>
         <input id="cam" type="file" accept="image/*" capture="user" hidden onChange={pick} />
