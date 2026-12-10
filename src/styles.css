@@ -496,3 +496,12 @@ html[data-size=xl] .bdet{display:none}
 
 /* Portada: con el enlace "Ver cómo funciona" el panel no necesita tanto aire abajo */
 .ob-inicio .ob0-sheet{gap:8px;padding-bottom:calc(env(safe-area-inset-bottom) + var(--sb-bot) + 28px)}
+/* Recorrido (prueba): puntos unidos, como luces que se van encendiendo */
+.rec{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+.rec span{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;line-height:1rem;color:var(--content-subtle)}
+.rec b{position:relative;z-index:1;width:12px;height:12px;border-radius:var(--r-full);background:var(--elevated)}
+.rec span+span::before{content:'';position:absolute;top:5px;right:50%;width:100%;height:2px;background:var(--elevated)}
+.rec .done b,.rec .cur b{background:var(--primary)}
+.rec .done::before,.rec .cur::before{background:var(--primary)!important}
+.rec .done,.rec .cur{color:var(--content)}
+.rec .cur b{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 28%,transparent)}

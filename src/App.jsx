@@ -390,7 +390,7 @@ function Accesos({ st, go, back }) {
               <span className="av" style={{ width: 48, height: 48 }}>{initials(p.name)}</span>
               <div className="col" style={{ gap: 4, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>{p.name}</span><span className="tag" style={{ alignSelf: 'flex-start' }}>{p.kind} • <Clock size={12} /> {p.when}</span></div>
             </div>
-            <div className="row t-xs" style={{ gap: 8, alignItems: 'flex-start' }}><span style={{ width: 8, height: 8, borderRadius: 4, background: passNow(p).c, flex: 'none', marginTop: 5 }} />{passNow(p).t}</div>
+            <div className="col" style={{ gap: 12 }}><Recorrido pasos={pasosPase(p)} /><span className="t-xs mut">{passNow(p).t}</span></div>
             <PinBox label="PIN de visita" pin={p.pin} />
             <div className="row" style={{ gap: 12 }}><Btn v="inv" onClick={() => go('pase', { id: p.id })}>Ver</Btn><Btn v="dangert" onClick={() => go('pase', { id: p.id, ask: true })}>Revocar</Btn></div>
           </div>))}
@@ -415,6 +415,18 @@ const passNow = x => {
   if (x.sentAt) return { c: 'var(--primary)', t: 'Pase compartido · todavía no llega' }
   return { c: 'var(--content-muted)', t: 'Todavía no compartes el pase' }
 }
+/* PRUEBA "el recorrido": la misma línea de pasos, a la vista en cada cosa */
+// pasos: [nombre, hecho]
+function Recorrido({ pasos }) {
+  const ult = pasos.map(q => q[1]).lastIndexOf(true)
+  return (
+    <div className="rec" role="img" aria-label={`Recorrido: paso ${ult + 1} de ${pasos.length}, ${pasos[ult][0]}`}>
+      {pasos.map(([t, ok], i) => <span key={t} className={i === ult ? 'cur' : ok ? 'done' : ''}><b />{t}</span>)}
+    </div>)
+}
+const pasosPase = x => [['Creado', true], ['Compartido', !!(x.sentAt || x.inAt)], ['Entró', !!x.inAt], ['Salió', !!x.outAt]]
+const pasosPaquete = p => [['Llegó', true], [p.locker === 'Conserjería' ? 'En conserjería' : 'En locker', true], ['Retirado', p.status === 'retirado']]
+const pasosSol = r => ['Recibida', 'En revisión', 'Resuelta'].map((t, i) => [t, i <= r.status])
 function PassTrace({ x }) {
   const steps = [['Creaste el pase', x.created]]
   const act = x.status === 'vigente'
@@ -541,11 +553,12 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
         <div className="card col" style={{ gap: 16, alignItems: 'stretch' }}>
           <div className="row" style={{ gap: 12 }}><span className="av" style={{ width: 48, height: 48 }}>{initials(x.name)}</span>
             <div className="col"><span className="t-base">{x.name}</span><Dot c={stColor} t={x.status} /></div></div>
+          {act && <div className="col" style={{ gap: 12 }}><Recorrido pasos={pasosPase(x)} /><span className="t-xs mut">{passNow(x).t}</span></div>}
           <div style={{ alignSelf: 'center' }}><Qr seed={x.id + x.name} size={140} dim={!act} /></div>
           <PinBox label="PIN de visita" pin={x.pin} />
         </div>
-        <div className="card"><KV k="RUT" v={x.rut} /><KV k="Tipo" v={x.kind} /><KV k="Creado" v={x.created} /><KV k="Vence" v={x.valid || '—'} />{x.park && <KV k="Estacionamiento" v={`${x.park} · ${x.plate}`} />}</div>
         <PassTrace x={x} />
+        <div className="card"><KV k="RUT" v={x.rut} /><KV k="Tipo" v={x.kind} /><KV k="Creado" v={x.created} /><KV k="Vence" v={x.valid || '—'} />{x.park && <KV k="Estacionamiento" v={`${x.park} · ${x.plate}`} />}</div>
         {act && !x.outAt && st.sim && st.sim.avanzar && <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400 }} onClick={() => (x.inAt ? mark({ outAt: 'Hoy, ' + hhmm(), status: 'usado' }, `${CONSERJE} registró la salida de ${x.name}`) : mark({ sentAt: x.sentAt || 'Hoy, ' + hhmm(), inAt: 'Hoy, ' + hhmm(), inBy: CONSERJE }, `${CONSERJE} registró la entrada de ${x.name}`))}>Demo: registrar {x.inAt ? 'salida' : 'entrada'} (moderador)</button>}
       </div>
       <Foot><Btn v="dark" onClick={share}>Compartir</Btn>{act && <Btn v="dangert" onClick={() => setAsk(true)}>Revocar pase</Btn>}</Foot>
@@ -631,10 +644,11 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
               <span className="tag">{enConserje(p) ? p.locker : p.locker ? <><Lock size={12} /> Locker {p.locker}</> : 'En la entrada'}</span>
               {p.amount ? <span className="tag">Pagaste {p.amount}</span> : !enConserje(p) && <span className="tag">{p.size}</span>}</div>
+            <Recorrido pasos={pasosPaquete(p)} />
             {t === 'p' && p.ajeno ? <>
               <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />Avisaste que no es tuyo. Conserjería lo está revisando.</div>
               <Btn v="dark" onClick={() => cambiar(p.id, { ajeno: false })}>Sí era mío</Btn></> : t === 'p' ? <>
-              <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />{p.at ? `Llegó ${p.at}. ` : ''}Retira antes del {p.until}</div>
+              <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />{p.at ? `${conOf(p)} lo recibió ${p.at}. ` : ''}Retira antes del {p.until}</div>
               <Btn v="inv" onClick={() => abrir(p)}>{enConserje(p) ? 'Ver código de retiro' : 'Abrir locker'}</Btn></> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
               <Btn v="dark" onClick={() => setPreg({ tipo: 'borrar', p })}>Borrar de la lista</Btn></>}
@@ -898,6 +912,7 @@ function SolList({ st, go }) {
               <button key={r.id} onClick={() => go('sol', { id: r.id })} className="card s col" style={{ gap: 12, border: 0, textAlign: 'left', width: '100%' }}>
                 <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}</span></div><Dot c={SC[r.status]} t={['Recibida', 'En revisión', 'Resuelta'][r.status]} /></div>
                 <span className="t-xs mut">{r.desc}</span>
+                <Recorrido pasos={pasosSol(r)} />
               </button>) })}
           </div>
       </div>
