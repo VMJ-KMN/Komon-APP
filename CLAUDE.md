@@ -17,6 +17,7 @@ Publicado en https://komon-app.vercel.app/ — Vercel despliega solo cada push a
 - `src/styles.css` — tokens del design system en `:root` (tema oscuro por defecto) y `html[data-theme=claro]`; tamaños de texto con `html[data-size=s|l|xl]`. Usar siempre las variables (`--primary`, `--surface`, `--content-muted`, `--r-2xl`…) en vez de colores sueltos.
 - `public/` — íconos de la PWA, `manifest.webmanifest`, `sw.js` (service worker mínimo, no cachea).
 - `brand/` — logos e ícono de Komón.
+- `public/v1/` — copia ya armada de la primera versión (21-11-2026, commit `e8e8ff3`) para comparar. Se abre desde los botones ocultos de Perfil. No editar a mano.
 
 ## Conceptos clave
 - **Estado**: un solo objeto `st` que se guarda en localStorage (`LS = 'komon-demo-v6'`). Si cambias la forma de los datos iniciales, sube la versión de la clave para que los teléfonos de prueba no queden con datos viejos.
