@@ -16,6 +16,9 @@ const ICONS = { building: Building2, shield: Shield, drop: Droplet, flame: Flame
 export default function App() {
   const [st, setSt] = useState(load)
   const [stack, setStack] = useState([{ s: st.onboarded ? 'home' : 'onb' }])
+  // Al abrir la app (si ya pasó la bienvenida) se ve la animación del logo; un toque la salta
+  const [splash, setSplash] = useState(() => (st.onboarded && !(st.a11y && st.a11y.motion === 'reducir') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'on' : null)
+  useEffect(() => { if (!splash) return; const t = setTimeout(() => setSplash(x => x === 'on' ? 'out' : x), 2500), t2 = setTimeout(() => setSplash(null), 2900); return () => { clearTimeout(t); clearTimeout(t2) } }, [])
   const [toast, setToast] = useState(null)
   useEffect(() => { try { localStorage.setItem(LS, JSON.stringify(st)) } catch (e) {} }, [st])
   const [toastOut, setToastOut] = useState(false)
@@ -101,6 +104,7 @@ export default function App() {
         </nav></>}
       {toast && (typeof toast === 'object' ? <div className={'toast err' + (toastOut ? ' out' : '')} role="alert"><span className="ti"><TriangleAlert size={16} aria-hidden="true" /></span><span>{toast.m}</span></div> : <div className={'toast' + (toastOut ? ' out' : '')} role="status"><span className="ti"><Check size={16} strokeWidth={2.5} aria-hidden="true" /></span><span>{toast}</span></div>)}
       <div className="sr" role="status" aria-live="polite">{live}</div>
+      {splash && <div className={'ob0 ob-inicio intro splash' + (splash === 'out' ? ' out' : '')} aria-hidden="true" onPointerDown={() => { setSplash('out'); setTimeout(() => setSplash(null), 300) }}><div className="ob0-top"><Puntos /><LogoAnim animar /></div></div>}
     </div></div>
   )
 }
@@ -939,32 +943,34 @@ function occ(date, name, st, space) {
   return null
 }
 function Reservar({ st, p, back, go }) {
-  const space = p.space || 'Quincho'
+  const [space, setSpace] = useState(p.space || 'Quincho')
   const days = Array.from({ length: 28 }, (_, i) => new Date(TODAY.getTime() + i * 864e5))
   const [date, setDate] = useState(new Date(2026, 10, 22))
   const [block, setBlock] = useState(null)
   const strip = React.useRef(null)
   const [pg, setPg] = useState(0)
-  const move = d => { const el = strip.current; if (el) el.scrollBy({ left: d * el.clientWidth + d * 8, behavior: 'smooth' }) }
+  const move = d => { const el = strip.current; if (el) el.scrollBy({ left: d * el.clientWidth + d * 4, behavior: 'smooth' }) }
+  const dia = d => `${DIAS[d.getDay()].toLowerCase()} ${d.getDate()}`
   return (
     <>
-      <Header title={`Reservar ${space.toLowerCase()}`} onBack={back} />
+      <Header title="Reservar" onBack={back} />
       <div className="scroll" style={{ paddingTop: 0, gap: 16 }}>
+        <Tabs items={Object.keys(SPACES).map(n => [n, n])} value={space} onChange={n => { setSpace(n); setBlock(null) }} />
         <div className="row t-xs mut" style={{ gap: 8 }}><Users size={16} />{SPACES[space][1]} · Gratis</div>
-        <div className="row t-xs mut" style={{ gap: 8 }}><CircleHelp size={16} />Toca un día y luego un bloque libre. Podrás revisar antes de confirmar.</div>
         <div className="row" style={{ justifyContent: 'space-between' }}><span style={{ fontSize: '1rem', fontWeight: 510 }}>{cap(MESES[date.getMonth()])} {date.getFullYear()}</span>
           <span className="row" style={{ gap: 8 }}><button className="wk" aria-label="Semana anterior" disabled={pg === 0} onClick={() => move(-1)}><ChevronRight size={18} style={{ transform: 'rotate(180deg)' }} /></button><button className="wk" aria-label="Semana siguiente" disabled={pg >= 3} onClick={() => move(1)}><ChevronRight size={18} /></button></span></div>
-        <div className="days" ref={strip} onScroll={e => setPg(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth + 8)))} role="listbox" aria-label="Elige un día">{days.map(d => <button key={key(d)} role="option" aria-selected={key(d) === key(date)} disabled={d < TODAY} className={'day' + (key(d) === key(date) ? ' on' : '')} onClick={() => { setDate(d); setBlock(null) }}><span>{cap(DIAS[d.getDay()].slice(0, 3))}</span><b>{d.getDate()}</b></button>)}</div>
-        <span className="t-sm mut">Elige un bloque</span>
-        <div className="col" style={{ gap: 12, marginTop: -4 }}>
+        <div className="days" ref={strip} onScroll={e => setPg(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth + 4)))} role="listbox" aria-label="Elige un día">{days.map(d => { const libre = blocksFor(space).map(([n]) => !occ(d, n, st, space)), q = libre.filter(Boolean).length; return <button key={key(d)} aria-label={`${cap(dia(d))} de ${MESES[d.getMonth()].toLowerCase()}, ${q === 0 ? 'sin horarios libres' : q === 1 ? '1 horario libre' : q + ' horarios libres'}`} role="option" aria-selected={key(d) === key(date)} disabled={d < TODAY} className={'day' + (key(d) === key(date) ? ' on' : '')} onClick={() => { setDate(d); setBlock(null) }}><span>{cap(DIAS[d.getDay()].slice(0, 3))}</span><b>{d.getDate()}</b><span className="cupos" aria-hidden="true">{libre.map((l, k) => <i key={k} className={l ? 'si' : ''} />)}</span></button> })}</div>
+        <div className="row t-xs mut leyenda" aria-hidden="true"><span className="cupos"><i className="si" /></span>Libre<span className="cupos" style={{ marginLeft: 12 }}><i /></span>Ocupado</div>
+        <span className="t-base" id="hor" aria-live="polite">Horarios del {dia(date)}</span>
+        <div className="col" style={{ gap: 12, marginTop: -4 }} role="radiogroup" aria-labelledby="hor">
           {blocksFor(space).map(([n, a, b]) => { const o = occ(date, n, st, space); return (
-            <button key={n} disabled={!!o} className={'opt' + (block === n ? ' on' : '')} onClick={() => setBlock(n)}>
+            <button key={n} role="radio" aria-checked={block === n} disabled={!!o} className={'opt' + (block === n ? ' on' : '')} onClick={() => setBlock(n)}>
               <span className="col" style={{ flex: 1, gap: 2 }}><span className="t-base" style={{ fontWeight: 400 }}>{n}</span><span className="t-xs mut">{a} – {b}</span></span>
-              {o ? <span className="t-sm mut">{o}</span> : <span className={'radio' + (block === n ? ' on' : '')} />}
+              {o ? <span className="t-sm mut">{o === 'Reservado' ? 'Tu reserva' : o}</span> : <span className={'radio' + (block === n ? ' on' : '')} />}
             </button>) })}
         </div>
       </div>
-      <Foot><Btn disabled={!block} onClick={() => go('confReserva', { date: date.toISOString(), block, space })}>Continuar</Btn></Foot></>)
+      <Foot><div className="guia"><Btn disabled={!block} onClick={() => go('confReserva', { date: date.toISOString(), block, space })}>{block ? 'Revisar reserva' : 'Elige un horario'}</Btn></div></Foot></>)
 }
 
 function ConfReserva({ st, p, up, back, replace, toast }) {

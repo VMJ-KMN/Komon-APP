@@ -505,3 +505,17 @@ html[data-size=xl] .bdet{display:none}
 .rec .done::before,.rec .cur::before{background:var(--primary)!important}
 .rec .done,.rec .cur{color:var(--content)}
 .rec .cur b{box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 28%,transparent)}
+/* Reservar: cupos por día (lleno = libre, anillo = ocupado) y botón que dice qué falta */
+.days{gap:4px}
+.day{width:calc((100% - 24px) / 7);height:68px}
+.cupos{display:flex;gap:3px}
+.cupos i{width:6px;height:6px;border-radius:50%;border:1px solid currentColor;opacity:.75}
+.cupos i.si{background:currentColor;opacity:1}
+.leyenda{gap:6px;margin-top:-8px}
+.guia{width:100%}
+.guia .btn:disabled{opacity:1;background:var(--muted);color:var(--content-muted)}
+/* Al abrir la app: la animación del logo sobre naranja, sin el panel de la bienvenida */
+.splash{position:absolute;inset:0;z-index:60;transition:opacity .3s var(--ease)}
+.splash.out{opacity:0;pointer-events:none}
+.splash .ob0-top{padding:0!important}
+.splash.intro .ob0-top .la{animation:laPulso .5s var(--ease-io) 1.75s}
