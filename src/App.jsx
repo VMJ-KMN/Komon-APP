@@ -278,7 +278,8 @@ function Home({ under, st, go, tab }) {
   }, [])
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase')], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => (total > 0 ? under([['home'], ['pagar']], 'confPago', { method: 'Tarjeta ····4821' }) : go('pagar'))]]
   const iv = homeVar(st.sim), orig = iv === 'orig', venc = !!(st.sim && st.sim.vencido)
-  const nAtt = (pg ? 1 : 0) + (total > 0 ? 1 : 0) + (pk.length > 0 ? 1 : 0), unrN = st.notices.filter(n => !(st.read || []).includes(n.id)).length
+  // se cuentan cosas pendientes, igual que en el menú: paquetes y pedidos (Servicios) + saldo (Gestión)
+  const nAtt = pk.length + st.pkgs.filter(esPedido).length + (total > 0 ? 1 : 0), unrN = st.notices.filter(n => !(st.read || []).includes(n.id)).length
   const urg = st.notices.find(n => n.kind === 'urg'), otros = st.notices.filter(n => n !== urg)
   const [ht, setHt] = useState(null)
   const hv = ht || (nAtt > 0 ? 'at' : 'av')
@@ -858,7 +859,7 @@ function Servicios({ st, go }) {
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Accesos y retiros</p>
           <Sum pri icon={QrCode} label="Accesos" value={`${vig.length} ${vig.length === 1 ? 'pase activo' : 'pases activos'}`} detail={vig[0] ? `${vig[0].name} · ${vig[0].when}` : 'Crea un pase de visita'} onClick={() => go('accesos')} />
-          <Sum pri icon={Package} label="Paquetes" value={pk.length > 0 ? `${pk.length} por retirar` : pg ? 'Pedido por pagar' : 'Sin paquetes'} detail={pg ? `${resumenPedido(pg).label} · ${pg.amount}` :pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
+          <Sum pri icon={Package} label="Paquetes" value={pk.length > 0 ? `${pk.length} por retirar${pg ? ' · 1 pedido' : ''}` : pg ? 'Pedido por pagar' : 'Sin paquetes'} detail={pg ? `${resumenPedido(pg).label} · ${pg.amount}` :pk[0] ? `${pk[0].from} (${pk[0].locker})` : 'Todo retirado'} onClick={() => go('enc')} />
         </div>
         <div className="col" style={{ gap: 12 }}>
           <p className="sec">Espacios comunes</p>
