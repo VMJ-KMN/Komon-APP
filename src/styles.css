@@ -33,7 +33,7 @@ svg{flex:none}
 .hdr h1{margin:0;font-weight:400;font-size:1.75rem;line-height:2.25rem;flex:1}
 .hdr .back{background:none;border:0;width:32px;height:36px;display:flex;align-items:center;justify-content:flex-start;margin-right:-4px}
 .hdr.in{padding-top:calc(env(safe-area-inset-top) + 26px)}
-.t-sm{font-size:0.875rem;line-height:1.25rem}.t-xs{font-size:0.75rem;line-height:1rem}
+.t-sm{font-size:0.875rem;line-height:1.25rem}.t-xs{font-size:0.8125rem;line-height:1.125rem}
 .t-base{font-size:1rem;line-height:1.5rem;font-weight:510}.t-lg{font-size:1.125rem;line-height:1.75rem;font-weight:590}
 .mut{color:var(--content-muted)}.sub{color:var(--content-subtle)}
 .sec{font-size:0.875rem;line-height:1.25rem;color:var(--content-muted);margin:0}
@@ -59,7 +59,7 @@ svg{flex:none}
 .btn.inv{background:var(--elevated);color:var(--content)}
 .btn.dangert{background:color-mix(in srgb,var(--danger) 16%,transparent);color:#f2706b}
 html[data-theme=claro] .btn.dangert{color:#b91c1c}
-.btn.dark{background:var(--nav);color:var(--content)}
+.btn.dark{background:var(--nav);color:var(--content);box-shadow:inset 0 0 0 1px var(--content-subtle)}
 .btn.danger{background:var(--danger);color:#fff}
 .btn.fit{width:auto;padding:0 20px}
 .btn:disabled{opacity:.4}
@@ -75,7 +75,7 @@ html[data-theme=claro] .btn.dangert{color:#b91c1c}
 .field::placeholder{color:var(--content-subtle)}
 .field:focus,.field.f{border-color:var(--focus)}
 .dash{border:1px dashed var(--border-strong);border-radius:var(--r-md);display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
-.pin{color:var(--focus);font-size:1rem;letter-spacing:.3em;font-weight:510;font-variant-numeric:tabular-nums}
+.pin{color:var(--focus);font-size:1.75rem;line-height:2.25rem;letter-spacing:.3em;font-weight:510;font-variant-numeric:tabular-nums}
 .upper{font-size:0.75rem;text-transform:uppercase;letter-spacing:.02em}
 .av{border:1px solid var(--border-strong);border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:0.875rem;font-weight:510;flex:none}
 .tag{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;max-width:100%;border:1px solid var(--border-strong);border-radius:9999px;padding:1px 10px;font-size:0.75rem;line-height:1.125rem}
@@ -486,7 +486,7 @@ button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-cal
   html[data-size=l] .qas,html[data-size=xl] .qas{display:grid;grid-template-columns:1fr 1fr}
   html[data-size=l] .qa,html[data-size=xl] .qa{font-size:.75rem}
 }
-html[data-size=xl] .bdet{display:none}
+
 /* Interruptores: zona de toque de 44px sin cambiar su tamaño visible */
 .sw::after{content:'';position:absolute;inset:-7px -2px}
 /* Pestañas: con letra grande en celular angosto el texto baja de línea en vez de salirse */

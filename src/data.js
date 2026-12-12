@@ -39,7 +39,7 @@ export const initial = () => ({
     { id: 's3', cat: 'Convivencia o ruidos', title: 'Ruido en horario nocturno', desc: 'Música alta pasadas las 00:00 en el piso superior.', status: 2, created: '3 nov', ref: '0218', log: ['3 nov, 00:40', '3 nov, 09:00 · Administración', '4 nov, 12:15'] },
   ],
   notices: [
-    { id: 'n1', kind: 'urg', eyebrow: 'URGENTE', date: '21 de noviembre', t: 'Comunicado Oficial', s: 'Corte de agua programado mañana de 10:00 a 14:00 hrs por mantención de la red matriz.' },
+    { id: 'n1', kind: 'urg', eyebrow: 'URGENTE', date: '21 de noviembre', t: 'Corte de agua mañana', cuando: 'Domingo 22 · 10:00 a 14:00', s: 'Corte programado el domingo 22 de noviembre, de 10:00 a 14:00 hrs, por mantención de la red matriz.' },
     { id: 'n2', kind: 'com', eyebrow: 'Comunicado', date: '18 de noviembre', t: 'Asamblea de copropietarios', s: 'Se cita a asamblea el jueves 26 de noviembre a las 19:30 hrs en el salón común para revisar el presupuesto 2027, conforme a la Ley 21.442.' },
     { id: 'n3', kind: 'man', t: 'Reparación de luminarias en hall', badge: 'Programada', date: 'miércoles, 25 de noviembre', time: '', s: '' },
     { id: 'n4', kind: 'man', t: 'Reparación de luminarias en hall', badge: 'Finalizada', date: 'jueves, 12 de noviembre', time: '10:00 - 13:00', s: 'Recambio de luminarias LED en hall de acceso.' },

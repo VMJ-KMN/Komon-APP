@@ -4,7 +4,7 @@ import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBo
 import { initial, BLOCKS, STEPS, SHORT } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
-const LS = 'komon-demo-v6'
+const LS = 'komon-demo-v7'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -279,9 +279,11 @@ function Home({ under, st, go, tab }) {
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase')], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => (total > 0 ? under([['home'], ['pagar']], 'confPago', { method: 'Tarjeta ····4821' }) : go('pagar'))]]
   const iv = homeVar(st.sim), orig = iv === 'orig', venc = !!(st.sim && st.sim.vencido)
   const nAtt = (pg ? 1 : 0) + (total > 0 ? 1 : 0) + (pk.length > 0 ? 1 : 0), unrN = st.notices.filter(n => !(st.read || []).includes(n.id)).length
+  const urg = st.notices.find(n => n.kind === 'urg'), otros = st.notices.filter(n => n !== urg)
   const [ht, setHt] = useState(null)
   const hv = ht || (nAtt > 0 ? 'at' : 'av')
   const main = (<>
+        {urg && <Sum alert icon={CircleAlert} label="Urgente" value={urg.t} detail={urg.cuando} onClick={() => tab('avisos')} />}
         <Tabs items={[['at', 'Requiere atención', nAtt > 0 ? nAtt : undefined], ['av', 'Avisos', unrN > 0 ? unrN : undefined]]} value={hv} onChange={setHt} />
         {hv === 'at' ? <>
         {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
@@ -295,8 +297,8 @@ function Home({ under, st, go, tab }) {
         </div>}
         </> : <div className="col" style={{ gap: 12 }}>
           {st.notices.length === 0 && <div className="sum"><Tile icon={Bell} /><span className="b"><span className="t-lg">Sin avisos</span><span className="t-xs mut">Cuando administración publique algo, lo verás aquí.</span></span></div>}
-          {st.notices.slice(0, 2).map(n => <Notice key={n.id} soft n={n.kind === 'man' ? n : { ...n, date: null }} onClick={() => tab('avisos')} />)}
-          {st.notices.length > 2 && <button className="lnk" style={{ height: 28 }} onClick={() => tab('avisos')}>Ver todos los avisos</button>}
+          {otros.slice(0, 2).map(n => <Notice key={n.id} soft n={n.kind === 'man' ? n : { ...n, date: null }} onClick={() => tab('avisos')} />)}
+          {otros.length > 2 && <button className="lnk" style={{ height: 28 }} onClick={() => tab('avisos')}>Ver todos los avisos</button>}
         </div>}
   </>)
   if (orig) return (
@@ -806,7 +808,7 @@ function Procesando({ st, up, p, replace }) {
       if (st.sim && st.sim.fail) { up(s => ({ sim: { ...s.sim, fail: false } })); replace('pagoFail', { method: p.method }); return }
       const id = 'c' + Date.now(), total = st.bills.reduce((a, b) => a + b.v, 0), d = TODAY
       const mm = MESES[d.getMonth()].slice(0, 3)
-      up(s => ({ bills: [], paid: [{ id, concept: 'Noviembre 2026', v: total, date: `${d.getDate()} ${mm} ${d.getFullYear()}, ${hhmm()}`, short: `${d.getDate()} ${mm}`, method: p.method, m: p.method.split(' ')[0], ref: 'KMN-001482' }, ...s.paid] }))
+      up(s => ({ bills: [], paid: [{ id, concept: 'Noviembre 2026', v: total, gc: st.bills.filter(b => b.g === 0).reduce((a, b) => a + b.v, 0), date: `${d.getDate()} ${mm} ${d.getFullYear()}, ${hhmm()}`, short: `${d.getDate()} ${mm}`, method: p.method, m: p.method.split(' ')[0], ref: 'KMN-001482' }, ...s.paid] }))
       replace('pagoOk', { id })
     }, 1800)
     return () => clearTimeout(t)
@@ -831,7 +833,7 @@ function PagoOk({ st, p, tab, toast }) {
 function Comprobante({ st, p, back, toast }) {
   const c = st.paid.find(x => x.id === p.id)
   if (!c) return null
-  const g = Math.round(c.v * 0.7578 / 50) * 50
+  const g = c.gc ?? Math.round(c.v * 0.7578 / 50) * 50 // los pagos de ejemplo no guardan detalle
   return (
     <>
       <Header title="Comprobante" onBack={back} />
@@ -1276,13 +1278,13 @@ function Datos({ back }) {
 }
 
 function Ayuda({ back, go }) {
-  const C = ({ icon, t, s, onClick }) => <div className="card row" style={{ gap: 12, cursor: onClick ? 'pointer' : undefined }} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}><Tile icon={icon} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{t}</span><span className="t-xs mut">{s}</span></div></div>
+  const C = ({ icon, t, s, onClick, href }) => { const El = href ? 'a' : 'div'; return <El className="card row" href={href} style={{ gap: 12, cursor: onClick || href ? 'pointer' : undefined, color: 'inherit', textDecoration: 'none' }} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined}><Tile icon={icon} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>{t}</span><span className="t-xs mut">{s}</span></div>{href && <span className="lnk">Llamar</span>}</El> }
   const F = [['¿Cómo creo un pase de visita?', 'En Servicios, entra a Accesos, toca "Nuevo pase", completa el nombre y elige la duración.'], ['¿Cómo pago los gastos comunes?', 'En Gestión, entra a Finanzas y toca "Pagar con tarjeta" o "Usar otro método" (por ejemplo, transferencia).'], ['¿Cuándo llega mi paquete?', 'Te avisamos cuando llegue. En Servicios, entra a Paquetes para ver el código y retirarlo en el locker o en conserjería.']]
   return (
     <>
       <Header title="Ayuda" onBack={back} />
       <div className="scroll" style={{ paddingTop: 0, gap: 12 }}>
-        <C icon={Phone} t="Conserjería" s="+56 2 2345 6789 · 24 horas" />
+        <C icon={Phone} t="Conserjería" s="+56 2 2345 6789 · 24 horas" href="tel:+56223456789" />
         <C icon={Mail} t="Escribir a administración" s="admin@komon.cl · Lun a Vie, 9:00 a 18:00" onClick={() => go('correo', {})} />
         <span className="sec" style={{ marginTop: 8 }}>Preguntas frecuentes</span>
         {F.map(([q, r]) => <div key={q} className="card col" style={{ gap: 4 }}><span className="t-sm" style={{ fontWeight: 510 }}>{q}</span><span className="t-xs mut">{r}</span></div>)}
