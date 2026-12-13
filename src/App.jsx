@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react'
 import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, SuccessPuntos, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials, vibrar } from './ui.jsx'
-import { initial, BLOCKS, STEPS, SHORT } from './data.js'
+import { initial, BLOCKS, STEPS, SHORT, CONSERJES } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
-const LS = 'komon-demo-v7'
+const LS = 'komon-demo-v8'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
 const NAV = ['home', 'serv', 'avisos', 'gest', 'accesos', 'enc', 'res']
 const PARENT = { accesos: 'serv', enc: 'serv', res: 'serv' }
-const CATICON = { 'Mantención de áreas comunes': Wrench, 'Problema en mi departamento': House, 'Convivencia o ruidos': MessageCircle, 'Consulta o sugerencia': CircleHelp, 'Reclamo': Megaphone }
+const CATICON = { 'Falla en áreas comunes': Wrench, 'Problema en mi unidad': House, 'Convivencia': MessageCircle, 'Trámite o documento': FileText, 'Consulta o sugerencia': CircleHelp, 'Reclamo': Megaphone }
 const ICONS = { building: Building2, shield: Shield, drop: Droplet, flame: Flame }
 
 export default function App() {
@@ -84,7 +84,7 @@ export default function App() {
   const act = PARENT[cur.s] || cur.s
   const nPass = st.passes.filter(p => p.status === 'vigente').length
   const nPkg = st.pkgs.filter(p => inLocker(p) || esPedido(p)).length
-  const unrA = st.notices.filter(n => !(st.read || []).includes(n.id)).length
+  const unrA = st.notices.filter(n => porLeer(n, st.read)).length
   const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', st.bills.length > 0 ? 1 : 0]]
   const urg = { serv: st.pkgs.some(p => p.status === 'pago'), avisos: st.notices.some(n => n.kind === 'urg' && !(st.read || []).includes(n.id)), gest: !!(st.sim && st.sim.vencido) && st.bills.length > 0 }
 
@@ -252,7 +252,7 @@ function Onb({ st, up, tab }) {
             <h1 className="obh">{slides[n][1]}</h1><p className="mut" style={{ margin: 0, fontSize: '1rem', lineHeight: '1.5rem' }}>{slides[n][2]}</p></div><Dots k={n} /></>}
         {n === 4 && <div style={{ width: '100%' }}><h1 className="obh" style={{ marginBottom: 12 }}>Avisos que importan</h1><p className="mut" style={{ margin: '0 0 24px', fontSize: '1rem' }}>Elige de qué quieres enterarte. Puedes cambiarlo después en tu perfil.</p>
           <div className="card s" style={{ padding: '0 16px', textAlign: 'left' }}>{rows.map(([k, l, s], i) => <div key={k} className="row" style={{ minHeight: 68, gap: 12, borderTop: i ? '1px solid var(--border)' : 0 }}><div style={{ flex: 1 }}><div className="t-base">{l}</div><div className="t-sm mut">{s}</div></div><Switch label={l} on={sw[k]} onChange={() => setSw({ ...sw, [k]: !sw[k] })} /></div>)}</div><div style={{ marginTop: 24 }}></div></div>}
-        {n === 5 && <><div className="obdone"><Confetti /><svg viewBox="0 0 120 120" width="120" height="120"><circle className="dc" cx="60" cy="60" r="56" /><path className="dk" d="M36 62l17 17 31-36" /></svg></div><div><h1 className="obh" style={{ marginBottom: 12 }}>Todo listo, Residente</h1><p className="mut" style={{ margin: 0, fontSize: '1rem' }}>Tu Inicio te muestra primero lo que requiere tu atención.</p></div></>}
+        {n === 5 && <><div className="obdone"><Confetti /><svg viewBox="0 0 120 120" width="120" height="120"><circle className="dc" cx="60" cy="60" r="56" /><path className="dk" d="M36 62l17 17 31-36" /></svg></div><div><h1 className="obh" style={{ marginBottom: 12 }}>Todo listo, Camila</h1><p className="mut" style={{ margin: 0, fontSize: '1rem' }}>Tu Inicio te muestra primero lo que requiere tu atención.</p></div></>}
       </div>
       <Foot nb>
         <Btn onClick={() => { if (n === 4) sinAvisos.current = false; n === 5 ? finish() : adv(n + 1) }}>{lab[n]}</Btn>
@@ -279,7 +279,7 @@ function Home({ under, st, go, tab }) {
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase')], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => (total > 0 ? under([['home'], ['pagar']], 'confPago', { method: 'Tarjeta ····4821' }) : go('pagar'))]]
   const iv = homeVar(st.sim), orig = iv === 'orig', venc = !!(st.sim && st.sim.vencido)
   // se cuentan cosas pendientes, igual que en el menú: paquetes y pedidos (Servicios) + saldo (Gestión)
-  const nAtt = pk.length + st.pkgs.filter(esPedido).length + (total > 0 ? 1 : 0), unrN = st.notices.filter(n => !(st.read || []).includes(n.id)).length
+  const nAtt = pk.length + st.pkgs.filter(esPedido).length + (total > 0 ? 1 : 0), unrN = st.notices.filter(n => porLeer(n, st.read)).length
   const urg = st.notices.find(n => n.kind === 'urg'), otros = st.notices.filter(n => n !== urg)
   const [ht, setHt] = useState(null)
   const hv = ht || (nAtt > 0 ? 'at' : 'av')
@@ -305,8 +305,8 @@ function Home({ under, st, go, tab }) {
   if (orig) return (
     <>
       <div className="hdr" style={{ paddingBottom: 0, alignItems: 'flex-start' }}>
-        <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><h1 style={{ margin: 0, fontWeight: 400, fontSize: '1.75rem', lineHeight: '2.25rem' }}>Hola, Residente</h1><span className="t-sm mut">Torre A · Depto 1204</span></div>
-        <button className="av" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
+        <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><h1 style={{ margin: 0, fontWeight: 400, fontSize: '1.75rem', lineHeight: '2.25rem' }}>Hola, Camila</h1><span className="t-sm mut">Los Aromos · Depto 304</span></div>
+        <button className="av" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'CR'}</button>
       </div>
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
         <div className="row qas" style={{ gap: 8, alignItems: 'stretch' }}>
@@ -320,8 +320,8 @@ function Home({ under, st, go, tab }) {
         <div className={'hero' + (iv === 'gris' ? ' g' : '')}>
           {iv === 'gris' && <div className="twk" aria-hidden="true"><i /><i /><i /><i /></div>}
           <div className="hrow">
-            <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo" /><h1>Hola, Residente</h1><span className="t-sm">Torre A · Depto 1204</span></div>
-            <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</button>
+            <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo" /><h1>Hola, Camila</h1><span className="t-sm">Los Aromos · Depto 304</span></div>
+            <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'CR'}</button>
           </div>
           <div className="glass row qas" style={{ gap: 4, alignItems: 'stretch' }}>
             {qa.map(([I, l, f], i) => <button key={l} className="qa" onClick={f}><Tile icon={I} size={40} ico={20} pri={i === 0} />{l}</button>)}
@@ -366,13 +366,15 @@ function Notice({ n, onClick, action, read, onRead, soft }) {
     </div>)
 }
 
+const porLeer = (n, read) => n.badge !== 'Finalizada' && !(read || []).includes(n.id)
+
 function ManCard({ n, read, onRead }) {
-  const seen = useSeen(read, onRead)
+  const fin = n.badge === 'Finalizada', seen = useSeen(read || fin, onRead)
   return (
     <div ref={seen} className="card s col" style={{ gap: 12 }}>
       <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Wrench size={22} style={{ marginTop: 2 }} /><span className="t-base" style={{ flex: 1, fontWeight: 400 }}>{n.t}</span><span className="tag">{n.badge}</span></div>
       <div className="col" style={{ gap: 4 }}><span className="t-xs mut">{n.date}</span>{n.time && <span className="t-xs mut">{n.time}</span>}{n.s && <span className="t-xs" style={{ marginTop: 8 }}>{n.s}</span>}</div>
-      {onRead && <ReadBar read={read} />}
+      {onRead && !fin && <ReadBar read={read} />}
     </div>)
 }
 
@@ -415,7 +417,7 @@ function Accesos({ st, go, back }) {
 }
 
 /* PRUEBA "todo deja huella": qué pasó con un pase y quién lo registró */
-const CONSERJE = 'Marcelo Soto'
+const CONSERJE = 'Héctor Muñoz'
 const passNow = x => {
   if (x.outAt) return { c: 'var(--content-muted)', t: `Ya salió · ${x.outAt}` }
   if (x.inAt) return { c: 'var(--success)', t: `En el edificio · ${x.inBy} registró su entrada, ${x.inAt}` }
@@ -433,7 +435,7 @@ function Recorrido({ pasos }) {
 }
 const pasosPase = x => [['Creado', true], ['Compartido', !!(x.sentAt || x.inAt)], ['Entró', !!x.inAt], ['Salió', !!x.outAt]]
 const pasosPaquete = p => [['Llegó', true], [p.locker === 'Conserjería' ? 'En conserjería' : 'En locker', true], ['Retirado', p.status === 'retirado']]
-const pasosSol = r => ['Recibida', 'En revisión', 'Resuelta'].map((t, i) => [t, i <= r.status])
+const pasosSol = r => ['Recibida', 'En gestión', 'Resuelta'].map((t, i) => [t, i <= r.status])
 function PassTrace({ x }) {
   const steps = [['Creaste el pase', x.created]]
   const act = x.status === 'vigente'
@@ -586,7 +588,7 @@ const resumenPedido = p => p.status === 'pago'
   ? { alert: true, label: `Pedido por pagar · ${p.from}`, value: p.amount, detail: p.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${p.wait} min` }
   : { label: `En conserjería · ${p.from}`, value: p.amount, detail: 'Retira y paga antes de las 22:00' }
 const lk = p => ({ locker: 'A-12', size: 'Mediano', kind: 'Paquete', until: '30 nov, 18:00', ...p })
-const conOf = x => (x && x.by) || 'Marcelo Soto'
+const conOf = x => (x && x.by) || CONSERJE
 const evOf = (st, ref) => (st.evals || []).find(e => e.ref === ref)
 function Stars({ v, onChange, size = 40 }) {
   const L = ['', 'Muy mala', 'Mala', 'Regular', 'Buena', 'Muy buena']
@@ -602,13 +604,13 @@ function EvalCon({ st, up, back, p, toast }) {
   const [rate, setRate] = useState(0)
   const [mot, setMot] = useState(p.motivo || 'Otro')
   const [txt, setTxt] = useState('')
-  const who = p.conserje || 'Marcelo Soto'
+  const who = p.conserje || CONSERJE
   const send = () => { up(s => ({ evals: [{ id: 'e' + Date.now(), conserje: who, puntaje: rate, comentario: txt.trim(), motivo: mot, fecha: 'Hoy, ' + hhmm(), ref: p.ref || null }, ...(s.evals || [])] })); toast('Gracias por tu evaluación'); back() }
   return (
     <>
       <Header title="Evaluar al conserje" onBack={back} />
       <div className="scroll" style={{ paddingTop: 0, gap: 20 }}>
-        <div className="card s row" style={{ gap: 12 }}><span className="av" style={{ width: 48, height: 48 }}>{initials(who)}</span><div className="col"><span className="t-base">{who}</span><span className="t-xs mut">Conserje · Turno de día</span></div></div>
+        <div className="card s row" style={{ gap: 12 }}><span className="av" style={{ width: 48, height: 48 }}>{initials(who)}</span><div className="col"><span className="t-base">{who}</span><span className="t-xs mut">Conserje · Turno {(CONSERJES[who] || CONSERJES[CONSERJE]).turno.toLowerCase()}, {(CONSERJES[who] || CONSERJES[CONSERJE]).rango}</span></div></div>
         <div className="col" style={{ gap: 8 }}><span className="lbl" style={{ textAlign: 'center' }}>¿Cómo fue su atención?</span><Stars v={rate} onChange={setRate} /></div>
         <div><span className="lbl" id="mo-l" style={{ marginBottom: 8, display: 'block' }}>Motivo</span>
           <div className="row" role="radiogroup" aria-labelledby="mo-l" style={{ gap: 8 }}>{['Paquete', 'Visita', 'Otro'].map(m => <button key={m} role="radio" aria-checked={mot === m} className={'chip' + (mot === m ? ' on' : '')} style={{ flex: 1, justifyContent: 'center' }} onClick={() => setMot(m)}>{m}</button>)}</div></div>
@@ -749,7 +751,7 @@ function DetalleCobro({ st, back, go }) {
     <>
       <Header title="Detalle del cobro" onBack={back} />
       <div className="scroll" style={{ paddingTop: 0, gap: 16 }}>
-        <span className="t-xs mut">Noviembre 2026 · Torre A, Depto 1204</span>
+        <span className="t-xs mut">Noviembre 2026 · Los Aromos, Depto 304</span>
         {G('Gastos del edificio', 0)}{G('Consumos individuales', 1)}
         <div className="card col" style={{ gap: 14 }}><span className="t-base" style={{ fontSize: '1rem' }}>Multas e intereses</span><div className="row" style={{ gap: 12 }}><Tile icon={st.sim && st.sim.vencido && total > 0 ? TriangleAlert : CircleCheck} size={36} ico={16} /><div className="col" style={{ flex: 1 }}><span className="t-sm">Sin cargos este mes</span><span className="t-xs mut">{st.sim && st.sim.vencido && total > 0 ? 'Tu pago está atrasado y puede generar intereses' : 'Pagaste a tiempo'}</span></div><span className="t-sm" style={{ fontWeight: 510 }}>$0</span></div></div>
         <div className="card row" style={{ justifyContent: 'space-between' }}><span className="t-base">Total a pagar</span><span className="t-base">{money(total)}</span></div>
@@ -840,7 +842,7 @@ function Comprobante({ st, p, back, toast }) {
       <Header title="Comprobante" onBack={back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
         <div className="card center col" style={{ gap: 8 }}><span className="tile" style={{ width: 40, height: 40, background: 'var(--success)' }}><Check size={22} /></span><span className="t-sm mut">Pago aprobado</span><span style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</span></div>
-        <div className="card"><KV k="N° de comprobante" v={c.ref} /><KV k="Fecha" v={c.date} /><KV k="Método" v={c.method} /><KV k="Departamento" v="Torre A · 1204" /></div>
+        <div className="card"><KV k="N° de comprobante" v={c.ref} /><KV k="Fecha" v={c.date} /><KV k="Método" v={c.method} /><KV k="Departamento" v="Los Aromos · 304" /></div>
         <div className="card"><KV k="Gasto común y fondo" v={money(g)} /><KV k="Agua y gas" v={money(c.v - g)} /><div className="hr" /><div className="kv" style={{ fontSize: '1rem' }}><b>Total pagado</b><b>{money(c.v)}</b></div></div>
       </div>
       <Foot><Btn v="dark" onClick={() => toast('Comprobante compartido')}>Compartir</Btn><Btn v="inv" onClick={() => toast('PDF descargado')}>Descargar PDF</Btn></Foot></>)
@@ -868,8 +870,8 @@ function Servicios({ st, go }) {
       </div></>)
 }
 
-const SPACES = { Quincho: [Utensils, 'Hasta 20 personas · 09:00 a 23:00'], 'Sala multiuso': [Users, 'Hasta 30 personas · 09:00 a 22:00'] }
-const blocksFor = space => BLOCKS.map(([n, a, b]) => [n, a, space === 'Sala multiuso' && n === 'Noche' ? '22:00' : b])
+const SPACES = { Quincho: [Utensils, 'Hasta 20 personas · 10:00 a 22:00'], 'Sala multiuso': [Users, 'Hasta 30 personas · 09:00 a 22:00'] }
+const blocksFor = space => BLOCKS.map(([n, a, b]) => [n, space === 'Sala multiuso' && n === 'Mañana' ? '09:00' : a, b])
 /* Se puede cancelar hasta 24 horas antes del inicio */
 const cancelInfo = (date, from) => {
   const d = dt(date), [h, m] = from.split(':').map(Number), [nh, nm] = hhmm().split(':').map(Number)
@@ -917,7 +919,7 @@ function SolList({ st, go }) {
             <p className="sec">Mis solicitudes</p>
             {st.reqs.map(r => { const I = CATICON[r.cat] || Wrench; return (
               <button key={r.id} onClick={() => go('sol', { id: r.id })} className="card s col" style={{ gap: 12, border: 0, textAlign: 'left', width: '100%' }}>
-                <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}</span></div><Dot c={SC[r.status]} t={['Recibida', 'En revisión', 'Resuelta'][r.status]} /></div>
+                <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}</span></div><Dot c={SC[r.status]} t={['Recibida', 'En gestión', 'Resuelta'][r.status]} /></div>
                 <span className="t-xs mut">{r.desc}</span>
                 <Recorrido pasos={pasosSol(r)} />
               </button>) })}
@@ -990,7 +992,7 @@ function ConfReserva({ st, p, up, back, replace, toast }) {
       <Header title="Confirmar reserva" onBack={back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
         <div className="card col" style={{ gap: 4 }}><span className="t-lg" style={{ marginBottom: 8 }}>Resumen</span>
-          <KV k="Espacio" v={space} /><KV k="Fecha" v={`${dShort(d)} ${d.getFullYear()}`} /><KV k="Horario" v={`${b[1]} – ${b[2]}`} /><KV k="Departamento" v="Torre A · 1204" /><KV k="Costo" v="Gratis" /></div>
+          <KV k="Espacio" v={space} /><KV k="Fecha" v={`${dShort(d)} ${d.getFullYear()}`} /><KV k="Horario" v={`${b[1]} – ${b[2]}`} /><KV k="Departamento" v="Los Aromos · 304" /><KV k="Costo" v="Gratis" /></div>
         <div className="row t-xs mut" style={{ gap: 8 }}><Info size={16} style={{ flex: 'none' }} />{c.ok ? 'Puedes cancelar hasta 24 horas antes, sin costo.' : 'Faltan menos de 24 horas: esta reserva no se podrá cancelar.'}</div>
       </div>
       <Foot><Btn v="dark" onClick={back}>Cambiar horario</Btn><Btn onClick={confirm}>Confirmar reserva</Btn></Foot></>)
@@ -1013,8 +1015,8 @@ function ReservaOk({ st, p, tab, under }) {
 /* ---------- Solicitudes ---------- */
 const homeVar = sim => (sim && sim.inicio) || (sim && sim.inicioOrig ? 'orig' : 'gris')
 const shrink = f => new Promise((ok, no) => { const r = new FileReader(); r.onerror = no; r.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => { const k = Math.min(1, 720 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.72)) }; im.src = r.result }; r.readAsDataURL(f) })
-const MOTIVOS = ['Conserjería', 'Ruidos o convivencia', 'Áreas comunes', 'Cobros o administración']
-const CATS = [[Wrench, 'Mantención de áreas comunes'], [House, 'Problema en mi departamento'], [MessageCircle, 'Convivencia o ruidos'], [CircleHelp, 'Consulta o sugerencia'], [Megaphone, 'Reclamo']]
+const MOTIVOS = ['Administración', 'Cobros', 'Servicios', 'Conserjería']
+const CATS = [[Wrench, 'Falla en áreas comunes'], [FileText, 'Trámite o documento'], [CircleHelp, 'Consulta o sugerencia'], [Megaphone, 'Reclamo'], [MessageCircle, 'Convivencia'], [House, 'Problema en mi unidad']]
 function SolCat({ back, go }) {
   return (
     <>
@@ -1041,7 +1043,7 @@ function SolForm({ st, p, up, back, replace, toast }) {
     setEr(e)
     if (Object.keys(e).length) { setTimeout(() => document.querySelector('[aria-invalid="true"]')?.focus(), 60); return }
     const id = 's' + Date.now()
-    const ref = String(236 + (Date.now() % 1000) % 50).padStart(4, '0')
+    const ref = 'SOL-' + String(148 + (Date.now() % 1000) % 50).padStart(4, '0')
     up(s => ({ reqs: [{ id, cat: p.cat, title: sub.trim(), desc: desc.trim() || 'Sin descripción.', status: 0, fotos, created: 'Hoy', ref, ...(rec ? { motivo: mot, anon } : {}), log: ['Hoy, ' + hhmm()] }, ...s.reqs] }))
     replace('solOk', { id })
   }
@@ -1053,7 +1055,7 @@ function SolForm({ st, p, up, back, replace, toast }) {
         {rec && <div><span className="lbl" id="mo-l" style={{ marginBottom: 8, display: 'block' }}>Motivo</span>
           <div className="chips" role="radiogroup" aria-labelledby="mo-l">{MOTIVOS.map(m => <button key={m} role="radio" aria-checked={mot === m} className={'chip' + (mot === m ? ' on' : '')} onClick={() => { setMot(m); setEr(x => ({ ...x, mot: null })) }}>{m}</button>)}</div>
           <Hint id="mo-h" err={er.mot}>Así llega a quien corresponde</Hint></div>}
-        <div><label className="lbl" htmlFor="as" style={{ marginBottom: 8 }}>Asunto</label><input id="as" className={'field' + (er.sub ? ' bad' : '')} aria-invalid={!!er.sub} aria-describedby="as-h" placeholder="Ej: Luz quemada en pasillo piso 12" value={sub} onChange={e => { setSub(e.target.value); setEr(x => ({ ...x, sub: null })) }} /><Hint id="as-h" err={er.sub}>Resume el problema en una frase</Hint></div>
+        <div><label className="lbl" htmlFor="as" style={{ marginBottom: 8 }}>Asunto</label><input id="as" className={'field' + (er.sub ? ' bad' : '')} aria-invalid={!!er.sub} aria-describedby="as-h" placeholder="Ej: Luz quemada en pasillo piso 3" value={sub} onChange={e => { setSub(e.target.value); setEr(x => ({ ...x, sub: null })) }} /><Hint id="as-h" err={er.sub}>Resume el problema en una frase</Hint></div>
         <div><label className="lbl" htmlFor="ds" style={{ marginBottom: 8 }}>Descripción</label><textarea id="ds" className={'field' + (er.desc ? ' bad' : '')} aria-invalid={!!er.desc} aria-describedby="ds-h" rows={4} placeholder="¿Qué pasó y dónde?" value={desc} onChange={e => { setDesc(e.target.value); setEr(x => ({ ...x, desc: null })) }} style={{ resize: 'none' }} /><Hint id="ds-h" err={er.desc}>Cuéntanos qué pasó y dónde.</Hint></div>
         {rec && <div className="card row" style={{ gap: 12 }}><div className="col" style={{ flex: 1 }}><span className="t-sm" style={{ fontWeight: 510 }}>Enviar de forma anónima</span><span className="t-xs mut">Los vecinos y el conserje no verán tu nombre. Administración sí, para poder responderte.</span></div><Switch on={anon} onChange={() => setAnon(a => !a)} label="Enviar de forma anónima" /></div>}
         <div><span className="lbl" style={{ marginBottom: 8, display: 'block' }}>Fotos <span className="mut">(opcional · hasta 3)</span></span>
@@ -1073,7 +1075,7 @@ function SolOk({ st, p, tab, under }) {
       <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 48px)', gap: 12 }}>
         <Success /><h1 className="rt">{r.motivo ? 'Reclamo enviado' : 'Solicitud enviada'}</h1>
         <p className="t-xs mut" style={{ margin: 0 }}>Te avisaremos cuando cambie su estado.</p>
-        <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k={r.motivo ? 'Folio del reclamo' : 'N° de solicitud'} v={r.ref} /><KV k="Categoría" v={SHORT[r.cat]} />{r.motivo ? <><KV k="Motivo" v={r.motivo} /><KV k="Envío" v={r.anon ? 'Anónimo' : 'Con tu nombre'} /></> : null}<KV k="Estado" v="Recibida" /><KV k="Respuesta estimada" v="En 48 horas" /></div>
+        <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k={r.motivo ? 'Folio del reclamo' : 'N° de solicitud'} v={r.ref} /><KV k="Categoría" v={SHORT[r.cat]} />{r.motivo ? <><KV k="Motivo" v={r.motivo} /><KV k="Envío" v={r.anon ? 'Anónimo' : 'Con tu nombre'} /></> : null}<KV k="Estado" v="Recibida" /><KV k="Plazo de respuesta" v="Hasta 20 días corridos" /></div>
       </div>
       <Foot nb><Btn v="inv" onClick={() => under(['gest', { tab: 'sol' }], 'sol', { id: r.id, fresh: true })}>{r.motivo ? 'Ver mi reclamo' : 'Ver mi solicitud'}</Btn><Btn v="dark" onClick={() => tab('gest', { tab: 'sol' })}>Volver a Gestión</Btn></Foot></>)
 }
@@ -1081,10 +1083,10 @@ function SolDetalle({ st, up, p, back, tab, go }) {
   const r = st.reqs.find(x => x.id === p.id)
   if (!r) return null
   const I = CATICON[r.cat] || Wrench, SC = ['#f59e0b', 'var(--primary)', '#16a34a']
-  const stepName = ['Recibida', 'En revisión', 'Resuelta']
+  const stepName = ['Recibida', 'En gestión', 'Resuelta']
   return (
     <>
-      <Header title={`Solicitud ${r.ref}`} onBack={p.fresh ? () => tab('gest', { tab: 'sol' }) : back} />
+      <Header title={r.ref.startsWith('ALT') ? `Reporte ${r.ref}` : `Solicitud ${r.ref}`} onBack={p.fresh ? () => tab('gest', { tab: 'sol' }) : back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
         <div className="card s col" style={{ gap: 12 }}>
           <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} /><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{r.title}</span><span className="t-xs mut">N° {r.ref} · {r.created}</span></div><Dot c={SC[r.status]} t={stepName[r.status]} /></div>
@@ -1104,7 +1106,7 @@ function SolDetalle({ st, up, p, back, tab, go }) {
 function Avisos({ st, up, go }) {
   const [t, setT] = useState('t')
   const rd = st.read || [], mark = id => up(s2 => ({ read: [...new Set([...(s2.read || []), id])] }))
-  const unr = st.notices.filter(n => !rd.includes(n.id)), unrM = unr.filter(n => n.kind === 'man')
+  const unr = st.notices.filter(n => porLeer(n, rd)), unrM = unr.filter(n => n.kind === 'man')
   const mans = st.notices.filter(n => n.kind === 'man'), avs = st.notices.filter(n => n.kind !== 'man')
   const urg = avs.find(n => n.kind === 'urg')
   return (
@@ -1157,10 +1159,10 @@ function Perfil({ st, up, back, go, reset, toast }) {
       <div className="scroll" style={{ paddingTop: 8, gap: 24 }}>
         <div className="row" style={{ gap: 16, padding: '0 4px' }}>
           <button aria-label="Cambiar foto de perfil" onClick={() => setAsk(true)} style={{ position: 'relative', width: 72, height: 72, background: 'none', border: 0, flex: 'none' }}>
-            <span className="av" style={{ width: 72, height: 72, overflow: 'hidden', fontSize: '1.125rem' }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'RD'}</span>
+            <span className="av" style={{ width: 72, height: 72, overflow: 'hidden', fontSize: '1.125rem' }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'CR'}</span>
             <span style={{ position: 'absolute', right: -2, bottom: -2, width: 28, height: 28, borderRadius: 14, background: 'var(--primary)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid var(--surface)' }}><Camera size={14} /></span>
           </button>
-          <div className="col" style={{ gap: 2 }}><span className="t-lg">Residente Demo</span><span className="t-sm mut">Torre A · Depto 1204</span><button className="lnk" style={{ alignSelf: 'flex-start', minHeight: 28, textAlign: 'left' }} onClick={() => setAsk(true)}>Editar foto</button></div>
+          <div className="col" style={{ gap: 2 }}><span className="t-lg">Camila Rojas</span><span className="t-sm mut">Los Aromos · Depto 304</span><button className="lnk" style={{ alignSelf: 'flex-start', minHeight: 28, textAlign: 'left' }} onClick={() => setAsk(true)}>Editar foto</button></div>
         </div>
         <div className="card" style={{ padding: '0 12px' }}>
           <R last={0} icon={UserRound} t="Mis datos" onClick={() => go('datos')} />
@@ -1268,7 +1270,7 @@ function PagoFallido({ st, p, go, replace, tab, back }) {
 }
 
 function Datos({ back }) {
-  const rows = [['Nombre', 'Residente Demo'], ['RUT', '12.345.678-9'], ['Correo', 'residente@komon.cl'], ['Teléfono', '+56 9 1234 5678'], ['Edificio', 'Torre A'], ['Departamento', '1204'], ['Estacionamiento', 'E-45']]
+  const rows = [['Nombre', 'Camila Rojas'], ['RUT', '12.345.678-9'], ['Correo', 'camila.rojas@correo.cl'], ['Teléfono', '+56 9 5592 2456'], ['Edificio', 'Edificio Los Aromos · Ñuñoa'], ['Departamento', '304'], ['Estacionamiento', 'E-45']]
   return (
     <>
       <Header title="Mis datos" onBack={back} />
@@ -1286,7 +1288,7 @@ function Ayuda({ back, go }) {
       <Header title="Ayuda" onBack={back} />
       <div className="scroll" style={{ paddingTop: 0, gap: 12 }}>
         <C icon={Phone} t="Conserjería" s="+56 2 2345 6789 · 24 horas" href="tel:+56223456789" />
-        <C icon={Mail} t="Escribir a administración" s="admin@komon.cl · Lun a Vie, 9:00 a 18:00" onClick={() => go('correo', {})} />
+        <C icon={Mail} t="Escribir a administración" s="claudia.vergara@ejemplo.cl · Lun a Vie, 9:00 a 18:00" onClick={() => go('correo', {})} />
         <span className="sec" style={{ marginTop: 8 }}>Preguntas frecuentes</span>
         {F.map(([q, r]) => <div key={q} className="card col" style={{ gap: 4 }}><span className="t-sm" style={{ fontWeight: 510 }}>{q}</span><span className="t-xs mut">{r}</span></div>)}
       </div></>)
@@ -1310,7 +1312,7 @@ function Correo({ st, p, back, replace, toast }) {
       <Header title="Contactar con administrador" onBack={back} />
       <div className="scroll" style={{ paddingTop: 0, gap: 20 }}>
         <div><span className="lbl" style={{ marginBottom: 8 }}>Para</span>
-          <div className="card row" style={{ gap: 12, padding: 12, borderRadius: 'var(--r-2xl)' }}><Tile icon={Building2} size={36} ico={18} /><div className="col"><span className="t-sm" style={{ fontWeight: 510 }}>Administración</span><span className="t-xs mut">admin@komon.cl</span></div></div></div>
+          <div className="card row" style={{ gap: 12, padding: 12, borderRadius: 'var(--r-2xl)' }}><Tile icon={Building2} size={36} ico={18} /><div className="col"><span className="t-sm" style={{ fontWeight: 510 }}>Administración</span><span className="t-xs mut">claudia.vergara@ejemplo.cl</span></div></div></div>
         <div><label className="lbl" htmlFor="cs" style={{ marginBottom: 8 }}>Asunto</label><input id="cs" className={'field' + (er.subj ? ' bad' : '')} aria-invalid={!!er.subj} aria-describedby="cs-h" placeholder="Ej: Consulta sobre mi solicitud" value={subj} onChange={e => { setSubj(e.target.value); setEr(x => ({ ...x, subj: null })) }} /><Hint id="cs-h" err={er.subj}>Resume el motivo de tu correo</Hint></div>
         <div><label className="lbl" htmlFor="cm" style={{ marginBottom: 8 }}>Mensaje</label><textarea id="cm" className={'field' + (er.msg ? ' bad' : '')} aria-invalid={!!er.msg} aria-describedby="cm-h" rows={6} placeholder="Escribe tu mensaje" value={msg} onChange={e => { setMsg(e.target.value); setEr(x => ({ ...x, msg: null })) }} style={{ resize: 'none' }} /><Hint id="cm-h" err={er.msg}>Responderán a tu correo registrado.</Hint></div>
       </div>
@@ -1323,7 +1325,7 @@ function CorreoOk({ st, p, tab, under }) {
     <>
       <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 48px)', gap: 12 }}>
         <Success /><h1 className="rt">Correo enviado</h1>
-        <p className="t-sm mut" style={{ margin: 0, maxWidth: 300 }}>La administración te responderá a residente@komon.cl en un plazo de 48 horas hábiles.</p>
+        <p className="t-sm mut" style={{ margin: 0, maxWidth: 300 }}>La administración te responderá a camila.rojas@correo.cl en un plazo de 48 horas hábiles.</p>
       </div>
       <Foot nb>{r && <Btn v="inv" onClick={() => under(['gest', { tab: 'sol' }], 'sol', { id: r.id, fresh: true })}>Volver a mi solicitud</Btn>}<Btn v={r ? 'dark' : 'inv'} onClick={() => tab('home')}>Volver al inicio</Btn></Foot></>)
 }
