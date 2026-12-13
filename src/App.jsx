@@ -811,7 +811,7 @@ function Procesando({ st, up, p, replace }) {
       if (st.sim && st.sim.fail) { up(s => ({ sim: { ...s.sim, fail: false } })); replace('pagoFail', { method: p.method }); return }
       const id = 'c' + Date.now(), total = st.bills.reduce((a, b) => a + b.v, 0), d = TODAY
       const mm = MESES[d.getMonth()].slice(0, 3)
-      up(s => ({ bills: [], paid: [{ id, concept: 'Noviembre 2026', v: total, gc: st.bills.filter(b => b.g === 0).reduce((a, b) => a + b.v, 0), date: `${d.getDate()} ${mm} ${d.getFullYear()}, ${hhmm()}`, short: `${d.getDate()} ${mm}`, method: p.method, m: p.method.split(' ')[0], ref: 'KMN-001482' }, ...s.paid] }))
+      up(s => ({ bills: [], paid: [{ id, concept: 'Noviembre 2026', v: total, gc: st.bills.filter(b => b.g === 0).reduce((a, b) => a + b.v, 0), ge: st.bills.filter(b => b.k === 'Gasto extraordinario').reduce((a, b) => a + b.v, 0), date: `${d.getDate()} ${mm} ${d.getFullYear()}, ${hhmm()}`, short: `${d.getDate()} ${mm}`, method: p.method, m: p.method.split(' ')[0], ref: 'KMN-001482' }, ...s.paid] }))
       replace('pagoOk', { id })
     }, 1800)
     return () => clearTimeout(t)
@@ -837,13 +837,14 @@ function Comprobante({ st, p, back, toast }) {
   const c = st.paid.find(x => x.id === p.id)
   if (!c) return null
   const g = c.gc ?? Math.round(c.v * 0.7578 / 50) * 50 // los pagos de ejemplo no guardan detalle
+  const ge = c.ge ?? 0 // el gasto extraordinario va en su propia línea
   return (
     <>
       <Header title="Comprobante" onBack={back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
         <div className="card center col" style={{ gap: 8 }}><span className="tile" style={{ width: 40, height: 40, background: 'var(--success)' }}><Check size={22} /></span><span className="t-sm mut">Pago aprobado</span><span style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</span></div>
         <div className="card"><KV k="N° de comprobante" v={c.ref} /><KV k="Fecha" v={c.date} /><KV k="Método" v={c.method} /><KV k="Departamento" v="Los Aromos · 304" /></div>
-        <div className="card"><KV k="Gasto común y fondo" v={money(g)} /><KV k="Agua y gas" v={money(c.v - g)} /><div className="hr" /><div className="kv" style={{ fontSize: '1rem' }}><b>Total pagado</b><b>{money(c.v)}</b></div></div>
+        <div className="card"><KV k="Gasto común y fondo" v={money(g - ge)} />{ge > 0 && <KV k="Gasto extraordinario" v={money(ge)} />}<KV k="Agua y gas" v={money(c.v - g)} /><div className="hr" /><div className="kv" style={{ fontSize: '1rem' }}><b>Total pagado</b><b>{money(c.v)}</b></div></div>
       </div>
       <Foot><Btn v="dark" onClick={() => toast('Comprobante compartido')}>Compartir</Btn><Btn v="inv" onClick={() => toast('PDF descargado')}>Descargar PDF</Btn></Foot></>)
 }
