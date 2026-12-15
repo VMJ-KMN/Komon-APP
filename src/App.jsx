@@ -588,6 +588,13 @@ const resumenPedido = p => p.status === 'pago'
   ? { alert: true, label: `Pedido por pagar · ${p.from}`, value: p.amount, detail: p.coming ? 'Avisamos al repartidor: vas en camino' : `Repartidor esperando hace ${p.wait} min` }
   : { label: `En conserjería · ${p.from}`, value: p.amount, detail: 'Retira y paga antes de las 22:00' }
 const lk = p => ({ locker: 'A-12', size: 'Mediano', kind: 'Paquete', until: '30 nov, 18:00', ...p })
+// Extender plazo: suma un día a un plazo como '30 nov, 18:00'
+const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const masUnDia = s => { const m = /^(\d+) (\w+)(.*)$/.exec(s || ''), i = m ? MES3.indexOf(m[2]) : -1; if (i < 0) return s; const d = new Date(2026, i, +m[1] + 1); return `${d.getDate()} ${MES3[d.getMonth()]}${m[3]}` }
+const PRECIO_EXT = 500 // de ejemplo: el monto real está por acordar con la administración
+// Arriendo de locker: precios de ejemplo para el testeo (por acordar con la administración)
+const TALLAS = [['Pequeño', 'Sobres y bolsas', 3000], ['Mediano', 'Cajas de zapatos', 5000], ['Grande', 'Cajas grandes', 8000]]
+const tallaOf = n => TALLAS.find(x => x[0] === n) || TALLAS[1]
 const conOf = x => (x && x.by) || CONSERJE
 const evOf = (st, ref) => (st.evals || []).find(e => e.ref === ref)
 function Stars({ v, onChange, size = 40 }) {
@@ -641,6 +648,13 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
   const retry = () => { setBusy(true); setTimeout(() => { setBusy(false); if (tries + 1 >= 3) setFixed(true); else setTries(tries + 1) }, 1300) }
   const confirm = id => { up(s => ({ pkgs: s.pkgs.map(q => (q.id === id ? { ...q, status: 'retirado', out: 'Hoy, ' + hhmm() } : q)) })); setOpen(null); vibrar('ok'); toast('Retiro registrado') }
   const del = id => up(s => ({ pkgs: s.pkgs.filter(q => q.id !== id) }))
+  const [ext, setExt] = useState(null) // paquete al que se le extiende el plazo
+  const extGratis = !(st.extMes > 0)
+  const extender = p => { const hasta = masUnDia(p.until); up(s => ({ extMes: (s.extMes || 0) + 1, pkgs: s.pkgs.map(q => (q.id === p.id ? { ...lk(q), until: hasta, ext: true } : q)) })); setExt(null); vibrar('ok'); toast('Plazo extendido hasta el ' + hasta) }
+  const arr = st.arriendo // { status: 'pendiente' | 'activo', size, locker, pin }
+  const [hoja, setHoja] = useState(null) // 'arrendar' | 'abrir' | 'cancelar'
+  const [talla, setTalla] = useState('Mediano')
+  const pedirLocker = () => { up(() => ({ arriendo: { status: 'pendiente', size: talla } })); setHoja(null); toast('Solicitud enviada a la administración') }
   const [preg, setPreg] = useState(null) // confirmación pendiente: { tipo: 'borrar' | 'ajeno', p }
   const confirmarPreg = () => {
     if (preg.tipo === 'borrar') { del(preg.p.id); toast('Borrado de la lista') }
@@ -657,8 +671,9 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
             {t === 'p' && p.ajeno ? <>
               <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />Avisaste que no es tuyo. Conserjería lo está revisando.</div>
               <Btn v="dark" onClick={() => cambiar(p.id, { ajeno: false })}>Sí era mío</Btn></> : t === 'p' ? <>
-              <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />{p.at ? `${conOf(p)} lo recibió ${p.at}. ` : ''}Retira antes del {p.until}</div>
-              <Btn v="inv" onClick={() => abrir(p)}>{enConserje(p) ? 'Ver código de retiro' : 'Abrir locker'}</Btn></> : <>
+              <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Clock size={14} style={{ flex: 'none', marginTop: 1 }} />{p.at ? `${conOf(p)} lo recibió ${p.at}. ` : ''}Retira antes del {p.until}{p.ext ? ' (plazo extendido)' : ''}</div>
+              <Btn v="inv" onClick={() => abrir(p)}>{enConserje(p) ? 'Ver código de retiro' : 'Abrir locker'}</Btn>
+              {!enConserje(p) && !p.ext && <button className="lnk" style={{ alignSelf: 'center' }} onClick={() => setExt(p)}>¿No alcanzas? Extender 24 horas</button>}</> : <>
               <div className="row t-xs mut" style={{ gap: 8 }}><Clock size={14} />Retirado {p.out || 'anteriormente'}</div>
               <Btn v="dark" onClick={() => setPreg({ tipo: 'borrar', p })}>Borrar de la lista</Btn></>}
           </div>)
@@ -671,7 +686,52 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
         <Tabs items={[['p', 'Por retirar', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
         {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes paquetes por retirar' : 'No hay retiros anteriores'}</span></div>}
         {list.map(card)}
+        {t === 'p' && (arr && arr.status === 'activo' ? (
+          <div className="card col" style={{ gap: 12 }}>
+            <div className="row" style={{ gap: 12 }}><Tile icon={Lock} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>Tu locker {arr.locker}</span><span className="t-xs mut">{arr.size} · {money(tallaOf(arr.size)[2])} al mes · sin plazo</span></div><span className="tag">Arrendado</span></div>
+            <p className="t-xs mut" style={{ margin: 0 }}>Lo que llegue y quepa se guarda aquí. Si no cabe, va a un locker común con plazo de 48 horas.</p>
+            <Btn v="inv" onClick={() => setHoja('abrir')}>Abrir mi locker</Btn>
+            <button className="lnk" style={{ alignSelf: 'center' }} onClick={() => setHoja('cancelar')}>Cancelar arriendo</button>
+          </div>) : arr && arr.status === 'pendiente' ? (
+          <div className="card col" style={{ gap: 12 }}>
+            <div className="row" style={{ gap: 12 }}><Tile icon={Clock} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>Solicitud de locker enviada</span><span className="t-xs mut">{arr.size} · {money(tallaOf(arr.size)[2])} al mes</span></div></div>
+            <p className="t-xs mut" style={{ margin: 0 }}>La administración la revisa según los lockers disponibles. Te avisamos cuando esté listo.</p>
+            <Btn v="dark" onClick={() => { up(() => ({ arriendo: null })); toast('Solicitud cancelada') }}>Cancelar solicitud</Btn>
+            {st.sim && st.sim.avanzar && <button className="lnk" style={{ color: 'var(--content-subtle)', fontWeight: 400, alignSelf: 'center' }} onClick={() => { up(() => ({ arriendo: { ...arr, status: 'activo', locker: 'B-03', pin: '2468' } })); vibrar('ok'); toast('Tu locker B-03 está listo') }}>Demo: aprobar solicitud (moderador)</button>}
+          </div>) : (
+          <div className="card col" style={{ gap: 12 }}>
+            <div className="row" style={{ gap: 12 }}><Tile icon={Lock} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>Arrienda un locker propio</span><span className="t-xs mut">Tus paquetes te esperan sin plazo. Desde {money(TALLAS[0][2])} al mes.</span></div></div>
+            <Btn v="inv" onClick={() => setHoja('arrendar')}>Ver tamaños y precios</Btn>
+          </div>))}
       </div>
+      {ext && <Sheet onClose={() => setExt(null)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>¿Extender el plazo 24 horas?</h2>
+        <p className="t-xs mut" style={{ margin: 0 }}>Tu paquete de {ext.from} se queda en el locker <span style={{ whiteSpace: 'nowrap' }}>{ext.locker}</span> hasta el {masUnDia(ext.until)}. Puedes extender una vez por paquete.</p>
+        <div className="row t-xs" style={{ gap: 8, alignItems: 'flex-start' }}><Info size={14} style={{ flex: 'none', marginTop: 1 }} />{extGratis ? 'Es tu primera extensión del mes: no tiene costo.' : `Ya usaste tu extensión gratis del mes. Esta suma ${money(PRECIO_EXT)} a tu gasto común.`}</div>
+        <Btn onClick={() => extender(ext)}>Extender hasta el {masUnDia(ext.until)}</Btn><Btn v="dark" onClick={() => setExt(null)}>Cancelar</Btn></Sheet>}
+      {hoja === 'arrendar' && <Sheet onClose={() => setHoja(null)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Arrienda un locker propio</h2>
+        <p className="t-xs mut" style={{ margin: 0 }}>Lo que te llegue y quepa se guarda en tu locker, sin plazo para retirarlo.</p>
+        <div className="col" role="radiogroup" aria-label="Tamaño del locker" style={{ gap: 8 }}>
+          {TALLAS.map(([n, d, v]) => <button key={n} role="radio" aria-checked={talla === n} className={'chip' + (talla === n ? ' on' : '')} style={{ justifyContent: 'space-between', height: 'auto', minHeight: 56, padding: '8px 16px', borderRadius: 'var(--r-2xl)', whiteSpace: 'normal', textAlign: 'left' }} onClick={() => setTalla(n)}>
+            <span className="col" style={{ alignItems: 'flex-start' }}><span>{n}</span><span className="t-xs" style={{ opacity: .75, fontWeight: 400 }}>{d}</span></span><span>{money(v)} al mes</span></button>)}
+        </div>
+        <ul className="t-xs mut" style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <li>Se cobra en tu gasto común y se renueva cada mes.</li>
+          <li>Si un paquete no cabe, va a un locker común con plazo de 48 horas.</li>
+          <li>Cancelas cuando quieras: el arriendo termina a fin de mes.</li>
+        </ul>
+        <Btn onClick={pedirLocker}>Solicitar locker {talla.toLowerCase()}</Btn><Btn v="dark" onClick={() => setHoja(null)}>Cancelar</Btn></Sheet>}
+      {hoja === 'abrir' && arr && <Sheet onClose={() => setHoja(null)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>Abre tu locker {arr.locker}</h2>
+        <p className="t-xs mut" style={{ margin: 0 }}>Escanea el código o ingresa tu PIN en el locker. Tu PIN no cambia mientras tengas el arriendo.</p>
+        <div style={{ alignSelf: 'center' }}><Qr seed={'arr' + arr.locker} size={124} /></div>
+        <PinBox label="Tu PIN" pin={arr.pin} />
+        <Btn v="dark" onClick={() => setHoja(null)}>Cerrar</Btn></Sheet>}
+      {hoja === 'cancelar' && arr && <Sheet onClose={() => setHoja(null)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>¿Cancelar el arriendo del locker {arr.locker}?</h2>
+        <p className="t-xs mut" style={{ margin: 0 }}>Lo puedes seguir usando hasta el 30 de noviembre. Lo que quede adentro pasará a conserjería.</p>
+        <Btn v="danger" onClick={() => { up(() => ({ arriendo: null })); setHoja(null); toast('Arriendo cancelado') }}>Sí, cancelar arriendo</Btn><Btn v="dark" onClick={() => setHoja(null)}>Volver</Btn></Sheet>}
       {open && <Sheet onClose={() => setOpen(null)}>
         {listo ? <>
           <SuccessPuntos />
