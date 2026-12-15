@@ -519,3 +519,12 @@ button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-cal
 .splash.out{opacity:0;pointer-events:none}
 .splash .ob0-top{padding:0!important}
 .splash.intro .ob0-top .la{animation:laPulso .5s var(--ease-io) 1.75s}
+
+/* Efecto vidrio suave: solo en lo que flota sobre el contenido */
+.nav{background:color-mix(in srgb,var(--nav) 74%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border:1px solid color-mix(in srgb,var(--content) 9%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--content) 6%,transparent)}
+.sheet{background:color-mix(in srgb,var(--muted) 90%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);border-top:1px solid color-mix(in srgb,var(--content) 12%,transparent)}
+@media (prefers-reduced-transparency:reduce){.nav{background:var(--nav)}.sheet{background:var(--muted)}}
+
+/* Rectángulos grises: brillo muy suave y borde fino, como en la plataforma de administración */
+.gcard{background:var(--muted)}
+.card,.sum,.opt,.hecho>div,.gcard{background-image:linear-gradient(155deg,color-mix(in srgb,var(--content) 5%,transparent),transparent 65%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--content) 10%,transparent)}

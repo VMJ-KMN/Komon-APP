@@ -354,7 +354,7 @@ function Notice({ n, onClick, action, read, onRead, soft }) {
   const pri = n.kind === 'urg' && !soft, seen = useSeen(read, onRead)
   const Ic = n.kind === 'urg' ? CircleAlert : n.kind === 'com' ? Megaphone : Wrench
   return (
-    <div ref={seen} role="button" onClick={() => { if (onRead && !read) onRead(); if (onClick) onClick() }} className="col" style={{ gap: 8, padding: 20, borderRadius: 'var(--r-2xl)', background: pri ? 'color-mix(in srgb, var(--primary) 88%, #000)' : 'var(--muted)', color: pri ? '#fff' : undefined, cursor: 'pointer' }}>
+    <div ref={seen} role="button" onClick={() => { if (onRead && !read) onRead(); if (onClick) onClick() }} className={pri ? 'col' : 'col gcard'} style={{ gap: 8, padding: 20, borderRadius: 'var(--r-2xl)', background: pri ? 'color-mix(in srgb, var(--primary) 88%, #000)' : undefined, color: pri ? '#fff' : undefined, cursor: 'pointer' }}>
       <div className="row" style={{ gap: 8, minHeight: 20 }}>
         <Ic size={20} /><span className="t-sm" style={{ flex: 1, fontWeight: 510 }}>{n.eyebrow}</span>
         {n.date && <span className="t-xs" style={{ color: pri ? '#fff' : 'var(--content-muted)' }}>{n.date}</span>}
