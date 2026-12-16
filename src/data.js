@@ -59,6 +59,14 @@ export const initial = () => ({
     { id: 'n6', kind: 'man', t: 'Revisión de la red de incendio', badge: 'Finalizada', date: 'miércoles, 18 de noviembre', time: '09:30', s: 'Seguridad Total SpA · Resultado: conforme.' },
     { id: 'n7', kind: 'man', t: 'Mantención de la bomba de agua', badge: 'Finalizada', date: 'miércoles, 11 de noviembre', time: '11:00', s: 'Hidrosur · Resultado: con observaciones.' },
   ],
+  // Encuestas y consultas de administración (Comunidad → Consultas). Camila aún no responde las abiertas.
+  // CNS-004 es nueva: falta que administración la agregue para que coincida.
+  consultas: [
+    { id: 'CNS-003', tipo: 'vinculante', t: 'Cambiar a luminarias LED en las áreas comunes con cargo al fondo de reserva', cierra: '7 dic', creada: '17 nov', reunion: 'Jueves 26 nov · 19:30', archivo: 'cotizacion_luminarias_led.pdf', votaron: 13, habiles: 28, quorum: 10, voto: null },
+    { id: 'CNS-002', tipo: 'opinion', t: '¿Qué obra priorizar con el fondo de reserva?', cierra: '30 nov', creada: '16 nov', opciones: ['Pintar la fachada', 'Renovar la sala multiuso', 'Cambiar los citófonos'], votos: [11, 4, 8], total: 48, voto: null },
+    { id: 'CNS-004', tipo: 'satisfaccion', t: 'Satisfacción con la conserjería', servicio: 'Conserjería', cierra: '4 dic', creada: '20 nov', respuestas: 12, promedio: 4.3, voto: null },
+    { id: 'CNS-001', tipo: 'satisfaccion', t: 'Satisfacción con el aseo', servicio: 'Aseo', cierra: '13 nov', cerrada: true, respuestas: 21, promedio: 3.8, comentarios: ['Los pasillos están mucho mejor.', 'La sala de basura se limpia poco el fin de semana.', 'El piso 3 queda con olor.'] },
+  ],
 })
 // El quincho se usa de 10:00 a 22:00 (acuerdo AC-2026-05)
 export const BLOCKS = [['Mañana', '10:00', '13:00'], ['Almuerzo', '13:00', '17:00'], ['Noche', '18:00', '22:00']]

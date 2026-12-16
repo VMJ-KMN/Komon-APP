@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react'
-import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X } from 'lucide-react'
+import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X, Vote, ListChecks } from 'lucide-react'
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, SuccessPuntos, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials, vibrar } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT, CONSERJES } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
 
-const LS = 'komon-demo-v8'
+const LS = 'komon-demo-v9'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -38,7 +38,7 @@ export default function App() {
   }, [A11.size, A11.contrast, A11.motion, A11.vib, theme])
   // Vibra al llegar a una pantalla de confirmación o de error
   useEffect(() => {
-    const v = { paseCreado: 'ok', pagoOk: 'ok', reservaOk: 'ok', solOk: 'ok', correoOk: 'ok', pagoFail: 'error', paseRev: 'corta' }[cur.s]
+    const v = { paseCreado: 'ok', pagoOk: 'ok', reservaOk: 'ok', solOk: 'ok', correoOk: 'ok', consultaOk: 'ok', pagoFail: 'error', paseRev: 'corta' }[cur.s]
     if (v) vibrar(v)
   }, [cur.s])
   const [live, setLive] = useState('')
@@ -78,13 +78,13 @@ export default function App() {
   const Screens = { onb: Onb, home: Home, accesos: Accesos, nuevoPase: NuevoPase, paseCreado: PaseCreado, pase: PaseDetalle, paseRev: PaseRevocado,
     enc: Encomiendas, gest: Gestion, detalleCobro: DetalleCobro, historial: HistorialPagos, pagar: Pagar, confPago: ConfPago, proc: Procesando, pagoOk: PagoOk, comp: Comprobante,
     serv: Servicios, res: Reservas, reservar: Reservar, confReserva: ConfReserva, reservaOk: ReservaOk,
-    solCat: SolCat, solForm: SolForm, solOk: SolOk, sol: SolDetalle, avisos: Avisos, ajustes: Ajustes, perfil: Perfil, a11y: Accesib, datos: Datos, ayuda: Ayuda, pagoFail: PagoFallido, correo: Correo, correoOk: CorreoOk, evalCon: EvalCon }
+    solCat: SolCat, solForm: SolForm, solOk: SolOk, sol: SolDetalle, avisos: Avisos, ajustes: Ajustes, perfil: Perfil, a11y: Accesib, datos: Datos, ayuda: Ayuda, pagoFail: PagoFallido, correo: Correo, correoOk: CorreoOk, evalCon: EvalCon, consulta: ConsultaDetalle, consultaOk: ConsultaOk }
   const S = Screens[cur.s]
   const showNav = NAV.includes(cur.s)
   const act = PARENT[cur.s] || cur.s
   const nPass = st.passes.filter(p => p.status === 'vigente').length
   const nPkg = st.pkgs.filter(p => inLocker(p) || esPedido(p)).length
-  const unrA = st.notices.filter(n => porLeer(n, st.read)).length
+  const unrA = st.notices.filter(n => porLeer(n, st.read)).length + pendCons(st).length
   const items = [['home', House, 'Inicio'], ['serv', LayoutGrid, 'Servicios', nPkg], ['avisos', Bell, 'Avisos', unrA], ['gest', Wallet, 'Gestión', st.bills.length > 0 ? 1 : 0]]
   const urg = { serv: st.pkgs.some(p => p.status === 'pago'), avisos: st.notices.some(n => n.kind === 'urg' && !(st.read || []).includes(n.id)), gest: !!(st.sim && st.sim.vencido) && st.bills.length > 0 }
 
@@ -279,7 +279,8 @@ function Home({ under, st, go, tab }) {
   const qa = [[QrCode, 'Nuevo pase', () => go('nuevoPase')], [Cal, 'Reservar', () => go('reservar')], [ClipboardList, 'Solicitud', () => go('solCat')], [Receipt, 'Pagar', () => (total > 0 ? under([['home'], ['pagar']], 'confPago', { method: 'Tarjeta ····4821' }) : go('pagar'))]]
   const iv = homeVar(st.sim), orig = iv === 'orig', venc = !!(st.sim && st.sim.vencido)
   // se cuentan cosas pendientes, igual que en el menú: paquetes y pedidos (Servicios) + saldo (Gestión)
-  const nAtt = pk.length + st.pkgs.filter(esPedido).length + (total > 0 ? 1 : 0), unrN = st.notices.filter(n => porLeer(n, st.read)).length
+  const pc = pendCons(st)
+  const nAtt = pk.length + st.pkgs.filter(esPedido).length + (total > 0 ? 1 : 0) + pc.length, unrN = st.notices.filter(n => porLeer(n, st.read)).length
   const urg = st.notices.find(n => n.kind === 'urg'), otros = st.notices.filter(n => n !== urg)
   const [ht, setHt] = useState(null)
   const hv = ht || (nAtt > 0 ? 'at' : 'av')
@@ -287,12 +288,13 @@ function Home({ under, st, go, tab }) {
         {urg && <Sum alert icon={CircleAlert} label="Urgente" value={urg.t} detail={urg.cuando} onClick={() => tab('avisos')} />}
         <Tabs items={[['at', 'Requiere atención', nAtt > 0 ? nAtt : undefined], ['av', 'Avisos', unrN > 0 ? unrN : undefined]]} value={hv} onChange={setHt} />
         {hv === 'at' ? <>
-        {(total > 0 || pk.length > 0 || pg) && <div className="col" style={{ gap: 12 }}>
+        {(total > 0 || pk.length > 0 || pg || pc.length > 0) && <div className="col" style={{ gap: 12 }}>
                     {pg && <Sum icon={Package} {...resumenPedido(pg)} onClick={() => go('enc', { ver: pg.id })} />}
           {total > 0 && <Sum alert={venc} icon={Receipt} label="Saldo por pagar" value={money(total)} detail={(st.sim && st.sim.vencido) ? 'Vencido el 10 de noviembre' : 'Vence el 10 de diciembre'} onClick={() => go('gest')} />}
           {pk.length > 0 && <Sum icon={Package} label="Paquetes" value={`${pk.length} por retirar`} detail={pk.map(p => `${p.from} (${p.locker})`).join(' · ')} onClick={() => go('enc')} />}
+          {pc.length > 0 && <Sum icon={Vote} label="Consultas" value={`${pc.length} por responder`} detail={`${pc[0].t} · cierra el ${pc[0].cierra}`} onClick={() => (pc.length === 1 ? go('consulta', { id: pc[0].id }) : tab('avisos', { tab: 'c' }))} />}
         </div>}
-        {!(total > 0 || pk.length > 0 || pg) && <div className="hecho">
+        {!(total > 0 || pk.length > 0 || pg || pc.length > 0) && <div className="hecho">
           <h2>Todo al día</h2>
           {[['Gasto común', st.paid[0] ? `Pagado el ${st.paid[0].short}` : 'Sin deuda'], ['Paquetes', 'Nada por retirar'], ['Pedidos', 'Sin pagos en la entrada']].map(([t, d]) => <div key={t}><Check size={20} aria-hidden="true" /><span><span className="t-base">{t}</span><span className="t-xs mut">{d}</span></span></div>)}
         </div>}
@@ -1164,17 +1166,20 @@ function SolDetalle({ st, up, p, back, tab, go }) {
 }
 
 /* ---------- Avisos / Perfil ---------- */
-function Avisos({ st, up, go }) {
-  const [t, setT] = useState('t')
+function Avisos({ st, up, go, p }) {
+  const [t, setT] = useState(p.tab || 't')
   const rd = st.read || [], mark = id => up(s2 => ({ read: [...new Set([...(s2.read || []), id])] }))
   const unr = st.notices.filter(n => porLeer(n, rd)), unrM = unr.filter(n => n.kind === 'man')
   const mans = st.notices.filter(n => n.kind === 'man'), avs = st.notices.filter(n => n.kind !== 'man')
   const urg = avs.find(n => n.kind === 'urg')
+  const pend = pendCons(st)
   return (
     <>
       <TabHeader title="Avisos" right={<button className="tile ib" aria-label="Ajustes de notificaciones" onClick={() => go('ajustes')}><Settings size={20} /></button>} />
       <div className="scroll nav-pad" style={{ paddingTop: 4, gap: 16 }}>
-        <Tabs items={[['t', 'Todos', unr.length > 0 ? unr.length : undefined], ['m', 'Mantención', unrM.length > 0 ? unrM.length : undefined]]} value={t} onChange={setT} />
+        <Tabs items={[['t', 'Todos', unr.length > 0 ? unr.length : undefined], ['m', 'Mantención', unrM.length > 0 ? unrM.length : undefined], ['c', 'Consultas', pend.length > 0 ? pend.length : undefined]]} value={t} onChange={setT} />
+        {t === 'c' ? <Consultas st={st} go={go} /> : <>
+        {t === 't' && pend.length > 0 && <Sum pri icon={Vote} label="Consultas de administración" value={`${pend.length} por responder`} detail={`${pend[0].t} · cierra el ${pend[0].cierra}`} onClick={() => setT('c')} />}
         {st.notices.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 24 }}><span className="tile" style={{ width: 96, height: 96 }}><Bell size={40} strokeWidth={1.6} /></span><span className="t-lg" style={{ marginTop: 8 }}>No tienes avisos</span><span className="t-sm mut" style={{ textAlign: 'center' }}>Cuando administración publique algo, lo verás aquí. Los anteriores quedan guardados en esta sección.</span></div>}
         {t === 't' ? <>
           {avs.map(n => <Notice key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}
@@ -1183,7 +1188,127 @@ function Avisos({ st, up, go }) {
           <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>
           {urg && <Notice n={{ ...urg, date: null }} read={rd.includes(urg.id)} onRead={() => mark(urg.id)} />}
           {mans.map(n => <ManCard key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}</>}
+        </>}
       </div></>)
+}
+
+/* ---------- Consultas y encuestas (las crea administración en Comunidad → Consultas) ---------- */
+const CTIPO = { vinculante: [Vote, 'Votación oficial'], opinion: [ListChecks, 'Encuesta de opinión'], satisfaccion: [Star, 'Encuesta de satisfacción'] }
+const pendCons = st => (st.consultas || []).filter(c => !c.cerrada && c.voto == null)
+const coma = x => String(x).replace('.', ',')
+const debe = st => !!(st.sim && st.sim.vencido) && st.bills.length > 0
+function ConsultaCard({ c, onClick }) {
+  const [I, tl] = CTIPO[c.tipo], hecha = c.voto != null
+  return (
+    <button onClick={onClick} className="card s col" style={{ gap: 12, border: 0, textAlign: 'left', width: '100%' }}>
+      <div className="row" style={{ gap: 12, alignItems: 'flex-start' }}><Tile icon={I} size={40} ico={18} pri={!hecha && !c.cerrada} /><div className="col" style={{ flex: 1, gap: 4 }}><span className="t-base" style={{ fontWeight: 400 }}>{c.t}</span><span className="t-xs mut">{tl}</span></div><ChevronRight size={16} color="var(--content-muted)" style={{ marginTop: 4 }} /></div>
+      <div className="row t-xs" style={{ gap: 6, color: 'var(--content-muted)' }}>
+        {c.cerrada ? <>Cerró el {c.cierra} · {c.respuestas} respuestas</> : hecha ? <><Check size={16} aria-hidden="true" />Respondiste · cierra el {c.cierra}</> : <><Clock size={16} aria-hidden="true" /><span style={{ color: 'var(--content)', fontWeight: 510 }}>Cierra el {c.cierra}</span></>}
+      </div>
+    </button>)
+}
+function Consultas({ st, go }) {
+  const all = st.consultas || [], pend = pendCons(st)
+  const hechas = all.filter(c => !c.cerrada && c.voto != null), cerr = all.filter(c => c.cerrada)
+  const L = (t, l) => l.length > 0 && <><p className="sec" style={{ marginBottom: -4 }}>{t}</p>{l.map(c => <ConsultaCard key={c.id} c={c} onClick={() => go('consulta', { id: c.id })} />)}</>
+  return (<>
+    <p className="t-xs mut" style={{ margin: 0 }}>Administración te pregunta tu opinión sobre el edificio. Las votaciones oficiales valen como una reunión de copropietarios.</p>
+    {all.length === 0 && <div className="sum"><Tile icon={Vote} /><span className="b"><span className="t-lg">Sin consultas</span><span className="t-xs mut">Cuando administración haga una votación o encuesta, la verás aquí.</span></span></div>}
+    {L('Por responder', pend)}{L('Respondidas', hechas)}{L('Cerradas', cerr)}
+  </>)
+}
+function Opcion({ on, onClick, children, sub }) {
+  return (
+    <button role="radio" aria-checked={on} className={'opt' + (on ? ' on' : '')} onClick={onClick}>
+      <span aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 11, flex: 'none', border: '2px solid ' + (on ? 'var(--primary)' : 'var(--border-strong)'), display: 'grid', placeItems: 'center' }}>{on && <i style={{ width: 10, height: 10, borderRadius: 5, background: 'var(--primary)' }} />}</span>
+      <span className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{children}</span>{sub && <span className="t-xs mut">{sub}</span>}</span>
+    </button>)
+}
+function Barra({ t, n, total, mia }) {
+  const pc = total ? Math.round(n / total * 100) : 0
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <div className="row t-sm" style={{ gap: 8 }}><span style={{ flex: 1, fontWeight: mia ? 510 : 400 }}>{t}{mia && <span className="mut" style={{ fontWeight: 400 }}> · tu respuesta</span>}</span><span className="mut">{pc}%</span></div>
+      <div style={{ height: 8, borderRadius: 4, background: 'var(--border)' }}><div style={{ width: pc + '%', height: '100%', borderRadius: 4, background: mia ? 'var(--primary)' : 'var(--content-muted)' }} /></div>
+    </div>)
+}
+function ConsultaDetalle({ st, up, p, back, replace, toast, go }) {
+  const c = (st.consultas || []).find(x => x.id === p.id)
+  const [sel, setSel] = useState(null)
+  const [txt, setTxt] = useState('')
+  const [ask, setAsk] = useState(false)
+  if (!c) return null
+  const [I, tl] = CTIPO[c.tipo], hecha = c.voto != null, abierta = !c.cerrada && !hecha
+  const bloq = c.tipo === 'vinculante' && debe(st)
+  const send = () => {
+    up(s => ({ consultas: s.consultas.map(x => (x.id === c.id ? { ...x, voto: sel, comentario: txt.trim(), fecha: 'Hoy, ' + hhmm() } : x)) }))
+    replace('consultaOk', { id: c.id })
+  }
+  const opsV = ['Acepto', 'Rechazo']
+  return (
+    <>
+      <Header title={c.tipo === 'vinculante' ? 'Votación' : 'Encuesta'} onBack={back} />
+      <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
+        <div className="col" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><span className="tag"><I size={12} aria-hidden="true" />{tl}</span><span className="tag">{c.cerrada ? 'Cerrada' : hecha ? 'Respondida' : 'Abierta'}</span></div>
+          <h2 className="t-lg" style={{ margin: 0, fontWeight: 400 }}>{c.t}</h2>
+          <span className="t-xs mut">N° {c.id} · {c.cerrada ? 'Cerró' : 'Cierra'} el {c.cierra}</span>
+        </div>
+
+        {c.tipo === 'vinculante' && <>
+          <div className="card s col" style={{ gap: 4 }}><KV k="Reunión informativa" v={c.reunion} /><KV k="Plazo para votar" v={'Hasta el ' + c.cierra} /><KV k="Ya votaron" v={`${c.votaron + (hecha ? 1 : 0)} de ${c.habiles} deptos`} /></div>
+          <button className="sum" onClick={() => toast('Documento de ejemplo: en la demo no se abre')}><Tile icon={FileText} size={40} ico={18} /><span className="b"><span className="t-xs mut">Antecedentes</span><span className="t-sm">{c.archivo}</span></span><ChevronRight size={16} color="var(--content-muted)" /></button>
+          <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Info size={16} style={{ flex: 'none' }} />Votan los propietarios al día en sus gastos comunes, un voto por departamento. Tu voto lleva tu nombre porque el acuerdo debe quedar registrado.</div>
+        </>}
+        {c.tipo === 'opinion' && <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Info size={16} style={{ flex: 'none' }} />Sirve para conocer la opinión del edificio. No obliga a la administración.</div>}
+        {c.tipo === 'satisfaccion' && !c.cerrada && <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><ShieldCheck size={16} style={{ flex: 'none' }} />Es anónima: administración ve el puntaje y el comentario, sin tu nombre.</div>}
+
+        {abierta && bloq && <div className="card s col" style={{ gap: 12 }}><span className="t-sm" style={{ fontWeight: 510 }}>Para votar, ponte al día</span><span className="t-xs mut">Tienes gastos comunes vencidos. Cuando pagues, podrás votar hasta el {c.cierra}.</span><Btn v="dark" onClick={() => go('pagar')}>Ir a pagar</Btn></div>}
+        {abierta && !bloq && <div className="col" role="radiogroup" aria-label="Tu respuesta" style={{ gap: 8 }}>
+          {c.tipo === 'vinculante' && <><span className="lbl">Tu voto</span>{opsV.map(o => <Opcion key={o} on={sel === o} onClick={() => setSel(o)}>{o}</Opcion>)}</>}
+          {c.tipo === 'opinion' && <><span className="lbl">Elige una opción</span>{c.opciones.map((o, i) => <Opcion key={o} on={sel === i} onClick={() => setSel(i)}>{o}</Opcion>)}</>}
+          {c.tipo === 'satisfaccion' && <>
+            <span className="lbl" style={{ textAlign: 'center' }}>¿Cómo evalúas el servicio de {c.servicio.toLowerCase()}?</span><Stars v={sel || 0} onChange={setSel} />
+            <div style={{ marginTop: 8 }}><label className="lbl" htmlFor="cs-c" style={{ marginBottom: 8 }}>Comentario <span className="mut">(opcional)</span></label><textarea id="cs-c" className="field" rows={3} placeholder="¿Qué salió bien o qué mejorarías?" value={txt} onChange={e => setTxt(e.target.value)} /></div></>}
+        </div>}
+
+        {hecha && <div className="card s col" style={{ gap: 12 }}>
+          <div className="row" style={{ gap: 8 }}><CircleCheck size={20} color="var(--primary)" aria-hidden="true" /><span className="t-sm" style={{ fontWeight: 510, flex: 1 }}>{c.tipo === 'vinculante' ? `Votaste: ${c.voto}` : c.tipo === 'opinion' ? 'Ya respondiste' : `Tu evaluación: ${c.voto} de 5`}</span><span className="t-xs mut">{c.fecha}</span></div>
+          {c.tipo === 'vinculante' && <span className="t-xs mut">El resultado se informa cuando cierre la votación, el {c.cierra}.</span>}
+          {c.tipo === 'opinion' && <div className="col" style={{ gap: 12 }}><span className="t-xs mut">Así van las respuestas ({c.votos.reduce((a, b) => a + b, 0) + 1} de {c.total} deptos)</span>{c.opciones.map((o, i) => <Barra key={o} t={o} n={c.votos[i] + (c.voto === i ? 1 : 0)} total={c.votos.reduce((a, b) => a + b, 0) + 1} mia={c.voto === i} />)}</div>}
+          {c.tipo === 'satisfaccion' && <span className="t-xs mut">Gracias. Administración verá los resultados cuando cierre la encuesta, el {c.cierra}.</span>}
+        </div>}
+
+        {c.cerrada && c.tipo === 'satisfaccion' && <div className="card s col" style={{ gap: 12 }}>
+          <span className="t-xs mut">Resultado</span>
+          <div className="row" style={{ gap: 12, alignItems: 'baseline' }}><span style={{ fontSize: '2.25rem', lineHeight: 1 }}>{coma(c.promedio)}</span><span className="t-sm mut">de 5 · {c.respuestas} respuestas</span></div>
+          {(c.comentarios || []).length > 0 && <div className="col" style={{ gap: 8 }}><span className="t-xs mut">Algunos comentarios</span>{c.comentarios.map(x => <span key={x} className="t-sm">“{x}”</span>)}</div>}
+        </div>}
+      </div>
+      {abierta && !bloq && <Foot><Btn disabled={sel == null || (c.tipo === 'satisfaccion' && !sel)} onClick={() => (c.tipo === 'vinculante' ? setAsk(true) : send())}>{c.tipo === 'vinculante' ? 'Votar' : 'Enviar respuesta'}</Btn></Foot>}
+      {ask && <Sheet onClose={() => setAsk(false)}>
+        <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 510 }}>¿Votar «{sel}»?</h2>
+        <p className="t-xs mut" style={{ margin: '0 0 8px' }}>Tu voto queda registrado con tu nombre y no se puede cambiar.</p>
+        <Btn onClick={() => { setAsk(false); send() }}>Sí, votar</Btn><Btn v="dark" onClick={() => setAsk(false)}>Revisar de nuevo</Btn></Sheet>}
+    </>)
+}
+function ConsultaOk({ st, p, tab, under }) {
+  const c = (st.consultas || []).find(x => x.id === p.id)
+  if (!c) return null
+  const v = c.tipo === 'vinculante'
+  return (
+    <>
+      <div className="scroll center" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 48px)', gap: 12 }}>
+        <Success /><h1 className="rt">{v ? 'Voto registrado' : 'Respuesta enviada'}</h1>
+        <p className="t-xs mut" style={{ margin: 0 }}>{v ? 'Gracias por participar en la decisión del edificio.' : 'Gracias por darnos tu opinión.'}</p>
+        <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}>
+          <KV k="N° de consulta" v={c.id} />
+          <KV k="Tu respuesta" v={c.tipo === 'opinion' ? c.opciones[c.voto] : c.tipo === 'satisfaccion' ? `${c.voto} de 5` : c.voto} />
+          <KV k="Fecha" v={c.fecha} />
+          <KV k={v ? 'Resultado' : 'Cierra'} v={v ? `Se informa el ${c.cierra}` : `El ${c.cierra}`} />
+        </div>
+      </div>
+      <Foot nb><Btn v="inv" onClick={() => under(['avisos', { tab: 'c' }], 'consulta', { id: c.id })}>Ver mi respuesta</Btn><Btn v="dark" onClick={() => tab('avisos', { tab: 'c' })}>Volver a consultas</Btn></Foot></>)
 }
 function Ajustes({ st, up, back }) {
   const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
