@@ -1169,25 +1169,20 @@ function SolDetalle({ st, up, p, back, tab, go }) {
 function Avisos({ st, up, go, p }) {
   const [t, setT] = useState(p.tab || 't')
   const rd = st.read || [], mark = id => up(s2 => ({ read: [...new Set([...(s2.read || []), id])] }))
-  const unr = st.notices.filter(n => porLeer(n, rd)), unrM = unr.filter(n => n.kind === 'man')
+  const unr = st.notices.filter(n => porLeer(n, rd))
   const mans = st.notices.filter(n => n.kind === 'man'), avs = st.notices.filter(n => n.kind !== 'man')
-  const urg = avs.find(n => n.kind === 'urg')
   const pend = pendCons(st)
+  // Dos pestañas: lo que administración informa (avisos y mantenciones) y lo que pregunta (consultas)
   return (
     <>
       <TabHeader title="Avisos" right={<button className="tile ib" aria-label="Ajustes de notificaciones" onClick={() => go('ajustes')}><Settings size={20} /></button>} />
       <div className="scroll nav-pad" style={{ paddingTop: 4, gap: 16 }}>
-        <Tabs items={[['t', 'Todos', unr.length > 0 ? unr.length : undefined], ['m', 'Mantención', unrM.length > 0 ? unrM.length : undefined], ['c', 'Consultas', pend.length > 0 ? pend.length : undefined]]} value={t} onChange={setT} />
+        <Tabs items={[['t', 'Avisos', unr.length > 0 ? unr.length : undefined], ['c', 'Consultas', pend.length > 0 ? pend.length : undefined]]} value={t} onChange={setT} />
         {t === 'c' ? <Consultas st={st} go={go} /> : <>
-        {t === 't' && pend.length > 0 && <Sum pri icon={Vote} label="Consultas de administración" value={`${pend.length} por responder`} detail={`${pend[0].t} · cierra el ${pend[0].cierra}`} onClick={() => setT('c')} />}
         {st.notices.length === 0 && <div className="col center" style={{ gap: 12, paddingTop: 24 }}><span className="tile" style={{ width: 96, height: 96 }}><Bell size={40} strokeWidth={1.6} /></span><span className="t-lg" style={{ marginTop: 8 }}>No tienes avisos</span><span className="t-sm mut" style={{ textAlign: 'center' }}>Cuando administración publique algo, lo verás aquí. Los anteriores quedan guardados en esta sección.</span></div>}
-        {t === 't' ? <>
-          {avs.map(n => <Notice key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}
-          <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>
-          {mans.map(n => <ManCard key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}</> : <>
-          <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>
-          {urg && <Notice n={{ ...urg, date: null }} read={rd.includes(urg.id)} onRead={() => mark(urg.id)} />}
-          {mans.map(n => <ManCard key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}</>}
+        {avs.map(n => <Notice key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}
+        {mans.length > 0 && <p className="sec" style={{ marginBottom: -4 }}>Mantenciones</p>}
+        {mans.map(n => <ManCard key={n.id} n={n} read={rd.includes(n.id)} onRead={() => mark(n.id)} />)}
         </>}
       </div></>)
 }

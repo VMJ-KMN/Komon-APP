@@ -528,6 +528,3 @@ button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-cal
 /* Rectángulos grises: brillo muy suave y borde fino, como en la plataforma de administración */
 .gcard{background:var(--muted)}
 .card,.sum,.opt,.hecho>div,.gcard{background-image:linear-gradient(155deg,color-mix(in srgb,var(--content) 5%,transparent),transparent 65%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--content) 10%,transparent)}
-
-/* Tres pestañas (Avisos: Todos, Mantención, Consultas): que quepan en teléfonos angostos */
-.tabs:has(> :nth-child(3)) button{flex:1 1 auto;padding:0 6px;gap:4px;min-width:0}
