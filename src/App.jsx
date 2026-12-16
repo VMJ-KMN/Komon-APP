@@ -3,6 +3,8 @@ import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, Qr
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, SuccessPuntos, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials, vibrar } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT, CONSERJES } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
+import '@fontsource-variable/figtree'
+import '@fontsource-variable/bricolage-grotesque'
 
 const LS = 'komon-demo-v9'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
@@ -785,7 +787,7 @@ function Finanzas({ st, go }) {
         {total > 0 ? <>
           <div className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ justifyContent: 'space-between' }}><span className="t-sm mut">Saldo de noviembre</span>{(st.sim && st.sim.vencido) ? <Dot c="#dc2626" t="Vencido" /> : <Dot c="#f59e0b" t="Por vencer" />}</div>
-            <div style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(total)}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(total)}</div>
             <div className="row t-sm mut" style={{ gap: 8 }}><Cal size={16} />{(st.sim && st.sim.vencido) ? 'Venció el 10 de noviembre de 2026' : 'Vence el 10 de diciembre de 2026'}</div>
             {(st.sim && st.sim.vencido) && <div className="row t-xs" style={{ gap: 8, color: 'var(--err)', alignItems: 'flex-start' }}><TriangleAlert size={16} style={{ flexShrink: 0 }} />Tu pago está atrasado. Págalo hoy para evitar intereses por mora.</div>}
             <Btn onClick={() => go('confPago', { method: 'Tarjeta ····4821' })}>Pagar con tarjeta ····4821</Btn>
@@ -798,7 +800,7 @@ function Finanzas({ st, go }) {
           </div></> :
           <div className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ justifyContent: 'space-between' }}><span className="t-sm mut">Estás al día</span><Dot c="#16a34a" t="Al día" /></div>
-            <div style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>$0</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>$0</div>
             <div className="row t-sm mut" style={{ gap: 8 }}><Cal size={16} />Próximo cobro: 10 de diciembre de 2026</div>
           </div>}
         <div className="row" style={{ justifyContent: 'space-between', marginBottom: -12 }}><span className="sec" style={{ color: 'var(--content)' }}>Pagos anteriores</span><button className="lnk" onClick={() => go('historial')}>Ver historial</button></div>
@@ -843,7 +845,7 @@ function Pagar({ st, back, go }) {
     <>
       <Header title="Pagar" onBack={back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 20 }}>
-        <div className="col" style={{ gap: 4 }}><span className="t-xs mut">Total a pagar</span><span style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(total)}</span><span className="t-xs mut">Gastos comunes · Noviembre 2026</span></div>
+        <div className="col" style={{ gap: 4 }}><span className="t-xs mut">Total a pagar</span><span style={{ fontFamily: 'var(--font-display)', fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(total)}</span><span className="t-xs mut">Gastos comunes · Noviembre 2026</span></div>
         <span className="t-sm" style={{ marginBottom: -8 }}>Elige cómo pagar</span>
         <div className="col" style={{ gap: 12 }}>
           {opts.map(([k, I, t, s]) => <button key={k} className={'opt' + (m === k ? ' on' : '')} onClick={() => setM(k)}><Tile icon={I} size={44} ico={20} /><span className="col" style={{ flex: 1, gap: 2 }}><span className="t-base" style={{ fontWeight: 400 }}>{t}</span><span className="t-xs mut">{s}</span></span><span className={'radio' + (m === k ? ' on' : '')} /></button>)}
@@ -888,7 +890,7 @@ function PagoOk({ st, p, tab, toast }) {
     <>
       <div className="scroll center" style={{ justifyContent: 'safe center', paddingTop: 'calc(env(safe-area-inset-top) + 16px)', gap: 12 }}>
         <SuccessPuntos /><h1 className="rt">Pago realizado</h1>
-        <div style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</div>
         <p className="t-xs mut" style={{ margin: 0 }}>Gastos comunes de noviembre 2026</p>
         <div className="card s" style={{ width: '100%', padding: '12px 24px', marginTop: 8 }}><KV k="N° de comprobante" v={c.ref} /><KV k="Fecha" v={c.date} /><KV k="Método" v={c.method} /></div>
       </div>
@@ -904,7 +906,7 @@ function Comprobante({ st, p, back, toast }) {
     <>
       <Header title="Comprobante" onBack={back} />
       <div className="scroll" style={{ paddingTop: 4, gap: 16 }}>
-        <div className="card center col" style={{ gap: 8 }}><span className="tile" style={{ width: 40, height: 40, background: 'var(--success)' }}><Check size={22} /></span><span className="t-sm mut">Pago aprobado</span><span style={{ fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</span></div>
+        <div className="card center col" style={{ gap: 8 }}><span className="tile" style={{ width: 40, height: 40, background: 'var(--success)' }}><Check size={22} /></span><span className="t-sm mut">Pago aprobado</span><span style={{ fontFamily: 'var(--font-display)', fontSize: '2.25rem', lineHeight: '2.75rem', fontWeight: 590 }}>{money(c.v)}</span></div>
         <div className="card"><KV k="N° de comprobante" v={c.ref} /><KV k="Fecha" v={c.date} /><KV k="Método" v={c.method} /><KV k="Departamento" v="Los Aromos · 304" /></div>
         <div className="card"><KV k="Gasto común y fondo" v={money(g - ge)} />{ge > 0 && <KV k="Gasto extraordinario" v={money(ge)} />}<KV k="Agua y gas" v={money(c.v - g)} /><div className="hr" /><div className="kv" style={{ fontSize: '1rem' }}><b>Total pagado</b><b>{money(c.v)}</b></div></div>
       </div>
@@ -1276,7 +1278,7 @@ function ConsultaDetalle({ st, up, p, back, replace, toast, go }) {
 
         {c.cerrada && c.tipo === 'satisfaccion' && <div className="card s col" style={{ gap: 12 }}>
           <span className="t-xs mut">Resultado</span>
-          <div className="row" style={{ gap: 12, alignItems: 'baseline' }}><span style={{ fontSize: '2.25rem', lineHeight: 1 }}>{coma(c.promedio)}</span><span className="t-sm mut">de 5 · {c.respuestas} respuestas</span></div>
+          <div className="row" style={{ gap: 12, alignItems: 'baseline' }}><span style={{ fontFamily: 'var(--font-display)', fontSize: '2.25rem', lineHeight: 1 }}>{coma(c.promedio)}</span><span className="t-sm mut">de 5 · {c.respuestas} respuestas</span></div>
           {(c.comentarios || []).length > 0 && <div className="col" style={{ gap: 8 }}><span className="t-xs mut">Algunos comentarios</span>{c.comentarios.map(x => <span key={x} className="t-sm">“{x}”</span>)}</div>}
         </div>}
       </div>
