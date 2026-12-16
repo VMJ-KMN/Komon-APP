@@ -20,7 +20,7 @@ export default function App() {
   const [stack, setStack] = useState([{ s: st.onboarded ? 'home' : 'onb' }])
   // Al abrir la app (si ya pasó la bienvenida) se ve la animación del logo; un toque la salta
   const [splash, setSplash] = useState(() => (st.onboarded && !(st.a11y && st.a11y.motion === 'reducir') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'on' : null)
-  useEffect(() => { if (!splash) return; const t = setTimeout(() => setSplash(x => x === 'on' ? 'out' : x), 2500), t2 = setTimeout(() => setSplash(null), 2900); return () => { clearTimeout(t); clearTimeout(t2) } }, [])
+  useEffect(() => { if (!splash) return; const t = setTimeout(() => setSplash(x => x === 'on' ? 'out' : x), 800), t2 = setTimeout(() => setSplash(null), 1100); return () => { clearTimeout(t); clearTimeout(t2) } }, [])
   const [toast, setToast] = useState(null)
   useEffect(() => { try { localStorage.setItem(LS, JSON.stringify(st)) } catch (e) {} }, [st])
   const [toastOut, setToastOut] = useState(false)
@@ -93,7 +93,7 @@ export default function App() {
   return (
     <div className="stage"><div className={'phone' + (cur.s === 'home' && homeVar(st.sim) !== 'orig' ? ' home' + (homeVar(st.sim) === 'gris' ? ' gris' : '') : '')}>
       <div className="sbar" aria-hidden="true"><Reloj /><span className="ind"><span style={{ display: 'flex', gap: 2, alignItems: 'flex-end' }}>{[4, 6, 8, 10].map(h => <i key={h} style={{ width: 3, height: h, borderRadius: 1, background: 'var(--content)' }} />)}</span><Wifi size={17} /><span style={{ position: 'relative', width: 27, height: 13 }}><i style={{ position: 'absolute', left: 0, top: 0, width: 24, height: 12, border: '1px solid var(--content-muted)', borderRadius: 4 }} /><i style={{ position: 'absolute', left: 2, top: 2, width: 20, height: 8, borderRadius: 2.5, background: 'var(--content)' }} /><i style={{ position: 'absolute', left: 25, top: 4, width: 2, height: 4, borderRadius: 1, background: 'var(--content-muted)' }} /></span></span></div>
-      <div className={'scr ' + dir.current} key={cur.s + ':' + stack.length}><S {...A} /></div>
+      <div className={'scr ' + dir.current + (cur.s === 'home' ? ' inicio' : '')} key={cur.s + ':' + stack.length}><S {...A} /></div>
       <div className="hind" aria-hidden="true"><i /></div>
       {showNav && <>
         <div className="fade" />
@@ -106,7 +106,7 @@ export default function App() {
         </nav></>}
       {toast && (typeof toast === 'object' ? <div className={'toast err' + (toastOut ? ' out' : '')} role="alert"><span className="ti"><TriangleAlert size={16} aria-hidden="true" /></span><span>{toast.m}</span></div> : <div className={'toast' + (toastOut ? ' out' : '')} role="status"><span className="ti"><Check size={16} strokeWidth={2.5} aria-hidden="true" /></span><span>{toast}</span></div>)}
       <div className="sr" role="status" aria-live="polite">{live}</div>
-      {splash && <div className={'ob0 ob-inicio intro splash' + (splash === 'out' ? ' out' : '')} aria-hidden="true" onPointerDown={() => { setSplash('out'); setTimeout(() => setSplash(null), 300) }}><div className="ob0-top"><Puntos /><LogoAnim animar /></div></div>}
+      {splash && <div className={'ob0 ob-inicio splash' + (splash === 'out' ? ' out' : '')} aria-hidden="true" onPointerDown={() => { setSplash('out'); setTimeout(() => setSplash(null), 300) }}><div className="ob0-top"><Puntos /><LogoAnim /></div></div>}
     </div></div>
   )
 }
@@ -201,7 +201,7 @@ function Onb({ st, up, tab }) {
   }, [])
   const finish = () => { const k = pushed.current; pushed.current = 0; up(() => ({ onboarded: true, sw: sinAvisos.current ? { ...sw, pases: false, paq: false, fin: false } : sw })); tab('home'); if (k > 0) setTimeout(() => history.go(-k), 0) }
   const slides = [
-    [House, 'Lo que compartimos, en sintonía','Komón es la forma simple de gestionar tu edificio: visitas, pagos, paquetes y reservas en un solo lugar.'],
+    [House, 'Lo que compartimos, en sintonía','Recibe los avisos, sigue tus solicitudes y coordina visitas, paquetes y reservas. Tus gastos comunes también están aquí.'],
     [QrCode, 'Invita sin llamar a conserjería', 'Crea un pase con QR en segundos y revócalo cuando quieras.'],
     [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes. Retira tus paquetes con un código, en el locker o en conserjería.'],
     [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
@@ -218,10 +218,11 @@ function Onb({ st, up, tab }) {
     <div className={'ob0 ob-inicio' + (intro ? ' intro' : '')} ref={ob} onPointerDown={skipIntro}>
       <div className="ob0-top"><Puntos /><LogoAnim animar={intro} /></div>
       <div className="ob0-sheet">
-        <h1>{slides[0][1]}</h1>
+        <h1 style={{ whiteSpace: 'pre-line' }}>{slides[0][1].replace(', ', ',\n')}</h1>
         <p>{slides[0][2]}</p>
-        <Btn onClick={() => adv(4)}>Comenzar</Btn>
-        <button className="lnk" style={{ minHeight: 44, alignSelf: 'center' }} onClick={() => adv(1)}>Ver cómo funciona</button>
+        {/* Es la primera vez: lo principal es conocer la app; saltar la explicación queda como opción */}
+        <Btn onClick={() => adv(1)}>Ver cómo funciona</Btn>
+        <button className="lnk" style={{ minHeight: 44, alignSelf: 'center' }} onClick={() => adv(4)}>Saltar la explicación</button>
       </div>
     </div>)
   if (n >= 1 && n <= 3) return (
@@ -1401,6 +1402,7 @@ function Accesib({ st, up, back }) {
         <div role="radiogroup" aria-label="Tema" className="col" style={{ gap: 12 }}>
           <span className="t-sm mut">Tema</span>
           <div className="tabs" style={{ marginBottom: 0 }}>
+            <i className="tabs-ind" aria-hidden="true" style={{ '--n': 3, '--i': Math.max(0, ['oscuro', 'claro', 'auto'].indexOf(A.theme)) }} />
             {[['oscuro', 'Oscuro'], ['claro', 'Claro'], ['auto', 'Automático']].map(([k, l]) => <button key={k} role="radio" aria-checked={A.theme === k} className={A.theme === k ? 'on' : ''} style={{ flex: 1 }} onClick={() => set({ theme: k })}>{l}</button>)}
           </div>
           <span className="t-xs mut">Automático sigue la configuración de tu teléfono.</span>

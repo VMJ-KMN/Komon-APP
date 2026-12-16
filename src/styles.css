@@ -109,7 +109,7 @@ html[data-theme=claro] .btn.dangert{color:#b91c1c}
 .ok{width:96px;height:96px;border-radius:48px;background:var(--success);display:flex;align-items:center;justify-content:center}
 .sw{width:51px;height:31px;border-radius:16px;border:0;background:var(--elevated);position:relative;flex:none}
 .sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;transition:left .15s}
-.sw.on{background:var(--primary)}.sw.on i{left:22px}
+.sw.on{background:var(--primary)}.sw.on i{transform:translateX(20px)}
 .radio{width:24px;height:24px;border-radius:12px;border:2px solid var(--border-strong);display:flex;align-items:center;justify-content:center;flex:none}
 .radio.on{border-color:var(--primary)}.radio.on:after{content:'';width:10px;height:10px;border-radius:5px;background:var(--primary)}
 .opt{width:100%;text-align:left;border:1px solid transparent;background:var(--muted);border-radius:var(--r-2xl);padding:16px;display:flex;align-items:center;gap:12px}
@@ -180,9 +180,10 @@ html[data-theme=claro] .logo-d{display:none}html[data-theme=claro] .logo-l{displ
 @keyframes inR{from{opacity:0;transform:translateX(18px)}}
 @keyframes inL{from{opacity:0;transform:translateX(-18px)}}
 @keyframes inU{from{opacity:0;transform:translateY(8px)}}
-.scroll>*{animation:rise .38s var(--ease) both}
-.scroll>*:nth-child(2){animation-delay:.035s}.scroll>*:nth-child(3){animation-delay:.07s}.scroll>*:nth-child(4){animation-delay:.105s}
-.scroll>*:nth-child(5){animation-delay:.14s}.scroll>*:nth-child(6){animation-delay:.175s}.scroll>*:nth-child(n+7){animation-delay:.21s}
+/* Las tarjetas aparecen una tras otra solo en el Inicio; en el resto entra la pantalla completa */
+.scr.inicio .scroll>*{animation:rise .38s var(--ease) both}
+.scr.inicio .scroll>*:nth-child(2){animation-delay:.035s}.scr.inicio .scroll>*:nth-child(3){animation-delay:.07s}.scr.inicio .scroll>*:nth-child(4){animation-delay:.105s}
+.scr.inicio .scroll>*:nth-child(n+5){animation-delay:.14s}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .btn,.chip,.opt,.day,.tabs button,.nav button,.fab,.card.s,.tile,.av,.hdr .back,.wk{transition:transform .15s var(--ease),background-color .2s,color .2s,border-color .2s,opacity .2s}
 .btn:active,.chip:active,.opt:active,.day:active,.fab:active,.card.s:active{transform:scale(.97)}
@@ -213,7 +214,7 @@ html[data-motion=reducir] .luces i,html[data-motion=reducir] .luces .ok,html[dat
 .toast{animation:toastIn .4s var(--ease)}.toast.out{animation:toastOut .26s var(--ease-io) forwards}
 @keyframes toastOut{to{transform:translateY(-12px);opacity:0}}
 @keyframes toastIn{from{transform:translateY(-16px);opacity:0}}
-.sw i{transition:left .2s var(--ease)}.sw{transition:background-color .2s}
+.sw i{transition:transform .2s var(--ease)}.sw{transition:background-color .2s}
 /* El indicador de carga siempre gira (también con "reducir movimiento", más lento) */
 .scroll>.spin,.spin{animation:rot .8s linear infinite!important;animation-delay:0s!important}
 html[data-motion=reducir] .spin{animation-duration:1.6s!important;animation-iteration-count:infinite!important}
@@ -311,9 +312,11 @@ html[data-theme=claro] .phone.home.gris:not(.sb-scrolled) .sbar i{background:#f3
 .qrg{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;aspect-ratio:1}
 .qrg .q{border-radius:2px;background:#ecece9;animation:qpop .4s var(--ease) both}
 .qrg .q.on{background:#1b1d1b}
-@keyframes qpop{from{transform:scale(0);opacity:0}}
-.scan{position:absolute;left:-6px;right:-6px;height:3px;border-radius:2px;background:var(--primary);box-shadow:0 0 14px 3px color-mix(in srgb,var(--primary) 70%,transparent);animation:scanmv 3s var(--ease-io) 1s infinite}
-@keyframes scanmv{0%,100%{top:0}50%{top:calc(100% - 3px)}}
+@keyframes qpop{from{transform:scale(.5);opacity:0}}
+/* La línea de escaneo se desplaza (no cambia su posición en la página): más fluida */
+.scan{position:absolute;left:-6px;right:-6px;top:0;bottom:0;pointer-events:none;animation:scanmv 3s var(--ease-io) 1s infinite}
+.scan::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:2px;background:var(--primary);box-shadow:0 0 14px 3px color-mix(in srgb,var(--primary) 70%,transparent)}
+@keyframes scanmv{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(100% - 3px))}}
 .scb{position:absolute;right:6px;bottom:22px;width:56px;height:56px;border-radius:50%;background:var(--success);color:#fff;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.3)}
 .scb.s1{animation:bpop 5.2s var(--ease) 1.2s infinite both}
 @keyframes bpop{0%{transform:scale(.4);opacity:0}10%{transform:scale(1.08);opacity:1}16%,86%{transform:scale(1);opacity:1}95%,100%{transform:scale(.7);opacity:0}}
@@ -532,3 +535,21 @@ button,[role=button]{-webkit-user-select:none;user-select:none;-webkit-touch-cal
 
 /* Sistema tipográfico común de las tres plataformas: Bricolage Grotesque para títulos y cifras, Figtree para lectura e interfaz */
 h1,h2,.rt,.obh,.pin{font-family:var(--font-display)}
+
+/* Reducir movimiento: sin desplazamientos, pero con desvanecidos cortos que ayudan a entender qué cambió */
+@keyframes fadeOut{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  html .scr,html .sheet-bg,html .sheet,html .hsheet,html .toast,html .ok{animation:fade .2s ease both!important}
+  html .toast.out{animation:fadeOut .2s ease forwards!important}
+  html .sheet-bg.out{transition-duration:.2s!important}
+}
+html[data-motion=reducir] .scr,html[data-motion=reducir] .sheet-bg,html[data-motion=reducir] .sheet,html[data-motion=reducir] .hsheet,html[data-motion=reducir] .toast,html[data-motion=reducir] .ok{animation:fade .2s ease both!important}
+html[data-motion=reducir] .toast.out{animation:fadeOut .2s ease forwards!important}
+html[data-motion=reducir] .sheet-bg.out{transition-duration:.2s!important}
+
+/* Pestañas: el fondo de la opción elegida se desliza hasta ella */
+.tabs{position:relative;isolation:isolate}
+.tabs button{position:relative;background:transparent}
+.tabs button::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--muted);z-index:-2}
+.tabs button.on{background:transparent}
+.tabs-ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - 4px * (var(--n) - 1)) / var(--n));border-radius:9999px;background:var(--content);z-index:-1;transform:translateX(calc(var(--i) * (100% + 4px)));transition:transform .25s var(--ease);pointer-events:none}
