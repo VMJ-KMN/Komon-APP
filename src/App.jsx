@@ -116,6 +116,24 @@ function Seg({ k, d }) {
   return <div className={'obseg' + (d ? ' d' : '')} role="img" aria-label={`Paso ${k} de 4`}>{[1, 2, 3, 4].map(i => <i key={i} className={i < k ? 'on' : i === k ? 'cur' : ''} />)}</div>
 }
 
+// Paso 1 · Comunicación: llega un aviso y se vota en una consulta
+function SceneAvisos() {
+  return (
+    <div className="scn">
+      <div className="scc avc" style={{ left: 12, top: 0, width: 216, padding: '12px 14px' }}>
+        <span className="pkgi"><CircleAlert size={20} /></span>
+        <div className="scl" style={{ marginTop: 0 }}><b className="t-base">Corte de agua</b><span>Urgente · martes 24</span></div>
+      </div>
+      <div className="scc" style={{ left: 12, top: 72, width: 216, padding: 14 }}>
+        <div className="scl" style={{ marginTop: 0, marginBottom: 10 }}><span>Consulta · cierra el 7 dic</span><b className="t-base">¿Cambiamos a luces LED?</b></div>
+        <div className="vop si"><i /><span>A favor</span></div>
+        <div className="vop"><i /><span>En contra</span></div>
+      </div>
+      <span className="scb s1" style={{ right: -6, bottom: 6 }}><Check size={26} strokeWidth={2.4} /></span>
+    </div>)
+}
+
+// Paso 2 · Coordinación: pase con QR para la visita y aviso del locker
 function SceneQR() {
   const cells = []
   const fnd = (r, c) => { for (const [a, b] of [[0, 0], [0, 4], [4, 0]]) if (r >= a && r < a + 3 && c >= b && c < b + 3) return (r === a + 1 && c === b + 1) ? 0 : 1; return null }
@@ -126,44 +144,31 @@ function SceneQR() {
   }
   return (
     <div className="scn">
-      <div className="scc" style={{ left: 40, top: 8, width: 160, padding: 18 }}>
+      <div className="scc" style={{ left: 56, top: 0, width: 128, padding: 12 }}>
         <div className="qrg">{cells}<i className="scan" /></div>
-        <div className="scl"><b>Pase de visita</b><span>Válido por 2 h</span></div>
+        <div className="scl" style={{ marginTop: 10 }}><b>Pase de visita</b></div>
       </div>
-      <span className="scb s1"><Check size={26} strokeWidth={2.4} /></span>
+      <div className="scc pkg" style={{ left: 12, top: 170, width: 216, padding: '12px 14px' }}>
+        <span className="pkgi"><Package size={20} /></span>
+        <div className="scl" style={{ marginTop: 0 }}><b className="t-base">Llegó tu paquete</b><span>Retíralo con tu código</span></div>
+      </div>
     </div>)
 }
 
+// Paso 3 · Pago: se paga y llega el comprobante
 function ScenePay() {
   return (
     <div className="scn">
-      <div className="scc" style={{ left: 18, top: 14, width: 204, padding: 16 }}>
-        <div className="scl" style={{ marginTop: 0 }}><span>Gasto común</span><b style={{ fontSize: '1.375rem' }}>$142.350</b></div>
+      <div className="scc" style={{ left: 12, top: 30, width: 216, padding: 16 }}>
+        <div className="scl" style={{ marginTop: 0 }}><span>Gasto común · noviembre</span><b style={{ fontSize: '1.375rem' }}>$105.130</b></div>
         <div className="paybtn"><em className="pa">Pagar</em><em className="pb"><Check size={16} strokeWidth={2.6} /> Pagado</em></div>
       </div>
-      <div className="scc pkg" style={{ left: 16, top: 166, width: 218, padding: '12px 14px' }}>
-        <span className="pkgi"><Package size={20} /></span>
-        <div className="scl" style={{ marginTop: 0 }}><b className="t-base">Llegó algo a tu locker</b><span>Retíralo cuando quieras</span></div>
+      <div className="scc cmp" style={{ left: 12, top: 164, width: 216, padding: '10px 14px' }}>
+        <span className="pkgi" style={{ background: 'var(--success)' }}><Receipt size={18} /></span>
+        <div className="scl" style={{ marginTop: 0 }}><b className="t-base">Comprobante listo</b><span>Te llegó al correo</span></div>
       </div>
     </div>)
 }
-
-function SceneRes() {
-  const cells = []
-  for (let i = 0; i < 21; i++) cells.push(<span key={i} className={i === 12 ? 'cd hit' : 'cd'} />)
-  return (
-    <div className="scn">
-      <div className="scc" style={{ left: 24, top: 14, width: 192, padding: 16 }}>
-        <div className="scl" style={{ marginTop: 0, marginBottom: 10 }}><b className="t-base">Noviembre</b></div>
-        <div className="calg">{cells}</div>
-      </div>
-      <div className="scc rchip" style={{ left: 20, top: 168, width: 200, padding: '10px 14px' }}>
-        <span className="pkgi" style={{ background: 'var(--success)' }}><Check size={18} strokeWidth={2.4} /></span>
-        <div className="scl" style={{ marginTop: 0 }}><b className="t-base">Quincho · sáb 21</b><span>13:00 – 17:00</span></div>
-      </div>
-    </div>)
-}
-
 // Hora de la barra de arriba (solo se ve en computador): la hora real del equipo
 const ahora = () => { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') }
 function Reloj() {
@@ -185,7 +190,7 @@ function Confetti() {
 
 function Onb({ st, up, tab }) {
   const [n, setN] = useState(0)
-  const [sw, setSw] = useState(st.sw)
+  const [sw, setSw] = useState({ avisos: true, ...st.sw })
   const sinAvisos = React.useRef(false) // eligió "Ahora no"
   const pushed = React.useRef(0), camino = React.useRef([])
   // Animación del logo: solo la primera vez que se ve la bienvenida; un toque la salta
@@ -199,20 +204,20 @@ function Onb({ st, up, tab }) {
     const f = () => { if (pushed.current > 0) { pushed.current -= 1; setN(camino.current.pop() || 0) } }
     window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f)
   }, [])
-  const finish = () => { const k = pushed.current; pushed.current = 0; up(() => ({ onboarded: true, sw: sinAvisos.current ? { ...sw, pases: false, paq: false, fin: false } : sw })); tab('home'); if (k > 0) setTimeout(() => history.go(-k), 0) }
+  const finish = () => { const k = pushed.current; pushed.current = 0; up(() => ({ onboarded: true, sw: sinAvisos.current ? { ...sw, avisos: false, pases: false, paq: false, fin: false } : sw })); tab('home'); if (k > 0) setTimeout(() => history.go(-k), 0) }
   const slides = [
     [House, 'Lo que compartimos, en sintonía','Recibe los avisos, sigue tus solicitudes y coordina visitas, paquetes y reservas. Tus gastos comunes también están aquí.'],
-    [QrCode, 'Invita sin llamar a conserjería', 'Crea un pase con QR en segundos y revócalo cuando quieras.'],
-    [Wallet, 'Todo al día, sin papeles', 'Paga tus gastos comunes. Retira tus paquetes con un código, en el locker o en conserjería.'],
-    [Cal, 'Reserva y pide ayuda', 'Reserva el quincho gratis y haz solicitudes con seguimiento.'],
+    [Bell, 'Entérate y participa', 'Recibe los avisos de la administración, vota en las consultas y sigue tus solicitudes.'],
+    [QrCode, 'Coordina sin llamar a conserjería', 'Crea pases con QR para tus visitas, retira tus paquetes con un código y reserva el quincho.'],
+    [Wallet, 'Tus gastos comunes, al día', 'Revisa el detalle del cobro y paga en segundos. El comprobante te llega al instante.'],
   ]
   const lab = ['Comenzar', 'Siguiente', 'Siguiente', 'Siguiente', 'Activar y continuar', 'Ir al Inicio']
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['avisos', 'Avisos del edificio', 'Comunicados y consultas'], ['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   const I = n <= 3 ? slides[n][0] : null
   const tx = React.useRef(null)
   const sw0 = e => { tx.current = e.touches[0].clientX }
   const sw1 = e => { if (tx.current == null) return; const dx = e.changedTouches[0].clientX - tx.current; tx.current = null; if (dx < -60 && n < 4) adv(n + 1); else if (dx > 60 && n > 0) prev() }
-  const Scene = [null, SceneQR, ScenePay, SceneRes][n]
+  const Scene = [null, SceneAvisos, SceneQR, ScenePay][n]
   const Dots = ({ k }) => <div className="row" style={{ gap: 8, justifyContent: 'center' }} role="img" aria-label={`Paso ${k} de 3`}>{[1, 2, 3].map(i => <span key={i} style={{ width: i === k ? 24 : 8, height: 8, borderRadius: 4, background: i === k ? 'var(--primary)' : 'var(--elevated)', transition: 'width .25s var(--ease), background-color .25s' }} />)}</div>
   if (n === 0) return (
     <div className={'ob0 ob-inicio' + (intro ? ' intro' : '')} ref={ob} onPointerDown={skipIntro}>
@@ -1309,12 +1314,12 @@ function ConsultaOk({ st, p, tab, under }) {
       <Foot nb><Btn v="inv" onClick={() => under(['avisos', { tab: 'c' }], 'consulta', { id: c.id })}>Ver mi respuesta</Btn><Btn v="dark" onClick={() => tab('avisos', { tab: 'c' })}>Volver a consultas</Btn></Foot></>)
 }
 function Ajustes({ st, up, back }) {
-  const rows = [['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['avisos', 'Avisos del edificio', 'Comunicados y consultas'], ['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   return (
     <>
       <Header title="Notificaciones" onBack={back} />
       <div className="scroll" style={{ paddingTop: 0 }}>
-        <div className="card s" style={{ padding: '0 16px' }}>{rows.map(([k, l, s], i) => <div key={k} className="row" style={{ minHeight: 68, gap: 12, borderTop: i ? '1px solid var(--border)' : 0 }}><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{l}</span><span className="t-xs mut">{s}</span></div><Switch label={l} on={st.sw[k]} onChange={() => up(s => ({ sw: { ...s.sw, [k]: !s.sw[k] } }))} /></div>)}</div>
+        <div className="card s" style={{ padding: '0 16px' }}>{rows.map(([k, l, s], i) => <div key={k} className="row" style={{ minHeight: 68, gap: 12, borderTop: i ? '1px solid var(--border)' : 0 }}><div className="col" style={{ flex: 1 }}><span className="t-base" style={{ fontWeight: 400 }}>{l}</span><span className="t-xs mut">{s}</span></div><Switch label={l} on={st.sw[k] !== false} onChange={() => up(s => ({ sw: { ...s.sw, [k]: s.sw[k] === false } }))} /></div>)}</div>
       </div></>)
 }
 function Perfil({ st, up, back, go, reset, toast }) {

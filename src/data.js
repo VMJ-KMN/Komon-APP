@@ -10,7 +10,7 @@ export const initial = () => ({
   onboarded: false,
   read: [],
   evals: [],
-  sw: { pases: true, paq: true, fin: true, face: false },
+  sw: { avisos: true, pases: true, paq: true, fin: true, face: false },
   passes: [
     { id: 'p1', name: 'Técnico de gas', kind: 'Técnico', when: '11:00 - 18:00', pin: '5286', rut: '12.345.678-9', created: 'Hoy, 10:40', valid: 'Hoy, 18:00', status: 'vigente', sentAt: 'Hoy, 10:42', inAt: 'Hoy, 11:05', inBy: 'Luis Araya' },
     { id: 'p2', name: 'Pedro Rojas', kind: 'Visita', when: '18:30 - 23:59', pin: '7743', rut: '5.323.567-3', created: 'Hoy, 18:30', valid: 'Hoy, 23:59', status: 'vigente', park: 'V-01', plate: 'KLMN45', sentAt: 'Hoy, 18:32' },
