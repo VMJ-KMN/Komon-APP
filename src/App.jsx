@@ -346,7 +346,7 @@ function Home({ under, st, go, tab }) {
         <div className={'hero' + (iv === 'gris' ? ' g' : '')}>
           {iv === 'gris' && <div className="twk" aria-hidden="true"><i /><i /><i /><i /></div>}
           <div className="hrow">
-            <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo" /><h1>Hola, Camila</h1><span className="t-sm">Los Aromos · Depto 304</span></div>
+            <div className="col" style={{ flex: 1, gap: 2, minWidth: 0 }}><img src="/logo-komon.svg" alt="Komón" className="hlogo hl-osc" /><img src="/logo-komon-claro.svg" alt="Komón" className="hlogo hl-cla" /><h1>Hola, Camila</h1><span className="t-sm">Los Aromos · Depto 304</span></div>
             <button className="av hbtn" aria-label="Perfil" onClick={() => go('perfil')} style={{ width: 40, height: 40, background: 'none', overflow: 'hidden', padding: 0, marginTop: -2 }}>{st.photo ? <img src={st.photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : 'CR'}</button>
           </div>
           <div className="glass row qas" style={{ gap: 4, alignItems: 'stretch' }}>
