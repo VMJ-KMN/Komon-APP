@@ -42,7 +42,7 @@ export const initial = () => ({
     { id: 'c5', concept: 'Junio 2026', v: 103090, date: '6 jul 2026, 09:50', short: '6 jul', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'KMN-000811' },
     { id: 'c6', concept: 'Mayo 2026', v: 92570, date: '8 jun 2026, 10:10', short: '8 jun', method: 'Tarjeta ····4821', m: 'Tarjeta', ref: 'KMN-000703' },
   ],
-  reservas: [{ id: 'r0', space: 'Quincho', date: new Date(2026, 10, 21).toISOString(), block: 'Almuerzo', from: '13:00', to: '17:00', ref: 'RSV-0412' }],
+  reservas: [{ id: 'r0', space: 'Quincho', date: new Date(2026, 10, 28).toISOString(), block: 'Noche', from: '18:00', to: '22:00', ref: 'RSV-0412' }],
   // Solicitudes con los tipos y estados de administración. ALT-031 es la alerta a la que Camila sumó su reporte
   reqs: [
     { id: 's1', cat: 'Falla en áreas comunes', title: 'Filtración en estacionamiento', desc: 'Cae agua sobre mi estacionamiento.', status: 1, created: '8 nov', ref: 'ALT-031', log: ['8 nov, 09:10', '21 nov · Administración: técnico el martes 24 a las 10:00'] },

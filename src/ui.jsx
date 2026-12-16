@@ -3,7 +3,8 @@ import { ArrowUpLeft, ChevronRight, ChevronLeft, Check, X } from 'lucide-react'
 
 export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 export const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
-export const TODAY = new Date(2026, 10, 21)
+// Hoy es el lunes 23 de noviembre de 2026, igual que en Administración y Conserjería
+export const TODAY = new Date(2026, 10, 23)
 export const key = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
 export const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
 export const dShort = d => `${cap(DIAS[d.getDay()].slice(0, 3))} ${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`

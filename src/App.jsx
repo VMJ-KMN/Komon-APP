@@ -6,7 +6,7 @@ import LogoAnim, { Puntos } from './LogoAnim.jsx'
 import '@fontsource-variable/figtree'
 import '@fontsource-variable/bricolage-grotesque'
 
-const LS = 'komon-demo-v9'
+const LS = 'komon-demo-v10'
 const load = () => { try { const s = JSON.parse(localStorage.getItem(LS)); if (s) return s } catch (e) {} return initial() }
 const dt = s => new Date(s)
 const hhmm = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
@@ -1029,7 +1029,9 @@ function Gestion({ st, go, p }) {
 function occ(date, name, st, space) {
   if (st.reservas.some(r => r.space === space && key(dt(r.date)) === key(date) && r.block === name)) return 'Reservado'
   const d = date.getDate()
-  if (space === 'Sala multiuso') return name === 'Noche' && d % 5 === 0 ? 'Ocupado' : null
+  // Reservas de otros residentes que también aparecen en Conserjería (hoy y mañana)
+  if (space === 'Sala multiuso') return name === 'Noche' && (d % 5 === 0 || d === 23) ? 'Ocupado' : null
+  if (name === 'Almuerzo' && (d === 23 || d === 24)) return 'Ocupado'
   if (name === 'Noche' && (d % 3 === 0 || d === 21)) return 'Ocupado'
   if (name === 'Mañana' && d === 25) return 'Ocupado'
   return null
@@ -1037,7 +1039,7 @@ function occ(date, name, st, space) {
 function Reservar({ st, p, back, go }) {
   const [space, setSpace] = useState(p.space || 'Quincho')
   const days = Array.from({ length: 28 }, (_, i) => new Date(TODAY.getTime() + i * 864e5))
-  const [date, setDate] = useState(new Date(2026, 10, 22))
+  const [date, setDate] = useState(new Date(2026, 10, 24))
   const [block, setBlock] = useState(null)
   const strip = React.useRef(null)
   const [pg, setPg] = useState(0)
