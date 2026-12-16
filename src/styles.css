@@ -601,6 +601,6 @@ html[data-theme=claro] .fade{background:linear-gradient(to bottom,transparent,#f
 
 /* Modo claro: el encabezado es casi blanco (más claro que el contenido) y los puntos son de tinta suave, no naranjos */
 html[data-theme=claro] .hero.g{background:#f8f8f6}
-html[data-theme=claro] .hero.g::before{background-image:radial-gradient(circle,rgba(27,29,27,.55) 0 1.9px,transparent 2.5px);opacity:.28}
-html[data-theme=claro] .twk i{background-image:radial-gradient(circle,rgba(27,29,27,.7) 0 1.9px,transparent 2.5px)}
+html[data-theme=claro] .hero.g::before{background-image:radial-gradient(circle,var(--primary) 0 1.9px,transparent 2.5px);opacity:.45}
+html[data-theme=claro] .twk i{background-image:radial-gradient(circle,var(--primary) 0 1.9px,transparent 2.5px)}
 html[data-theme=claro] .hero.g .qa .tile{background:#efefec}
