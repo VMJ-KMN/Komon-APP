@@ -604,3 +604,6 @@ html[data-theme=claro] .hero.g{background:#f8f8f6}
 html[data-theme=claro] .hero.g::before{background-image:radial-gradient(circle,var(--primary) 0 1.9px,transparent 2.5px);opacity:.45}
 html[data-theme=claro] .twk i{background-image:radial-gradient(circle,var(--primary) 0 1.9px,transparent 2.5px)}
 html[data-theme=claro] .hero.g .qa .tile{background:#efefec}
+
+/* Modo claro: los círculos de los íconos de las tarjetas usan el mismo gris suave que los accesos del encabezado */
+html[data-theme=claro] .tile:not(.pri){background:#efefec;color:#1b1d1b}
