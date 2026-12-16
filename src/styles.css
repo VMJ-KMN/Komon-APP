@@ -589,18 +589,22 @@ html[data-motion=reducir] .avc,html[data-motion=reducir] .vop.si,html[data-motio
    sombra corta. La jerarquía sale del contraste de tono, no de efectos. La pestaña activa del menú va oscura. El modo oscuro no cambia. */
 html[data-theme=claro] .phone>.scr,html[data-theme=claro] .hsheet{background:#f6f6f4}
 html[data-theme=claro] .sum,html[data-theme=claro] .card,html[data-theme=claro] .opt,html[data-theme=claro] .gcard,html[data-theme=claro] .hecho>div{
-  background-color:#fff;background-image:none;border:0;box-shadow:0 0 0 1px #e1e1dd,0 1px 3px rgba(27,29,27,.08)}
-html[data-theme=claro] .hero.g .glass{background:#fff;border:0;box-shadow:0 0 0 1px #e1e1dd,0 2px 6px rgba(27,29,27,.08);-webkit-backdrop-filter:none;backdrop-filter:none}
+  background-color:#fff;background-image:linear-gradient(155deg,rgba(27,29,27,.035),transparent 65%);box-shadow:inset 0 0 0 1px rgba(27,29,27,.09),0 1px 3px rgba(27,29,27,.07)}
+/* La opción elegida mantiene su borde de 1 px, igual que en el oscuro (antes se perdía y la caja medía 2 px menos) */
+html[data-theme=claro] .opt{border:1px solid transparent}
+html[data-theme=claro] .opt.on{border-color:var(--focus)}
+html[data-theme=claro] .hero.g .glass{background:#fff;background-image:linear-gradient(155deg,rgba(27,29,27,.035),transparent 65%);border:1px solid rgba(27,29,27,.09);box-shadow:0 2px 6px rgba(27,29,27,.07);-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-theme=claro] .hero.g .qa .tile{background:#efefec;color:#1b1d1b}
 html[data-theme=claro] .hero.g .qa .tile.pri{background:var(--primary);color:#fff}
-html[data-theme=claro] .hero.g .hbtn{background:#fff!important;border:0!important;box-shadow:0 0 0 1px #d9d9d5,0 1px 3px rgba(27,29,27,.1);font-weight:600}
-html[data-theme=claro] .nav{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:0 0 0 1px #e1e1dd,0 6px 20px rgba(27,29,27,.12)}
+html[data-theme=claro] .hero.g .hbtn{background:#fff!important;border:1px solid rgba(27,29,27,.14)!important;box-shadow:0 1px 3px rgba(27,29,27,.08)}
+html[data-theme=claro] .nav{background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);border:1px solid rgba(27,29,27,.09);box-shadow:inset 0 1px 0 #fff,0 6px 20px rgba(27,29,27,.1)}
 /* Pestaña activa del menú: igual que en el modo oscuro (pastilla del tono de las tarjetas, texto del color principal del tema) */
 html[data-theme=claro] .nav button.on{background:#ecece9;color:var(--content)}
 html[data-theme=claro] .fade{background:linear-gradient(to bottom,transparent,#f6f6f4 55%)}
 
 /* Modo claro: el encabezado es casi blanco (más claro que el contenido) y los puntos son de tinta suave, no naranjos */
 html[data-theme=claro] .hero.g{background:#f8f8f6}
+@media (prefers-reduced-transparency:reduce){html[data-theme=claro] .nav{background:#fff}}
 html[data-theme=claro] .hero.g::before{background-image:radial-gradient(circle,var(--primary) 0 1.9px,transparent 2.5px);opacity:.45}
 html[data-theme=claro] .twk i{background-image:radial-gradient(circle,var(--primary) 0 1.9px,transparent 2.5px)}
 html[data-theme=claro] .hero.g .qa .tile{background:#efefec}
