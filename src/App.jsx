@@ -63,17 +63,34 @@ export default function App() {
   useEffect(() => {
     const f = () => {
       if (skip.current > 0) { skip.current -= 1; return }
-      if (hd.current > 0) { hd.current -= 1; dir.current = 'bck'; setStack(a => (a.length > 1 ? a.slice(0, -1) : a)) }
+      if (hd.current > 0) { hd.current -= 1; snap('bck'); setStack(a => (a.length > 1 ? a.slice(0, -1) : a)) }
     }
     window.addEventListener('popstate', f); return () => window.removeEventListener('popstate', f)
   }, [])
   const up = f => setSt(s => ({ ...s, ...f(s) }))
   const dir = React.useRef('dfade')
-  const go = (s, p = {}) => { dir.current = 'fwd'; setStack(a => [...a, { s, p }]) }
-  const back = () => { dir.current = 'bck'; setStack(a => (a.length > 1 ? a.slice(0, -1) : [{ s: 'home' }])) }
-  const tab = (s, p = {}) => { dir.current = 'dfade'; setStack([{ s, p }]) }
-  const under = (base, s, p = {}) => { dir.current = 'fwd'; const bs = Array.isArray(base[0]) ? base : [base]; setStack([...bs.map(b => ({ s: b[0], p: b[1] || {} })), { s, p }]) }
-  const replace = (s, p = {}) => { dir.current = 'fwd'; setStack(a => [...a.slice(0, -1), { s, p }]) }
+  // Al entrar o volver, una copia de la pantalla que se va queda un instante debajo (o encima) y se desliza,
+  // como en una app instalada. En las pestañas no hace falta: la nueva aparece con un desvanecido corto.
+  const snap = d => {
+    dir.current = d
+    document.querySelectorAll('.scr-out').forEach(n => n.remove())
+    if (d === 'dfade' || document.documentElement.dataset.motion === 'reducir' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const el = document.querySelector('.phone > .scr'); if (!el) return
+    const c = el.cloneNode(true)
+    c.className = 'scr scr-out ' + d; c.setAttribute('aria-hidden', 'true'); c.inert = true
+    c.style.top = el.offsetTop + 'px'; c.style.height = el.offsetHeight + 'px'
+    el.parentNode.insertBefore(c, el)
+    const a = el.querySelectorAll('.scroll'), b = c.querySelectorAll('.scroll')
+    a.forEach((x, i) => { if (b[i]) b[i].scrollTop = x.scrollTop })
+    // El espacio del encabezado del Inicio depende de la pantalla activa: se fija para que la copia no salte
+    const h = c.querySelectorAll('.hero'); el.querySelectorAll('.hero').forEach((x, i) => { if (h[i]) h[i].style.paddingTop = getComputedStyle(x).paddingTop })
+    setTimeout(() => c.remove(), 420)
+  }
+  const go = (s, p = {}) => { snap('fwd'); setStack(a => [...a, { s, p }]) }
+  const back = () => { snap('bck'); setStack(a => (a.length > 1 ? a.slice(0, -1) : [{ s: 'home' }])) }
+  const tab = (s, p = {}) => { snap('dfade'); setStack([{ s, p }]) }
+  const under = (base, s, p = {}) => { snap('fwd'); const bs = Array.isArray(base[0]) ? base : [base]; setStack([...bs.map(b => ({ s: b[0], p: b[1] || {} })), { s, p }]) }
+  const replace = (s, p = {}) => { snap('fwd'); setStack(a => [...a.slice(0, -1), { s, p }]) }
   const reset = () => { setSt(s => ({ ...initial(), sim: s.sim, a11y: s.a11y })); setStack([{ s: 'onb' }]) }
   const A = { st, up, go, back, tab, replace, toast: (m, err) => setToast(err ? { m, err: true } : m), reset, under, p: cur.p || {}, deep: stack.length > 1 }
 

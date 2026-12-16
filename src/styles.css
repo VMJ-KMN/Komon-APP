@@ -174,9 +174,20 @@ html[data-theme=claro] .logo-d{display:none}html[data-theme=claro] .logo-l{displ
 /* ---------- Animaciones suaves ---------- */
 :root{--ease:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1)}
 .scr{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
-.scr.fwd{animation:inR .28s var(--ease)}
-.scr.bck{animation:inL .28s var(--ease)}
-.scr.dfade{animation:inU .25s var(--ease)}
+/* Entrar: la nueva llega desde la derecha y empuja a la anterior, que se oscurece.
+   Volver: la de arriba se va a la derecha y deja ver la anterior. Pestañas: desvanecido corto. */
+.phone>.scr{background:var(--surface)}
+.scr.fwd{z-index:1;animation:pushIn .36s var(--ease) both;box-shadow:-10px 0 28px rgba(0,0,0,.28)}
+.scr.bck{animation:pushBack .36s var(--ease) both}
+.scr.dfade{animation:fade .15s ease-out}
+.scr-out{position:absolute;left:0;right:0;pointer-events:none}
+.scr-out,.scr-out *{animation:none!important}
+.scr-out.fwd{z-index:0;animation:pushAway .36s var(--ease) both!important}
+.scr-out.bck{z-index:2;animation:popOut .36s var(--ease) both!important;box-shadow:-10px 0 28px rgba(0,0,0,.28)}
+@keyframes pushIn{from{transform:translateX(100%)}}
+@keyframes pushAway{to{transform:translateX(-28%);opacity:.45}}
+@keyframes pushBack{from{transform:translateX(-28%);opacity:.45}}
+@keyframes popOut{to{transform:translateX(100%)}}
 @keyframes inR{from{opacity:0;transform:translateX(18px)}}
 @keyframes inL{from{opacity:0;transform:translateX(-18px)}}
 @keyframes inU{from{opacity:0;transform:translateY(8px)}}
