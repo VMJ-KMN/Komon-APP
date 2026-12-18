@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X, Vote, ListChecks } from 'lucide-react'
+import { ScrollText, FileText, Car, Star, House, ScanQrCode, Package, Wallet, LayoutGrid, QrCode, Calendar as Cal, ClipboardList, Receipt, Bell, Utensils, Users, CircleAlert, ArrowUpRight, ArrowUpLeft, Clock, Building2, Shield, Droplet, Flame, Landmark, Lock, Camera, Wrench, MessageCircle, CircleHelp, CreditCard, Info, Plus, ChevronRight, Check, Wifi, Settings, Megaphone, TriangleAlert, CircleCheck, UserRound, ShieldCheck, LogOut, Accessibility, CircleX, Phone, Mail, FlaskConical, Image as ImageIcon, Trash2, X, Vote, ListChecks } from 'lucide-react'
 import { Header, TabHeader, Foot, Btn, Sheet, Switch, Tabs, Tile, Sum, KV, PinBox, Success, SuccessPuntos, Qr, Calendar, Dot, TODAY, MESES, DIAS, key, cap, dShort, money, initials, vibrar } from './ui.jsx'
 import { initial, BLOCKS, STEPS, SHORT, CONSERJES } from './data.js'
 import LogoAnim, { Puntos } from './LogoAnim.jsx'
@@ -97,7 +97,7 @@ export default function App() {
   const Screens = { onb: Onb, home: Home, accesos: Accesos, nuevoPase: NuevoPase, paseCreado: PaseCreado, pase: PaseDetalle, paseRev: PaseRevocado,
     enc: Encomiendas, gest: Gestion, detalleCobro: DetalleCobro, historial: HistorialPagos, pagar: Pagar, confPago: ConfPago, proc: Procesando, pagoOk: PagoOk, comp: Comprobante,
     serv: Servicios, res: Reservas, reservar: Reservar, confReserva: ConfReserva, reservaOk: ReservaOk,
-    solCat: SolCat, solForm: SolForm, solOk: SolOk, sol: SolDetalle, avisos: Avisos, ajustes: Ajustes, perfil: Perfil, a11y: Accesib, datos: Datos, ayuda: Ayuda, pagoFail: PagoFallido, correo: Correo, correoOk: CorreoOk, evalCon: EvalCon, consulta: ConsultaDetalle, consultaOk: ConsultaOk }
+    solCat: SolCat, solForm: SolForm, solOk: SolOk, sol: SolDetalle, avisos: Avisos, ajustes: Ajustes, perfil: Perfil, reglamento: Reglamento, a11y: Accesib, datos: Datos, ayuda: Ayuda, pagoFail: PagoFallido, correo: Correo, correoOk: CorreoOk, evalCon: EvalCon, consulta: ConsultaDetalle, consultaOk: ConsultaOk }
   const S = Screens[cur.s]
   const showNav = NAV.includes(cur.s)
   const act = PARENT[cur.s] || cur.s
@@ -1375,6 +1375,7 @@ function Perfil({ st, up, back, go, reset, toast }) {
           <R last={0} icon={UserRound} t="Mis datos" onClick={() => go('datos')} />
           <R icon={Bell} t="Notificaciones" onClick={() => go('ajustes')} />
           <R icon={Accessibility} t="Apariencia y accesibilidad" onClick={() => go('a11y')} />
+          <R icon={ScrollText} t="Reglamento del edificio" onClick={() => go('reglamento')} />
           <R icon={Info} t="Ayuda" onClick={() => go('ayuda')} />
         </div>
         <button className="sum" onClick={() => go('evalCon', {})} style={{ border: '1px solid var(--primary)' }}>
@@ -1407,6 +1408,30 @@ function Perfil({ st, up, back, go, reset, toast }) {
         <button className="lnk" style={{ minHeight: 44 }} onClick={() => setAsk(false)}>Cancelar</button>
       </Sheet>}
     </>)
+}
+
+function Reglamento({ back, toast }) {
+  const T = [['Bienes comunes y de uso exclusivo', 'Qué es de todos y qué corresponde a cada unidad.'], ['Gastos comunes y fondo de reserva', 'Cómo se cobran, cuándo vencen y para qué se ahorra.'], ['Convivencia y uso de espacios', 'Ruidos, mascotas, mudanzas, obras y espacios comunes.'], ['Asambleas y quórums', 'Quién vota y cuántos se necesitan para decidir.'], ['Comité y administración', 'Funciones, duración del cargo y rendición de cuentas.'], ['Infracciones y reclamos', 'Qué pasa si no se cumple y dónde reclamar.']]
+  return (
+    <>
+      <Header title="Reglamento" onBack={back} />
+      <div className="scroll" style={{ paddingTop: 0, gap: 20 }}>
+        <p className="t-sm mut" style={{ margin: 0 }}>Las reglas que rigen para todo el edificio. No cambian cuando se renueva el comité.</p>
+        <div className="card col" style={{ gap: 12 }}>
+          <div className="row" style={{ gap: 12 }}><Tile icon={ScrollText} size={40} ico={18} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 510 }}>Reglamento de copropiedad</span><span className="t-xs mut">Edificio Los Aromos</span></div><span className="tag">En vigencia</span></div>
+          <div style={{ borderTop: '1px solid var(--border)' }}><KV k="Vigente desde" v="14 ago 2023" /><KV k="Inscripción" v="Fojas 1.248, N.º 912" /></div>
+          <Btn onClick={() => toast('Abriendo el reglamento (PDF)')}><FileText size={18} />Abrir documento</Btn>
+        </div>
+        <div className="col" style={{ gap: 12 }}>
+          <span className="sec">Qué regula</span>
+          <div className="card" style={{ padding: '0 16px' }}>
+            {T.map(([t, d], i) => <div key={t} className="row" style={{ gap: 12, alignItems: 'flex-start', padding: '14px 0', borderTop: i ? '1px solid var(--border)' : 0 }}>
+              <span aria-hidden="true" style={{ flex: 'none', width: 28, height: 28, borderRadius: 14, background: 'var(--muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8125rem', fontWeight: 510 }}>{i + 1}</span>
+              <div className="col" style={{ flex: 1, gap: 2 }}><span className="t-base" style={{ fontWeight: 510 }}>{t}</span><span className="t-xs mut">{d}</span></div></div>)}
+          </div>
+        </div>
+        <p className="t-xs mut" style={{ margin: 0 }}>Esto es un resumen. Ante cualquier duda, manda el texto del documento.</p>
+      </div></>)
 }
 
 function Accesib({ st, up, back }) {
