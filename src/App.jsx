@@ -286,7 +286,7 @@ function Onb({ st, up, tab }) {
 
 /* ---------- Inicio ---------- */
 function Home({ under, st, go, tab }) {
-  const pk = st.pkgs.filter(inLocker).map(lk)
+  const pk = vpk(st).filter(inLocker).map(lk)
   const pg = st.pkgs.find(esPedido)
   const total = st.bills.reduce((a, b) => a + b.v, 0)
   const act = st.passes.filter(p => p.status === 'vigente')
@@ -607,6 +607,9 @@ function PaseDetalle({ st, up, p, back, replace, toast }) {
 /* ---------- Lockers (antes Encomiendas) ---------- */
 // Paquete por retirar: en un locker electrónico o guardado por el conserje (locker: 'Conserjería')
 const inLocker = p => p.status === 'locker'
+// Modo moderador «Edificio sin lockers»: los paquetes se guardan en conserjería y no se ofrece arrendar locker
+const sinLocker = st => !!(st.sim && st.sim.sinLocker)
+const vpk = st => (sinLocker(st) ? st.pkgs.map(p => (inLocker(p) ? { ...p, locker: 'Conserjería' } : p)) : st.pkgs)
 const enConserje = p => p.locker === 'Conserjería'
 // Pedido por pagar: con el repartidor en la entrada o ya dejado en conserjería (no ocupa locker)
 const esPedido = p => p.status === 'pago' || p.status === 'porteria'
@@ -655,7 +658,8 @@ function EvalCon({ st, up, back, p, toast }) {
 
 function Encomiendas({ st, up, back, deep, toast, p: params }) {
   const [t, setT] = useState('p')
-  const pedidos = st.pkgs.filter(esPedido), lp = st.pkgs.filter(inLocker).map(lk), lr = st.pkgs.filter(p => p.status === 'retirado')
+  const sinL = sinLocker(st)
+  const pedidos = st.pkgs.filter(esPedido), lp = vpk(st).filter(inLocker).map(lk), lr = st.pkgs.filter(p => p.status === 'retirado')
   const list = t === 'p' ? lp : lr
   const [ver, setVer] = useState(params.ver || null)
   const ped = pedidos.find(q => q.id === ver)
@@ -707,12 +711,12 @@ function Encomiendas({ st, up, back, deep, toast, p: params }) {
     <>
       <Header title="Paquetes" onBack={back} />
       <div className="scroll nav-pad" style={{ paddingTop: 12 }}>
-        <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Te avisamos cuando llega un paquete. Lo retiras con un código, en el locker del lobby o en conserjería.</div>
+        <div className="row t-xs mut" style={{ gap: 8, alignItems: 'flex-start' }}><Lock size={16} style={{ flex: 'none', marginTop: 1 }} />Te avisamos cuando llega un paquete. {sinL ? 'Lo retiras con un código, en conserjería.' : 'Lo retiras con un código, en el locker del lobby o en conserjería.'}</div>
         {pedidos.map(q => <Sum key={q.id} icon={Package} {...resumenPedido(q)} onClick={() => setVer(q.id)} />)}
         <Tabs items={[['p', 'Por retirar', lp.length], ['r', 'Retirados', lr.length]]} value={t} onChange={setT} />
         {list.length === 0 && <div className="card center col" style={{ gap: 8 }}><span className="t-base">{t === 'p' ? 'No tienes paquetes por retirar' : 'No hay retiros anteriores'}</span></div>}
         {list.map(card)}
-        {t === 'p' && (arr && arr.status === 'activo' ? (
+        {t === 'p' && !sinL && (arr && arr.status === 'activo' ? (
           <div className="card col" style={{ gap: 12 }}>
             <div className="row" style={{ gap: 12 }}><Tile icon={Lock} /><div className="col" style={{ flex: 1, minWidth: 0 }}><span className="t-base" style={{ fontWeight: 400 }}>Tu locker {arr.locker}</span><span className="t-xs mut">{arr.size} · {money(tallaOf(arr.size)[2])} al mes · sin plazo</span></div><span className="tag">Arrendado</span></div>
             <p className="t-xs mut" style={{ margin: 0 }}>Lo que llegue y quepa se guarda aquí. Si no cabe, va a un locker común con plazo de 48 horas.</p>
@@ -938,7 +942,7 @@ function Comprobante({ st, p, back, toast }) {
 /* ---------- Servicios ---------- */
 function Servicios({ st, go }) {
   const vig = st.passes.filter(p => p.status === 'vigente')
-  const pk = st.pkgs.filter(inLocker).map(lk)
+  const pk = vpk(st).filter(inLocker).map(lk)
   const pg = st.pkgs.find(esPedido)
   const rsv = st.reservas.slice().sort((a, b) => dt(a.date) - dt(b.date))[0]
   return (
@@ -1332,7 +1336,7 @@ function ConsultaOk({ st, p, tab, under }) {
       <Foot nb><Btn v="inv" onClick={() => under(['avisos', { tab: 'c' }], 'consulta', { id: c.id })}>Ver mi respuesta</Btn><Btn v="dark" onClick={() => tab('avisos', { tab: 'c' })}>Volver a consultas</Btn></Foot></>)
 }
 function Ajustes({ st, up, back }) {
-  const rows = [['avisos', 'Avisos del edificio', 'Comunicados y consultas'], ['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
+  const rows = [['avisos', 'Avisos del edificio', 'Comunicados y consultas'], ['pases', 'Pases y visitas', 'Cuando llega o sale una visita'], ['paq', 'Paquetes', sinLocker(st) ? 'En conserjería' : 'En el locker o en conserjería'], ['fin', 'Gastos comunes', 'Vencimientos y comprobantes']]
   return (
     <>
       <Header title="Notificaciones" onBack={back} />
@@ -1388,7 +1392,8 @@ function Perfil({ st, up, back, go, reset, toast }) {
         {mod && <div className="card col" style={{ gap: 4, padding: '12px 16px' }}>
           <span className="t-xs sub row" style={{ gap: 6 }}><FlaskConical size={14} />Modo moderador</span>
           <div className="row" style={{ minHeight: 52, gap: 12 }}><span className="t-sm" style={{ flex: 1 }}>El próximo pago falla</span><Switch label="El próximo pago falla" on={!!(st.sim && st.sim.fail)} onChange={sim('fail')} /></div>
-          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>El locker no abre</span><Switch label="El locker no abre" on={!!(st.sim && st.sim.lock)} onChange={sim('lock')} /></div>
+          <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Edificio sin lockers (paquetes en conserjería)</span><Switch label="Edificio sin lockers" on={sinLocker(st)} onChange={sim('sinLocker')} /></div>
+          {!sinLocker(st) && <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>El locker no abre</span><Switch label="El locker no abre" on={!!(st.sim && st.sim.lock)} onChange={sim('lock')} /></div>}
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Gasto común vencido</span><Switch label="Gasto común vencido" on={!!(st.sim && st.sim.vencido)} onChange={sim('vencido')} /></div>
           <div className="row" style={{ minHeight: 52, gap: 12, borderTop: '1px solid var(--border)' }}><span className="t-sm" style={{ flex: 1 }}>Botones de demo (solicitudes, visitas y retiros)</span><Switch label="Botones de demo (solicitudes, visitas y retiros)" on={!!(st.sim && st.sim.avanzar)} onChange={sim('avanzar')} /></div>
           <span className="t-xs sub">«Cerrar sesión» reinicia la demo para el siguiente participante.</span>
